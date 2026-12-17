@@ -1110,6 +1110,179 @@ dialog .ingredient {color:#663721}
 }
 
 @media(prefers-reduced-motion:reduce) { * {transition:none!important;animation:none!important} }
+/* Mail stays inside the satchel or on a postcard. Leave the village clear. */
+#panel .mailLink,#panel .exchangeLink {
+  display:flex;width:100%;max-width:100%;justify-content:space-between;min-height:46px;height:auto;
+  background:#f8e2b8;color:#713b24;box-shadow:0 2px #c98954,inset 0 0 0 2px #fff7dc;
+  padding:5px 11px 5px 8px;line-height:1.2;border:1.8px solid #b77342;border-radius:9px;
+  font-size:clamp(13px,3.8vw,15px);letter-spacing:-.035em;gap:6px;word-break:keep-all;
+}
+#panel .mailLink img {width:32px;height:33px;object-fit:contain}
+#panel .mailLink span {text-align:left;flex:auto}
+#panel .mailLink small {white-space:nowrap;color:#24553d;font-size:.92em}
+#panel .mailLink b,.exchangeLink span:last-child {font-size:24px}
+#panel:is([data-card=letters],[data-card=supplies]) {
+  width:min(94vw,404px);padding:20px clamp(13px,4.3vw,22px) 18px;
+  letter-spacing:-.028em;border-radius:19px 16px 22px 18px;
+  background:linear-gradient(#fff6de,#fff3d9) padding-box;
+  box-shadow:inset 0 0 0 4px #fffcf3,0 4px 0 #b66643,0 10px 30px #451e255c;
+}
+#panel:is([data-card=letters],[data-card=supplies]) h2 {
+  padding-inline:27px;margin:2px 0 10px;
+  font-size:clamp(17px,5.5vw,23px);line-height:1.25;word-break:keep-all
+}
+#panel:is([data-card=letters],[data-card=supplies]) .textlink {
+  height:auto;min-height:40px;margin-top:7px;font-size:14px
+}
+#panel:is([data-card=letters],[data-card=supplies]) p {
+  margin:8px 0 12px;font-size:clamp(12px,3.7vw,15px);line-height:1.45;text-wrap:balance
+}
+#panel[data-card=letters] #mailNote {margin:10px auto;color:#73361e;font-weight:700}
+#panel[data-card=letters] .mailTip {font-size:13px;margin:10px 0;color:#744832}
+#offers {display:grid;gap:10px}
+#panel .offer {
+  display:block;position:relative;isolation:isolate;width:100%;max-width:100%;height:auto;margin:0;
+  color:#5c3322;background:#fffdf3;box-shadow:0 3px #e4bf93;overflow:hidden;
+  border:2px solid #cd9259;border-radius:11px 10px 14px 9px;
+  padding:9px 13px 10px;text-align:left;white-space:normal;
+  font-size:clamp(13px,3.85vw,16px);line-height:1.3;letter-spacing:-.035em
+}
+#panel .offer::before {
+  content:"";position:absolute;top:0;inset-inline:0;height:5px;
+  background:repeating-linear-gradient(-50deg,#bd4437 0 7px,transparent 7px 14px,#397658 14px 21px,transparent 21px 28px)
+}
+#panel .offer.selected {border-color:#357356;background:#f5f8da;box-shadow:0 3px #54805c}
+#panel .offer:disabled {opacity:1;filter:none}
+#panel .offer:disabled em {color:#78543b;background:#eae0c8;box-shadow:none}
+.sender,.requested,.requested span {display:flex;align-items:center;gap:6px}
+.sender b {color:#793021;font-weight:900;min-width:0;word-break:keep-all}
+.sender small {margin-left:auto;font-size:.86em;color:#95341e;white-space:nowrap}
+.sender img,.reply img {width:39px;height:39px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 1px #58230c33)}
+.offer .quote {display:block;margin:4px 0 7px;line-height:1.36;font-size:.92em;font-weight:600;word-break:keep-all}
+.offer .requested {
+  gap:5px;flex-wrap:wrap;padding-top:6px;border-top:1.5px dashed #e1bf91;
+  font-size:.95em;font-weight:800;min-height:33px
+}
+.requested img {width:28px;height:28px;object-fit:contain}
+.requested span {gap:2px}
+.requested i {font-style:normal;color:#a96d43}
+.requested em {
+  margin-left:auto;min-width:59px;text-align:center;padding:6px 9px;
+  border-radius:9px 8px 11px 8px;color:#fffbed;background:#256448;box-shadow:0 2px #17412d;
+  font-style:normal;font-weight:800;font-size:.96em
+}
+.offer[data-do=accept1] em {background:#b7322a;box-shadow:0 2px #8b3024}
+#panel .exchangeLink {padding-inline:10px;font-size:15px;background:#fae5b7}
+#panel .exchangeLink span:first-child {margin-right:auto}
+.reply {
+  display:flex;align-items:center;gap:10px;padding:8px 10px;
+  background:#f2e6c9;border-radius:11px;text-align:left;line-height:1.4;
+  font-size:clamp(12px,3.65vw,14px);font-weight:650;word-break:keep-all
+}
+.reply b {display:block;color:#235d40;font-size:.96em}
+#panel[data-card=supplies] .purse {margin:auto;color:#804125;font-size:17px;font-weight:800}
+#supplies {display:flex;flex-wrap:wrap;gap:10px 8px;justify-content:center}
+#panel .supplyTicket {
+  flex:0 0 calc((100% - 16px)/3);display:flex;flex-direction:column;height:auto;
+  padding:7px 0 8px;gap:3px;font-size:15px;color:#6a321f;border-radius:14px;
+  border:2px solid #d5a066;background:#fffff6;box-shadow:0 3px #cc9969
+}
+#panel .supplyTicket img {width:56%;max-width:63px;aspect-ratio:1;object-fit:contain}
+#panel .supplyTicket b {color:inherit}
+#panel .supplyTicket:disabled {color:#73543b;opacity:1;filter:none;background:#e9ddc6;box-shadow:none;border-color:#ccbd9f}
+#panel .supplyTicket:disabled img {filter:grayscale(.68);opacity:.7}
+#panel .supplyTicket small {font-size:13px}
+#panel[data-card=supplies] #exchangeNote {margin:15px 0 4px;color:#235d40;font-weight:800}
+#panel[data-card=supplies] .primary {margin-top:12px;min-height:44px;font-size:18px}
+#panel[data-card=bag]:has(.mailLink) #bag {margin:14px 0}
+@media(max-width:347px),(max-height:652px) {
+  #panel:is([data-card=letters],[data-card=supplies]) {padding:12px}
+  #panel:is([data-card=letters],[data-card=supplies]) .textlink {margin-top:5px}
+  #panel[data-card=letters] h2 {margin:5px 0 8px}
+  #panel[data-card=letters] p,#panel[data-card=letters] #mailNote {margin:7px 0;font-size:13px}
+  #panel .offer {padding:8px 9px 7px}
+  .sender img,.reply img {width:32px;height:32px}
+  .offer .quote {margin:3px 0 5px}
+  .offer .requested {min-height:29px;padding-top:4px;gap:3px}
+  .requested img {width:24px;height:24px}
+  .requested em {min-width:45px;padding:5px 6px}
+  #panel .mailLink,#panel .exchangeLink {min-height:44px;gap:5px;padding:3px 7px}
+}
+/* In landscape the stamp exchange and return actions sit beside each other. */
+@media (max-height:510px) and (min-width:480px) {
+  #panel[open]:is([data-card=letters],[data-card=supplies]) {
+    width:min(96vw,700px);padding:11px 13px 12px;display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(160px,1fr) auto;
+    gap:5px 8px;align-items:center
+  }
+  #panel[open]:is([data-card=letters],[data-card=supplies]) :is(h2,.reply,#mailNote,#offers,#supplies,#exchangeNote) {
+    grid-column:1/-1;margin:0
+  }
+  #panel[open]:is([data-card=letters],[data-card=supplies]) h2 {margin:3px 0 7px;font-size:18px}
+  #panel[data-card=letters] .mailTip {margin:0;line-height:1.3;font-size:12px}
+  #panel[data-card=letters] .exchangeLink {font-size:13px}
+  #panel[data-card=letters] .textlink {margin:0;white-space:nowrap;padding-inline:6px;font-size:13px}
+  #offers {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #panel .offer {padding:6px 8px 5px;font-size:13px}
+  #panel .offer .quote {font-size:12px;margin:2px 0 4px}
+  #panel .offer .sender img {width:26px;height:26px}
+  #panel .offer .requested {min-height:28px;padding-top:3px}
+  #panel .offer .requested img {width:23px;height:23px}
+  #panel .reply {padding:3px 8px;justify-content:center;font-size:12px}
+  #panel .reply b {display:inline;padding-right:8px}
+  #panel .reply img {width:27px;height:27px}
+  #panel[data-card=supplies] .purse {font-size:15px;grid-column:1;margin:3px 0}
+  #panel[data-card=supplies] .purse+p {font-size:12px;grid-column:2/-1;margin:0}
+  #panel .supplyTicket {flex-basis:calc((100% - 32px)/5);font-size:14px}
+  #panel .supplyTicket img {max-width:45px}
+  #panel[open][data-card=supplies] #exchangeNote {padding-block:5px}
+  #panel[data-card=supplies] .textlink,#panel[data-card=supplies] .primary {margin:0 auto;min-width:0}
+  #panel[data-card=supplies] .primary {width:100%;font-size:16px;grid-column:1}
+  #panel[data-card=supplies] .textlink {grid-column:2/-1}
+}
+#panel[data-card=bag]:has(.mailLink) h2 {min-height:28px;margin-bottom:12px}
+#panel[data-card=bag] #cargo+.mailLink {margin-top:9px}
+@media(max-height:440px),(max-width:336px) {
+  #panel[data-card=oven] .ovenNotes .textlink {min-height:31px}
+}
+@media(max-height:520px) and (min-width:480px) {
+  #panel[data-card=bag]:has(.mailLink) {padding:8px 12px;width:min(96vw,580px)}
+  #panel[data-card=bag]:has(.mailLink) h2 {font-size:19px;min-height:28px;margin-bottom:10px}
+  #panel[data-card=bag]:has(.mailLink) #bag {margin:8px 0;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px 7px}
+  #panel[data-card=bag]:has(.mailLink) .supply {font-size:12px;letter-spacing:-.04em}
+  #panel[data-card=bag]:has(.mailLink) .supply img {max-width:40px}
+  #panel[data-card=bag]:has(.mailLink) #cargo {min-height:49px;padding-block:3px}
+  #panel[data-card=bag]:has(.mailLink) #cargo img {max-width:43px}
+  #panel[data-card=bag]:has(.mailLink) #cargo+.mailLink {margin-top:6px}
+}
+@media(max-width:340px) and (max-height:535px) {
+  #panel[data-card=bag] .mailLink {padding-block:1px;gap:4px}
+  #panel[data-card=bag] #bag button {padding:3px 0}
+  #panel[data-card=bag]:has(.mailLink) #bag {margin:9px 0}
+  #panel[data-card=bag] #cargo img {width:33px}
+  #panel[data-card=bag] #cargo {padding:5px;min-height:50px}
+  #panel[data-card=letters],#panel[data-card=supplies] {padding:10px 11px}
+  #panel[data-card=letters] .reply img {width:24px;height:24px}
+  #panel[data-card=letters] .reply {padding:6px;gap:5px;font-size:12px;line-height:1.25}
+  #panel[data-card=letters] .sender img {width:25px;height:25px}
+  #panel[data-card=letters] h2,#panel[data-card=supplies] h2 {margin:4px 0 12px}
+  #panel[data-card=letters] .offer {padding:6px 7px 5px;font-size:12.5px}
+  #panel[data-card=letters] .offer .quote {margin:4px 0;line-height:1.25}
+  #panel[data-card=letters] .requested {padding-top:3px}
+  #panel[data-card=letters] .requested img {width:19px;height:19px}
+  #panel[data-card=letters] p,#panel[data-card=letters] #mailNote {margin:6px 0;font-size:12px;line-height:1.3}
+  #panel[data-card=letters] .textlink {margin-top:3px;min-height:34px;font-size:13px}
+  #panel[data-card=supplies] .supplyTicket {padding-block:4px;font-size:13px}
+  #panel[data-card=supplies] #exchangeNote {margin:10px 0 3px}
+  #panel[data-card=supplies] .primary {margin-top:5px}
+}
+@media(max-height:484px) {
+  #panel[data-card=oven] .ovenNotes {top:36.8%;height:21.2%}
+  #panel[data-card=oven] #mixHint strong {line-height:1.18}
+}
+@media (max-width:336px) and (min-height:485px) {
+  #panel[data-card=oven] #mixHint,#panel[data-card=oven] #mixHint strong {line-height:1.36}
+}
 </style>
 </head>
 <body>
@@ -1889,8 +2062,141 @@ let clock=0,mode='home',modal='',profile,mix=[],golden=false;
 let audio,enabled=true,renderWorld,selected=-1,drag=null,near=-1;
 let toastEnd=0,baking=null,watch=null,autosave=true;
 const confetti=[], notices=[];
+// Every mail day offers one flexible request and one two-flavour request.
+// The mailbox advances only on a matching delivery. Both offers stay put
+// while the player explores, bakes for somebody else or closes the game.
+// A simple favour earns one stamp. A pair earns three. At two per
+// ingredient the mailbox can save a detour, but cannot supply its own loop.
+const stampCost=2;
+const neighbours=[
+  ['사과밭 보리','flat_apple','4','한입 베어 물면 아삭했으면 좋겠어.','우리 집 사과가 빵 속에 쏙 들어갔네!'],
+  ['온실지기 루루','flat_strawhouse','2','눈밭에서도 딸기 향이 날까?','장갑까지 달콤한 딸기 향이 나!'],
+  ['치즈 가게 토리','flat_mill','1','쭉 늘어나는 치즈가 먹고 싶어.','따끈한 치즈가 수염에 묻었어!'],
+  ['양봉가 단비','flat_well','3','오늘은 꿀 냄새로 잠들고 싶어.','꿀벌들에게도 한 조각 남겨 둘게.'],
+  ['우체부 설이','flat_mail','0','우유처럼 부드러운 빵 부탁해!','편지 돌리는 길에도 빵이 따뜻해.']
+];
+const partyOrders=[
+  ['머핀역 차장님','flat_station','20','막차 손님께 딸기 우유 빵을!','손님들이 한 정거장 더 가고 싶대요!'],
+  ['풍차지기 고미','flat_wind','13','치즈에 꿀을 한 숟갈 얹어 줄래?','단짠이라니, 풍차도 신나게 도네!'],
+  ['과수원 할머니','flat_apple','40','사과와 우유로 간식을 구워 주렴.','손주들이 접시까지 싹 비웠단다.'],
+  ['딸기잼 가게 봄이','flat_jam','12','치즈랑 딸기잼을 같이 먹어 볼래.','새 잼이랑 찰떡이야! 고마워.'],
+  ['겨울 찻집 나나','flat_honeyhouse','43','꿀사과에 홍차 한 잔 어때?','옆자리 손님이 한 조각 더 달래!'],
+  ['눈사람 코코','flat_snowcat','10','우유와 치즈로 포근한 빵을 줘.','마음만 사르르 녹았어!'],
+  ['관람차 기사님','flat_halo','42','두 가지 빨간 과일을 넣어 주세요.','꼭 관람차 불빛처럼 곱네요!'],
+  ['꿀단지 마루','flat_honey','30','꿀이랑 우유를 넣은 밤참이 필요해.','한입 먹었더니 잠이 솔솔 와.'],
+  ['광장지기 하니','flat_fountain','14','치즈와 사과를 한입에 먹고 싶어.','아삭하고 고소해. 광장에 소문낼게!'],
+  ['프레첼 문 지기','flat_gate','23','딸기 위에 꿀을 살짝 뿌려 주세요.','이렇게 달콤한 야간 근무는 처음이에요!']
+];
+function cleanPost(data,deliveries) {
+  const count=Number.isSafeInteger(data?.count)?limit(data.count,0,Math.max(0,deliveries-1)):0;
+  const slot=deliveries>0&&(data?.slot===0||data?.slot===1)?data.slot:-1;
+  const last=count&&(data?.last===0||data?.last===1)?data.last:-1;
+  const stamps=Number.isSafeInteger(data?.stamps)?limit(data.stamps,0,count*3):0;
+  return {count,slot,last,stamps,guided:slot>=0&&data.guided===true};
+}
+function letter(slot,day=profile.post.count) {
+  if(slot!==0&&slot!==1) return null;
+  const deck=slot===0?neighbours:partyOrders;
+  const [name,art,key,note,thanks]=deck[day%deck.length];
+  const parts=Array.from(key,Number);
+  return {name,art,parts,note,thanks,price:slot?3:1,flavour:parts.map(i=>names[i]).join(' + ')};
+}
+function accepted() {return profile.deliveries>0?letter(profile.post.slot):null;}
+function fitsLetter(order,recipe) {
+  // Use the finished loaf, not raw tray contents. An unused third ingredient
+  // from an undiscovered secret cannot qualify an ordinary loaf.
+  return !!order&&recipe.code[0]!=='F'&&order.parts.every(i=>recipe.key.includes(String(i)));
+}
+function postGoal() {
+  const order=accepted();
+  if(!order||!profile.post.guided) return -1;
+  return order.parts.find(i=>!profile.bag[i])??OVEN;
+}
+function finishLetter(code) {
+  const order=accepted();
+  if(!order||!fitsLetter(order,getRecipe(code))) return 0;
+  const post=profile.post;
+  post.last=post.slot;
+  post.stamps+=order.price;
+  post.count++;
+  post.slot=-1;
+  post.guided=false;
+  return order.price;
+}
+function mailButton() {
+  if(!profile.deliveries) return '<p>재료를 고르면 방향을 알려 드려요.</p>';
+  const order=accepted();
+  const label=order?'주문 · '+order.flavour:'이웃의 주문 편지';
+  return button('mail',pic('flat_mail')+'<span>'+label+'</span><small>우표 '+profile.post.stamps+'장</small><b aria-hidden="true">›</b>','mailLink');
+}
+function offerButton(slot) {
+  const order=letter(slot),on=profile.post.slot===slot;
+  const ingredients=order.parts.map(i=>'<span>'+pic(icons[i])+names[i]+'</span>').join('<i aria-hidden="true">+</i>');
+  const action=on?'길 안내':(accepted()?'바꾸기':'받기');
+  return button('accept'+slot,
+    '<span class="sender">'+pic(order.art)+'<b>'+order.name+'</b><small>우표 +'+order.price+'장</small></span>'+
+    '<span class="quote">'+order.note+'</span>'+
+    '<span class="requested">'+ingredients+'<em>'+(profile.carry?(on?'접수 중':'대기'):action)+'</em></span>',
+    'offer'+(on?' selected':''),'aria-pressed="'+on+'" '+(profile.carry?'disabled':''));
+}
+function openLetters() {
+  if(mode!=='walk'||!profile.deliveries||modal==='baking') return;
+  const post=profile.post,order=accepted();
+  const last=post.last>=0?letter(post.last,post.count-1):null;
+  const hasLoaf=profile.carry;
+  let hint='편지를 고르고, 적힌 재료가 든 빵을 배달해요.';
+  if(order) hint='주문 재료 · '+order.flavour;
+  if(hasLoaf) hint=fitsLetter(order,getRecipe(hasLoaf.code))?'이 빵을 배달하면 우표 '+order.price+'장을 받아요.':'지금 든 빵을 배달한 뒤 주문을 고를 수 있어요.';
+  const reply=last?'<div class="reply">'+pic(last.art)+'<span><b>'+last.name+'의 답장</b>'+last.thanks+'</span></div>':'';
+  const stamps=button('exchange','<span>우표 <b>'+post.stamps+'장</b></span>재료 교환소<span aria-hidden="true">›</span>','exchangeLink');
+  const note=hasLoaf?'주문이 달라도 별은 그대로 받아요.':'재료를 더 넣어도 돼요. 기한은 없어요.';
+  show('letters','이웃의 주문 편지',reply+'<p id="mailNote">'+hint+'</p>'+
+    '<div id="offers">'+offerButton(0)+offerButton(1)+'</div>'+
+    '<p class="mailTip">'+note+'</p>'+stamps+
+    (hasLoaf?button('go7','트리 집 길 안내','textlink'):order?button('decline','주문 내려놓기','textlink'):''));
+}
+function chooseLetter(slot) {
+  if(modal!=='letters'||profile.carry||!profile.deliveries||!letter(slot)) return;
+  profile.post.slot=slot;profile.post.guided=true;
+  selected=-1;watch=null;tutorial=false;
+  save();closePanel(9);
+  say(accepted().name+'의 주문 · '+accepted().flavour,2.6);
+}
+function declineLetter() {
+  if(modal!=='letters'||profile.carry) return;
+  profile.post.slot=-1;profile.post.guided=false;
+  save();closePanel();
+  say('같은 편지를 나중에 다시 받을 수 있어요.');
+}
+function openExchange(message='') {
+  if(!profile.deliveries||!['letters','supplies'].includes(modal)) return;
+  const stamps=profile.post.stamps;
+  const supplies=icons.slice(0,BUTTER).map((icon,i)=>{
+    const available=known(i)&&profile.bag[i]<9&&stamps>=stampCost;
+    const status=!known(i)?'미발견':profile.bag[i]>=9?'가득 참':profile.bag[i]+'개';
+    return button('trade'+i,pic(icon)+'<b>'+names[i]+'</b><small>'+status+'</small>',
+      'supplyTicket','aria-label="'+names[i]+', '+status+(available?', 우표 두 장으로 한 개 받기':'')+'"'+(available?'':' disabled'));
+  }).join('');
+  const full=icons.slice(0,BUTTER).every((_,i)=>!known(i)||profile.bag[i]>=9);
+  const tip=message||(full?'발견한 재료 칸이 다 찼어요. 먼저 빵을 구워요.':stamps<stampCost?
+    '주문을 받아 우표 '+(stampCost-stamps)+'장을 모아 보세요.':'가방에 담을 재료를 눌러 주세요.');
+  show('supplies','재료 교환소','<p class="purse">남은 우표 <b>'+stamps+'장</b></p>'+
+    '<p>우표 두 장으로 발견한 재료 한 개를 받아요.</p>'+
+    '<div id="supplies">'+supplies+'</div><p id="exchangeNote" role="status">'+tip+'</p>'+
+    button('close','마을로 돌아가기')+button('mail','주문 편지 보기','textlink'));
+}
+function trade(i) {
+  if(modal!=='supplies'||!Number.isInteger(i)||i<0||i>=BUTTER||!known(i)||
+      profile.post.stamps<stampCost||profile.bag[i]>=9) return;
+  profile.post.stamps-=stampCost;profile.bag[i]++;
+  save();refreshHud();cue(18+i,'pickup');
+  openExchange(names[i]+' 한 개를 가방에 담았어요.');
+  $('picked').textContent=names[i]+' 한 개 교환, 우표 '+profile.post.stamps+'장 남음';
+  const again=panel.querySelector('[data-do=trade'+i+']');
+  if(!again.disabled) again.focus({preventScroll:true});
+}
 function fresh() {
-  return {bag:[0,0,0,0,0,0],found:[],deliveries:0,stars:0,carry:null,nextButter:0,spot:0,visited:1,starSeen:false,x:0,z:3.26};
+  return {post:cleanPost(null,0),bag:[0,0,0,0,0,0],found:[],deliveries:0,stars:0,carry:null,nextButter:0,spot:0,visited:1,starSeen:false,x:0,z:3.26};
 }
 function restore() {
   let s;
@@ -1914,6 +2220,7 @@ function restore() {
   }
   s.visited=1|(s.visited&30);s.starSeen=s.starSeen===true;
   s.nextButter=Math.min(s.nextButter,s.deliveries+2);
+  s.post=cleanPost(s.post,s.deliveries);
   return s;
 }
 function save() {
@@ -2016,6 +2323,7 @@ function interact(i) {
   }
   if(i===TREE) {
     if(profile.carry) deliver();
+    else if(profile.deliveries) openLetters();
     else {cue(10);say('빵을 구워 오면 트리 집에 배달할 수 있어요.');}
     return;
   }
@@ -2067,12 +2375,14 @@ function finishBake() {
 function deliver() {
   const butterWasHere=hasButter();
   const {code,reward}=profile.carry;
+  // Settle the request and the usual stars in the same save, before any buttons appear.
+  const payment=finishLetter(code);
   selected=-1;profile.carry=null;profile.deliveries++;profile.stars+=reward;
   const completedIntro=tutorial;tutorial=false;
   player.joy=.65;
   save();refreshHud();
   deliverySound(profile.deliveries,!butterWasHere&&hasButter());
-  deliveryPanel(code,reward,completedIntro);
+  deliveryPanel(code,reward,completedIntro,payment);
 }
 
 // The clips at the end of the file are inert data. Decode each recording
@@ -2659,7 +2969,7 @@ function updateAction() {
   el.hidden=near<0||!active(near);
   actionWidth=0;
   if(el.hidden) return;
-  const text=near===TREE?(profile.carry?'빵 배달하기':'트리 집 보기'):
+  const text=near===TREE?(profile.carry?'빵 배달하기':profile.deliveries?'주문 편지':'트리 집 보기'):
     near===OVEN?(profile.carry?'배달할 빵':'오븐 열기'):names[near]+' 담기';
   if(el.dataset.near===String(near)&&el.textContent===text) return;
   el.dataset.near=near;
@@ -2845,7 +3155,7 @@ function guideTarget() {
   if(selected>=0) return selected;
   if(watch||profile.carry) return targetStation();
   if(tutorial) return total()?OVEN:0;
-  return -1;
+  return postGoal();
 }
 function refreshGuide() {
   const target=guideTarget();
@@ -2867,7 +3177,9 @@ function refreshGuide() {
       ['우유 담기 버튼이나 E를 누르세요.','오븐 열기 버튼이나 E를 누르세요.','빵 배달하기 버튼이나 E를 누르세요.'][n]:lines[n][1];
   }
   $('objective').hidden=intro||target<0;
-  $('untrack').hidden=selected<0&&!watch;
+  const mailGuide=selected<0&&!watch&&!profile.carry&&postGoal()>=0;
+  $('untrack').hidden=selected<0&&!watch&&!mailGuide;
+  $('untrack').setAttribute('aria-label',mailGuide?'주문 길 안내 끄기':'길 안내 끄기');
   if(target>=0&&!intro) {
     const guide=$('next');
     const label=target===TREE?'트리 집':target===OVEN?'오븐':names[target]+
@@ -2919,7 +3231,7 @@ function openBag() {
   }).join('');
   const note=profile.bag[BUTTER]?'별빛 버터를 넣으면 꽝을 피할 수 있어요.':hasButter()?
     '금빛 별을 찾으면 별빛 버터를 얻어요.':'빵을 '+(profile.nextButter-profile.deliveries)+'번 더 배달하면 별빛 버터가 나타나요.';
-  show('bag','재료 가방',cargo+'<p>재료를 고르면 방향을 알려 드려요.</p>'+
+  show('bag','재료 가방',cargo+mailButton()+
     '<div id="bag">'+list+'</div><p class="note">'+note+'</p>'+
     (total()&&!carried?button('go6','오븐 길 안내'):''));
 }
@@ -2941,7 +3253,13 @@ function initHud() {
     cue(3);tutorial=false;refreshHud();$('scene').focus({preventScroll:true});
   };
   $('next').onclick=followGoal;
-  $('untrack').onclick=()=>{cue(3);if(selected>=0) selected=-1;else watch=null;stop();refreshHud();$('scene').focus({preventScroll:true});};
+  $('untrack').onclick=()=>{
+    cue(3);
+    if(selected>=0) selected=-1;
+    else if(watch) watch=null;
+    else {profile.post.guided=false;save();}
+    stop();refreshHud();$('scene').focus({preventScroll:true});
+  };
   $('book').onclick=()=>openBook();
   $('map').onclick=openMap;
   $('pause').onclick=pause;
@@ -2970,7 +3288,8 @@ function help() {
     row('B06','왼쪽 아래 레시피북에서 빵을 고르면 다음 재료 쪽을 화살표가 가리켜요. 처음에는 근처를 둘러보세요.')+
     row('butter','별빛 버터는 꽝을 막고 히든 빵을 열어요. 획득 후 두 번 배달하면 다시 나타나요.')+
     row('tree','빵을 다섯 번 배달해 트리 집에 불을 밝혀요. 이후에도 계속 만들 수 있어요.')+
-    '<p class="note">I 가방 · M 지도 · B 도감 · P 또는 Esc 일시정지</p>'+button('close','알겠어요')+
+    row('flat_mail','첫 배달 뒤 가방에서 주문 편지를 골라요. 요청한 재료가 든 빵을 전하면 우표를 받아요. 두 장으로 이미 찾은 일반 재료 한 개를 받아요.')+
+    '<p class="note">I 가방 · M 지도 · B 도감 · J 주문 · P 또는 Esc 일시정지</p>'+button('close','알겠어요')+
     (mode==='walk'?button('replay','첫 배달 안내 다시 보기','textlink'):''));
 }
 function foodPortrait(code) {
@@ -3031,7 +3350,7 @@ function pause() {
 }
 function resetPrompt() {
   show('reset','처음부터 다시 할까요?',
-    '<p>이 브라우저에 저장된 배달 기록과 도감, 가방이 모두 초기화돼요.</p>'+
+    '<p>배달 기록과 도감, 가방, 주문과 우표가 모두 초기화돼요.</p>'+
     button('close','기록 유지하기')+button('restart','기록을 지우고 다시 시작','textlink'));
 }
 function openMap() {
@@ -3232,6 +3551,13 @@ function refreshOven() {
       hint=original.code[0]==='F'?'별빛 버터가 꽝을 막아 줘요.':'트리 집에 배달하면 별 '+reward+'개를 받아요.';
     }
   }
+  const order=accepted();
+  if(order&&!tutorial) {
+    const match=result&&fitsLetter(order,result.recipe);
+    const extra=match?'주문에 딱 맞아요! 우표 '+order.price+'장':'주문 재료 · '+order.flavour;
+    if(!result || (result.original.code[0]!=='H'&&result.original.code[0]!=='F')) hint=extra;
+    if(match) $('bake').textContent='주문 빵 굽기';
+  }
   $('mixHint').innerHTML='<strong>'+title+'</strong><span>'+hint+'</span>';
 }
 function showBaking() {
@@ -3296,13 +3622,16 @@ function postcardLights(n) {
   return '<div class="lights" aria-hidden="true">'+positions.slice(0,n).map(([x,y],i)=>
     '<i class="lit'+(i+1===n?' newest':'')+'" style="left:'+x+'%;top:'+y+'%"></i>').join('')+'</div>';
 }
-function deliveryPanel(code,reward,completedIntro=false) {
+function deliveryPanel(code,reward,completedIntro=false,payment=0) {
   const n=profile.deliveries,festival=n===GOAL;
   const title=festival?'<svg class="festivalTitle" viewBox="0 0 400 54" role="img" aria-label="크리스마스 빵 축제!">'+
     '<path id="ribbonCurve" d="M60 42 Q200 6 340 42" fill="none"/>'+
     '<text text-anchor="middle"><textPath href="#ribbonCurve" startOffset="50%">크리스마스 빵 축제!</textPath></text></svg>':
     completedIntro&&n===1?'첫 배달 성공!':'배달 완료!';
-  const message=festival?'다섯 번의 배달로 마을이 환해졌어요!':
+  const message=payment?(festival?'축제 날 주문 성공':'주문 성공!')+' · 우표 +'+payment+'장':
+    festival?'다섯 번의 배달로 마을이 환해졌어요!':
+    n===1?'이웃에게서 편지가 도착했어요!':
+    accepted()?'주문은 다음에 전해도 돼요.':
     n<GOAL?'축제까지 '+(GOAL-n)+'번 남았어요.':n+'번째 빵을 전했어요!';
   const parcel=festival?'':'<span class="paperBag">'+pic(code)+'<i>'+sketch('star')+'</i></span>';
   const scene='<div class="courier" aria-hidden="true">'+pic('cheer','santaCat')+parcel+'</div>'+
@@ -3312,13 +3641,14 @@ function deliveryPanel(code,reward,completedIntro=false) {
     '<div class="deliveredLoaf">'+breadLabel(getRecipe(code).name)+
     '<span class="earned">'+sketch('star')+'<span class="spoken">별 </span>+'+reward+'</span></div>'+
     '<span class="deliveryNote">'+message+'</span></div>';
+  const next=payment||!festival?button('mail',payment?'답장 읽기':'주문 편지','textlink'):button('book','빵 도감 보기','textlink');
   show('delivered',title,scene+info+
-    cardActions(button('celebrate','계속하기'),button('book','빵 도감 보기','textlink')),true,festival?'U09':'U08');
+    cardActions(button('celebrate','계속하기'),next),true,festival?'U09':'U08');
 }
 panel.oncancel=e=>{e.preventDefault();closePanel();};
 panel.addEventListener('click',e=>{
   // Wait for the completed tap before closing. Do not send it to the village underneath.
-  if(['bag','map','oven','book'].includes(modal) && e.target===panel) {
+  if(['bag','map','oven','book','letters','supplies'].includes(modal) && e.target===panel) {
     const r=panel.getBoundingClientRect();
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) closePanel();
     return;
@@ -3333,6 +3663,11 @@ panel.addEventListener('click',e=>{
   else if(cmd==='reset') resetPrompt();
   else if(cmd==='restart') {profile=fresh();saveFresh();closePanel(0);start();}
   else if(cmd==='map') openMap();
+  else if(cmd==='mail') {cue(2);openLetters();}
+  else if(cmd==='accept0'||cmd==='accept1') chooseLetter(Number(cmd.at(-1)));
+  else if(cmd==='decline') declineLetter();
+  else if(cmd==='exchange') {cue(2);openExchange();}
+  else if(cmd.startsWith('trade')) trade(Number(cmd.slice(5)));
   else if(cmd==='book') openBook();
   else if(cmd.startsWith('tab')) {
     openBook(cmd.slice(3));
@@ -3485,6 +3820,10 @@ onkeydown=e=>{
   if(e.code==='KeyP'||e.code==='Escape') {e.preventDefault();pause();}
   else if(e.code==='KeyB') openBook();
   else if(e.code==='KeyI') openBag();
+  else if(e.code==='KeyJ') {
+    if(profile.deliveries) openLetters();
+    else say('트리 집에 첫 빵을 배달하면 주문 편지가 와요.');
+  }
   else if(e.code==='KeyM') openMap();
   else if(e.code==='KeyE'||(e.code==='Space'&&document.activeElement.tagName!=='BUTTON')) {
     e.preventDefault();handleAction();
