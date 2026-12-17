@@ -1165,6 +1165,9 @@ function makeRenderer(canvas,objects,terrain) {
       for(let k=j-3;k<j;k++) frame.data[k]*=factor;
     }
     output.getContext('2d').putImageData(frame,0,0);
+    // WebKit can composite a cleared drawing buffer after the portrait blit.
+    // Repaint the frozen village in this same frame without updating game time.
+    render();
     return true;
   };
   return render;
