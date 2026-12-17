@@ -1703,6 +1703,373 @@ dialog .ingredient {color:#663721}
   #panel .snackTrio .taste {height:49px}
 }
 
+/* The village keeps its original controls. The map is the entrance to the
+   expedition and the existing tracking strip becomes a three-light meter. */
+.sugarJar {fill:none;width:32px;height:35px;flex:none;vertical-align:middle;overflow:visible}
+#objective[data-hunt] {border-color:#763c25;background:#fff7e6;gap:0}
+#objective[data-hunt] #next {gap:5px;min-height:40px}
+#objective[data-hunt] b {color:#993324}
+#objective[data-hunt] #next>span:last-child {font-size:22px;line-height:1;color:#9e4934}
+#objective[data-hunt] #trailWord {color:#205947;min-width:6.6em;text-align:center}
+.pips {display:inline-flex;gap:2px;height:20px;align-items:flex-end;margin-bottom:2px}
+.pips i {width:6px;border:1.5px solid #8c6948;background:#f0dabe;border-radius:4px;box-shadow:inset 0 2px #fff7}
+.pips i:first-child {height:9px}
+.pips i:nth-child(2) {height:13px}
+.pips i:nth-child(3) {height:17px}
+#next:not([data-strength="0"]) .pips i:first-child,
+#next:is([data-strength="2"],[data-strength="3"],[data-strength="4"]) .pips i:nth-child(2),
+#next:is([data-strength="3"],[data-strength="4"]) .pips i:nth-child(3) {background:#ffbb21;border-color:#8a4324}
+#next[data-strength="4"] .pips i:nth-child(n) {background:#36bc73;border-color:#174532}
+#interact[data-near^="trail"] {--rim:#214b3e;background:linear-gradient(#308868,#206349);text-shadow:0 1px #154635}
+@media(max-width:355px),(max-height:410px) {
+  #objective[data-hunt] #next {font-size:12px;min-height:36px;gap:3px;padding:0}
+  #objective[data-hunt] #next img {width:22px;height:22px}
+  #objective[data-hunt] #untrack {width:32px}
+  .pips {gap:1px}
+}
+.mapRibbon {display:flex;justify-content:center;align-items:center;gap:13px;margin:2px 0 7px}
+#panel .huntLink {
+  height:44px;gap:5px;padding:0 10px 0 6px;
+  font-size:clamp(14px,4.1vw,16px);background:#fff2c4;border:2px solid #833d1f;
+  color:#70301c;box-shadow:0 3px #7e3c24,inset 0 0 0 2px #fffae9;border-radius:19px 15px 19px 15px
+}
+#panel .huntLink img {width:31px;height:31px;object-fit:contain}
+#panel .huntLink b {font-size:14px;color:#15553c}
+.readingMap {color:#fff8dd;font-size:clamp(12px,3.8vw,15px);letter-spacing:-.04em;text-shadow:0 2px 1px #632d1b}
+#panel[data-card=map] .close,#panel[data-card=map] .picnicLink {top:0}
+@media(orientation:portrait) and (min-height:541px) {
+  #panel[data-card=map] {
+    width:min(96vw,calc((min(93dvh,100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px) - 151px) * .8),480px)
+  }
+}
+@media(max-height:540px) {
+  #panel[data-card=map] h2,#panel[data-card=map]:has(.picnicLink) h2 {
+    position:absolute;clip-path:inset(50%);width:100%;height:1px;min-height:0;padding:0;overflow:hidden;left:0;white-space:nowrap;text-align:center
+  }
+  .mapRibbon {height:44px;margin:0 0 6px;padding-inline:62px 50px}
+  .readingMap {display:none}
+  #panel .huntLink {gap:3px;font-size:14px;padding-inline:5px 8px;max-width:100%}
+  #panel .huntLink img {width:26px;height:26px}
+  #panel .huntLink b {font-size:13px}
+  #panel[data-card=map] {width:min(95vw,calc(122dvh - 8px),530px)}
+  #panel[data-card=map] .mapArea {height:min(69dvh,calc(93dvh - 98px),82vw);aspect-ratio:auto}
+  #panel[data-card=map] .wideMap {display:block}
+  #panel[data-card=map] .tallMap {display:none}
+}
+#panel .sugarLink {
+  margin-top:8px;width:100%;height:44px;padding:2px 9px 2px 6px;gap:6px;font-size:clamp(13px,3.8vw,15px);
+  background:#e5f4e5;color:#174c36;border:2px solid #58855c;box-shadow:inset 0 0 0 2px #fffcee,0 2px #3f6951;border-radius:11px 10px 13px
+}
+.sugarLink .sugarJar {width:29px;height:30px}
+.sugarLink small {margin-left:auto;color:#4a321d;font-size:.9em}
+.sugarLink b {font-size:23px}
+@media(max-width:350px) {
+  #panel .sugarLink {padding-inline:5px;gap:4px}
+  .sugarLink .sugarJar {width:24px;height:27px}
+}
+#panel:is([data-card=hunt],[data-card=snow],[data-card=sprinkle]) {
+  padding:17px clamp(10px,3.6vw,20px) 20px;width:min(96vw,460px);
+  background:linear-gradient(#ffebc7,#fff6de 14%,#fffaf0 70%,#ffebc9);
+  text-wrap:balance;word-break:keep-all
+}
+#panel:is([data-card=hunt],[data-card=snow],[data-card=sprinkle]) h2 {
+  padding-inline:32px;min-height:30px;display:grid;align-items:center;margin:0 0 7px;font-size:clamp(18px,5.45vw,25px)
+}
+#panel:is([data-card=hunt],[data-card=snow],[data-card=sprinkle]) p {font-size:clamp(13px,3.75vw,15px);line-height:1.48}
+.tripCount,.tripCount span,.treasureYield,.treasureYield span,.dustInfo {display:flex;align-items:center;justify-content:center}
+.tripCount {width:fit-content;margin-inline:auto;gap:clamp(18px,7vw,36px);color:#7b4627;font-size:clamp(13px,3.7vw,15px);line-height:1.3}
+.tripCount span {gap:3px}
+.tripCount img,.tripCount .sugarJar {width:25px;height:27px;object-fit:contain}
+.ornaments {
+  position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(4px,1.5vw,9px);
+  margin:14px 0 15px;padding:4px 0 3px
+}
+.ornaments::before {
+  content:"";position:absolute;inset:-4px 5% auto;height:10px;
+  border-top:2px dashed #a96932;border-radius:50%;transform:rotate(-1deg)
+}
+#panel .ornament {
+  position:relative;width:100%;height:auto;aspect-ratio:1;min-height:44px;padding:0;
+  border:2px solid #c18848;background:#ffedbf;box-shadow:0 3px #c5894f,inset 0 0 0 2px #fff;
+  border-radius:50%;isolation:isolate
+}
+.ornament::before {
+  content:"";position:absolute;z-index:-1;width:21%;height:6px;bottom:100%;border-radius:4px 4px 1px 1px;
+  border:1.6px solid #965330;background:#efb857
+}
+#panel .ornament[aria-pressed=true] {border-color:#a0241e;box-shadow:0 0 0 2px #f27652,0 4px #8d3624,inset 0 0 0 3px white}
+.lens {
+  display:grid;flex:none;overflow:hidden;width:100%;height:100%;place-items:center;
+  border-radius:50%;background:radial-gradient(ellipse at 54% 140%,#ecf7fa 57%,transparent 58%),linear-gradient(#b5d6e9,#fcf8ea)
+}
+.lens img {width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;pointer-events:none}
+.lens.cropped img {transform-origin:var(--focus-x) var(--focus-y);transform:scale(2.28)}
+.ornament .lens {width:89%;height:89%}
+.ornament>span:last-child {
+  position:absolute;display:grid;place-items:center;background:#864321;color:white;
+  border:1.5px solid #fff3cb;border-radius:50%;right:-4%;bottom:-10%;height:clamp(19px,5vw,23px);aspect-ratio:1;
+  font-size:clamp(12px,3.65vw,14px);font-weight:850;line-height:1
+}
+#panel .ornament[data-step="1"] {background:#ffe394}
+.ornament[data-step="1"]>span:last-child {background:#255783}
+#panel .ornament[data-step="2"] {background:#94d094;border-color:#447445;box-shadow:0 3px #577541}
+.ornament[data-step="2"]>span:last-child {background:#1d6645}
+#panel .ornament[data-step="2"][aria-pressed=true] {border-color:#106447;box-shadow:0 0 0 2px #53ae73,0 4px #256549}
+.ornament:is([data-followed],[data-stored])::after {
+  content:"";position:absolute;left:0;bottom:-1px;border:2px solid #fff6de;
+  width:10px;height:10px;background:#cf3930;border-radius:50%
+}
+.ornament[data-stored]::after {background:#ffcb35;border-color:#893b1f}
+.clueSlip,.foundSlip {
+  position:relative;isolation:isolate;border:2px solid #d5a464;border-radius:17px 13px 15px 12px;
+  padding:15px 13px 12px;box-shadow:0 3px #e9cd9e;
+  background:radial-gradient(circle at 8% 10%,#fff9e2 0 2px,transparent 3px) 0 0 / 21px 21px,#fffdf5
+}
+.clueSlip::before,.foundSlip::before {
+  content:"";position:absolute;inset:4px;border:1.5px dashed #ecd1a1;z-index:-1;border-radius:12px;pointer-events:none
+}
+.clueView {display:flex;align-items:center;gap:clamp(10px,4vw,20px);justify-content:center;text-align:left}
+.clueView .lens {
+  width:clamp(78px,min(27vw,16dvh),128px);height:auto;aspect-ratio:1;
+  border:3px solid #8e4f2e;box-shadow:0 0 0 3px #ffde8f,0 4px 0 3px #c5874b
+}
+.placeText {color:#1b644a;font-size:clamp(13px,3.8vw,16px)}
+.clueView h3,.foundSlip h3 {color:#863b22;font-size:clamp(16px,4.9vw,21px);line-height:1.31;margin:4px 0;letter-spacing:-.04em}
+#panel[data-card=hunt] .riddle {
+  margin:16px auto 0;line-height:1.54;font-size:clamp(15px,4.35vw,18px);max-width:19em;color:#542b1c;
+  letter-spacing:-.028em
+}
+#panel[data-card=hunt] .trailTip {
+  margin:9px 1% 2px;padding-top:9px;border-top:1.7px dashed #d5ae70;color:#335d49;
+  font-size:clamp(13px,3.55vw,14px)
+}
+.tripActions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:17px 0 0}
+#panel .tripActions button {
+  margin:0;width:100%;max-width:none;min-width:0;padding:0 4px;height:50px;gap:4px;
+  letter-spacing:-.035em;font-size:clamp(15px,4.65vw,19px)
+}
+#panel .tripActions .secondary {font-size:clamp(14px,4vw,17px)}
+#panel:is([data-card=hunt],[data-card=sprinkle]) .tripFoot {margin:13px auto 0;color:#72401f;font-size:clamp(12px,3.55vw,14px)}
+.foundSlip {background:linear-gradient(#d7edf4,#fffdf2 47%);padding:11px 10px 13px}
+.giftView {position:relative;width:60%;max-width:210px;height:clamp(74px,15dvh,116px);margin:auto}
+.giftView>* {position:absolute;object-fit:contain;filter:drop-shadow(0 3px 1px #905a2236)}
+.giftView .foundSite {height:100%;width:72%;left:2%;bottom:7%}
+.giftView .tinyGift {height:53%;width:42%;left:0;bottom:2%;rotate:-10deg}
+.giftView .sugarJar {height:80%;width:53%;right:0;bottom:1%;rotate:9deg}
+.treasureYield {gap:clamp(10px,5vw,31px);font-size:clamp(13px,3.9vw,16px);margin:4px 0}
+.treasureYield span {gap:3px}
+.treasureYield img,.treasureYield .sugarJar {width:clamp(22px,7.3vw,35px);height:clamp(25px,7.9vw,38px);object-fit:contain}
+#panel[data-card=hunt] .frostUse {color:#704125;margin:2px auto;font-size:clamp(12px,3.45vw,14px)}
+#panel .pocket,#panel .starKey {
+  padding:0 12px 0 6px;gap:6px;min-width:70%;margin:9px auto 7px;height:44px;
+  color:#164e35;font-size:clamp(13px,3.75vw,16px);border-color:#447553;
+  background:#e9f6db;box-shadow:0 2px #306043
+}
+#panel .starKey {background:#ffedb7;border-color:#a9692d;color:#6f3419;box-shadow:0 2px #a6672b}
+#panel .starKey b {margin-left:auto;border-radius:13px;color:white;background:#6c5040;font-size:13px;padding:2px 9px}
+#panel .starKey[aria-checked=true] b {background:#20684c}
+#panel .pocket img,#panel .starKey img {width:33px;height:33px;object-fit:contain}
+#panel .pocket:disabled {opacity:1;background:#f3e4c6;color:#68401d;box-shadow:none;border-color:#bd9666}
+@media(prefers-reduced-motion:no-preference) {
+  .foundSlip.opened .giftView .sugarJar {animation:foundJar .54s ease-out both;transform-origin:center bottom}
+  @keyframes foundJar {
+    0% {transform:translateY(8px) scale(.72) rotate(-10deg)}
+    46% {transform:translateY(-6px) scale(1.07) rotate(5deg)}
+    80% {transform:scale(.97)}
+    to {transform:none}
+  }
+}
+/* The scratched surface has a 2:1 aspect ratio in both orientations.
+   Both the gesture and the accessible button lead to the same receipt. */
+#panel[data-card=snow] {width:min(96vw,439px)}
+.snowName {margin:0 0 11px;color:#1e634e}
+.scoopWindow {
+  position:relative;margin:0 auto;width:100%;max-width:388px;aspect-ratio:2;
+  overflow:hidden;isolation:isolate;border:3px solid #8c4d2b;border-radius:22px 18px;
+  background:radial-gradient(ellipse at 45% 110%,#fff4be 20%,#ffcb64 64%,#e19642);
+  box-shadow:0 3px 0 #e6af66
+}
+.underSnow {position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.underSnow>* {width:29%;height:56%;object-fit:contain;rotate:-12deg;filter:drop-shadow(0 5px 2px #9656274a)}
+.underSnow .sugarJar {height:79%;width:37%;rotate:4deg}
+.underSnow img:last-child {rotate:12deg}
+#snowLid {position:absolute;inset:0;cursor:grab;touch-action:none}
+#snowLid:active {cursor:grabbing}
+.sweepGauge {
+  margin:16px auto 4px;width:80%;height:12px;border:2px solid #8c5c35;overflow:hidden;
+  background:#f1d7a7;border-radius:9px
+}
+.sweepGauge i {display:block;height:100%;background:#35906c;box-shadow:inset 0 2px #9cd39f;border-radius:5px}
+#panel #sweepLabel {margin:0;color:#1e5d41;font-size:15px}
+#panel .sweepHow {margin:7px 0}
+#panel[data-card=snow] .primary {margin-top:11px}
+#panel[data-card=sprinkle] {width:min(96vw,425px)}
+.loafGift>.poster {width:clamp(96px,min(44vw,26dvh),166px);height:auto;aspect-ratio:1;object-fit:contain}
+.loafGift h3 {margin:4px 0 10px;color:#803820}
+.dustInfo {
+  background:#f4fae9;border:2px dashed #88a277;border-radius:16px;gap:10px;
+  text-align:left;padding:7px 4px;line-height:1.32
+}
+.dustInfo b {font-size:clamp(15px,4.6vw,19px);color:#1a5b45}
+.dustInfo .sugarJar {width:46px;height:50px;rotate:-8deg}
+#panel .dustInfo p {margin:2px 0 0}
+.tripActions .sketch.star {width:1.15em}
+#panel[data-card=sprinkle] .tripActions button {font-size:clamp(14px,4.32vw,17px);gap:2px}
+@media(max-width:349px),(max-height:620px) {
+  #panel:is([data-card=hunt],[data-card=snow],[data-card=sprinkle]) {padding:11px 9px 15px}
+  #panel:is([data-card=hunt],[data-card=snow],[data-card=sprinkle]) h2 {margin:0 0 5px;font-size:clamp(17px,5.4vw,21px)}
+  .tripCount img,.tripCount .sugarJar {width:21px;height:24px}
+  .ornaments {gap:4px;margin:10px 0 12px}
+  .ornament>span:last-child {height:19px;font-size:12px}
+  .clueSlip,.foundSlip {padding:10px}
+  .clueView .lens {width:clamp(66px,min(22vw,14dvh),90px)}
+  .clueView h3,.foundSlip h3 {font-size:16px}
+  #panel[data-card=hunt] .riddle {margin-top:12px;font-size:15px;line-height:1.42}
+  #panel[data-card=hunt] .trailTip {margin:6px 0 0;padding-top:6px;font-size:13px}
+  .tripActions {margin-top:12px;gap:7px}
+  #panel .tripActions button {height:44px;font-size:15px}
+  #panel:is([data-card=hunt],[data-card=sprinkle]) .tripFoot {font-size:12px;margin-top:10px}
+  .giftView {height:64px}
+  .treasureYield {gap:9px;margin:3px 0}
+  #panel .pocket,#panel .starKey {margin:6px auto}
+  .sweepGauge {margin-top:12px}
+  #panel .sweepHow {font-size:13px}
+  #panel .sugarLink {margin-top:6px;height:42px}
+}
+@media(orientation:landscape) and (min-width:460px) and (max-height:570px) {
+  #panel[data-card=hunt] {width:min(97vw,779px);padding:9px 13px 13px}
+  #panel[data-card=hunt] h2 {position:relative;width:45%;padding:0;font-size:19px;margin-bottom:7px}
+  .tripCount {position:absolute;right:49px;top:12px;gap:12px;font-size:13px}
+  .tripCount img,.tripCount .sugarJar {width:20px;height:21px}
+  .ornaments {width:75%;max-width:390px;margin:7px auto 11px;gap:12px}
+  #panel .ornament {max-width:49px;justify-self:center}
+  .tripLeaf {display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:center;gap:14px}
+  .tripActions {margin:0;gap:10px;grid-template-columns:1fr}
+  .clueSlip,.foundSlip {padding:9px 10px}
+  .clueView {gap:15px}
+  .clueView .lens {width:55px}
+  #panel[data-card=hunt] .riddle {max-width:95%;font-size:14px;line-height:1.35;margin:10px auto 0}
+  #panel[data-card=hunt] .trailTip {font-size:12px;margin-top:6px;padding-top:6px}
+  .giftView {display:none}
+  .foundSlip h3 {margin:0}
+  #panel[data-card=hunt] .frostUse {font-size:12px;margin:1px auto}
+  #panel[data-card=hunt] .pocket,#panel[data-card=hunt] .starKey {min-width:60%;margin:5px auto}
+  .treasureYield {font-size:13px;gap:12px}
+  .treasureYield img,.treasureYield .sugarJar {width:23px;height:24px}
+  #panel[data-card=snow],#panel[data-card=sprinkle] {width:min(95vw,670px);padding:12px 14px 16px}
+  #panel[data-card=snow] h2,#panel[data-card=sprinkle] h2 {margin-bottom:11px}
+  .scoopWindow,.loafGift {float:left;width:50%;margin:1px 2% 2px 0}
+  .sweepGauge {margin:14px auto 4px 57%;width:37%}
+  #panel[data-card=snow] :is(#sweepLabel,.sweepHow),#panel[data-card=sprinkle] .tripFoot {margin-left:52%;width:48%}
+  #panel[data-card=snow] .primary {margin-top:4px;height:44px}
+  .loafGift>.poster,.loafGift .foodPortrait canvas[data-food],.loafGift .foodPortrait .poster {width:clamp(83px,30dvh,136px)}
+  .loafGift h3 {margin:3px auto 0}
+  .dustInfo {padding:5px 2px}
+  .dustInfo .sugarJar {width:33px;height:36px}
+  #panel[data-card=sprinkle] .tripActions {grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+  #panel[data-card=sprinkle] .tripActions button {font-size:14px}
+  #panel[data-card=sprinkle] .tripFoot {margin-top:9px}
+}
+@media(max-height:758px) {
+  #panel[data-card=hunt]:has(.northStar,.pocket) {padding-block:10px 14px}
+  #panel[data-card=hunt]:has(.northStar,.pocket) .ornaments {margin-block:10px 12px}
+  .foundSlip:has(.northStar,.pocket) {padding-block:9px}
+  .foundSlip:has(.northStar,.pocket) .giftView {height:clamp(42px,8dvh,66px)}
+  #panel[data-card=hunt] :is(.starKey,.pocket) {margin-block:6px}
+  #panel[data-card=bag]:has(.sugarLink) {padding-block:10px 12px}
+  #panel[data-card=bag]:has(.sugarLink) #bag button {padding-block:4px 5px}
+  #panel[data-card=bag]:has(.sugarLink) #bag {gap:10px 9px;margin-block:10px}
+  #panel[data-card=bag]:has(.sugarLink) .supply img {max-width:clamp(32px,7.25dvh,58px)}
+}
+@media(max-height:379px) and (min-width:560px) {
+  #panel[data-card=hunt]:has(.northStar,.pocket) .ornaments {margin-block:7px 9px}
+  #panel[data-card=hunt]:has(.northStar,.pocket) {padding-block:8px}
+  #panel[data-card=hunt]:has(.northStar) .frostUse {display:none}
+  #panel[data-card=bag]:has(.sugarLink) #bag {margin-block:6px}
+}
+
+@media(max-height:570px) and (min-width:540px) {
+  #panel[data-card=bag]:has(.sugarLink) {width:min(96vw,680px)}
+  #panel[data-card=bag]:has(.sugarLink) #bag {grid-template-columns:repeat(6,minmax(0,1fr))}
+  #panel[data-card=bag]:has(.sugarLink) #bag button {padding-block:3px;font-size:12px}
+}
+
+@media(max-width:306px) {
+  #panel[data-card=hunt] .tripCount {margin-top:8px;gap:12px}
+  #panel[data-card=hunt] .tripCount span {gap:1px}
+  #panel[data-card=hunt] .foundSlip:has(.northStar,.pocket) .giftView {display:none}
+}
+@media(max-height:575px) {
+  #panel[data-card=hunt] .foundSlip:has(.northStar):has(.pocket) .frostUse {display:none}
+}
+@media(max-height:335px) and (min-width:460px) {
+  #panel[data-card=hunt] .ornaments {max-width:315px;gap:9px}
+  #panel[data-card=hunt]:has(.northStar,.pocket) .ornaments {margin-bottom:6px}
+  #panel[data-card=hunt] .foundSlip {padding-block:5px}
+}
+/* The pin appears only with permission to show the answer. It reserves
+   space on the paper before the shop labels and never moves the cat. */
+#panel .trailPin {
+  position:absolute;translate:-50% -50%;width:clamp(44px,12cqi,60px);height:clamp(44px,12cqi,60px);
+  border-radius:50%;padding:2px;background:#f1ffda;border:3px solid #18734e;
+  box-shadow:0 0 0 2px #fff9d6,0 3px 0 1px #6b462b78;z-index:1
+}
+.trailPin img {width:100%;height:100%;object-fit:contain}
+#panel .trailPin b {
+  position:absolute;right:-1px;bottom:-1px;color:#fff6d7;background:#175b43;display:grid;place-items:center;
+  font-size:clamp(12px,3.5cqi,16px);line-height:1;aspect-ratio:1;height:43%;border:1px solid #feffdd;border-radius:50%
+}
+.paperBag>i .sugarJar {width:68%;height:95%;position:absolute;left:16%;bottom:0}
+.earned.dusted {color:#18573d;background:#dff3ca;box-shadow:0 0 0 .42cqi #dff3ca;border-radius:3cqi}
+@media(min-width:460px) and (max-width:559px) and (orientation:landscape) {
+  #panel[data-card=hunt] {padding-inline:9px}
+  #panel[data-card=hunt] h2 {font-size:17px}
+  .tripCount {font-size:12px;gap:7px}
+  .tripCount span {gap:1px}
+  .clueView {gap:10px}
+  .clueView .lens {width:48px}
+  .clueView h3 {font-size:14px}
+  .placeText {font-size:12px}
+  #panel[data-card=hunt] .riddle {font-size:13px;line-height:1.4}
+  #panel[data-card=hunt] .trailTip {font-size:12px}
+  #panel[data-card=sprinkle] .tripActions button {font-size:13px;gap:1px}
+  #panel[data-card=sprinkle] .dustInfo p,#panel .sweepHow {font-size:12px}
+  #panel[data-card=sprinkle] .dustInfo b {font-size:15px}
+  #panel[data-card=sprinkle] .loafGift h3 {font-size:16px}
+}
+@media(orientation:landscape) and (min-width:460px) and (max-height:570px) {
+  #panel[open][data-card=bag]:has(.sugarLink) {
+    width:min(96vw,685px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 9px;
+    padding:8px 12px 12px;align-items:center
+  }
+  #panel[data-card=bag]:has(.sugarLink) :is(h2,#bag,.note,.scoopNote) {grid-column:1/-1;margin:0}
+  #panel[data-card=bag]:has(.sugarLink) #bag {grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:2px 0}
+  #panel[data-card=bag]:has(.sugarLink) :is(.sugarLink,.mailLink,.snackLink,#cargo,.primary) {
+    min-width:0;min-height:44px;width:100%;height:auto;margin:0;gap:3px;padding:3px 4px;font-size:13px
+  }
+  #panel[data-card=bag]:has(.sugarLink) .primary {min-height:45px;font-size:15px}
+  #panel[data-card=bag]:has(.sugarLink) :is(.mailLink,.snackLink,#cargo) img {width:24px;height:24px}
+  #panel[data-card=bag]:has(.sugarLink) #cargo {font-size:12px;word-break:keep-all}
+  #panel[data-card=bag]:has(.sugarLink) #cargo small {font-size:11px;margin:0}
+  #panel[data-card=bag]:has(.sugarLink) :is(.mailLink,.snackLink,.sugarLink) small {font-size:11px}
+  #panel[data-card=bag]:has(.sugarLink) .sugarJar {width:23px;height:25px}
+  #panel[data-card=bag]:has(.sugarLink) h2 {font-size:18px;margin-bottom:6px;min-height:26px}
+  #panel[data-card=bag]:has(.sugarLink) p {font-size:12px;line-height:1.25;margin:0}
+  #panel[data-card=bag]:has(.sugarLink) #bag button {padding:3px 0;font-size:12px}
+  #panel[data-card=bag]:has(.sugarLink) #bag button img {max-width:36px}
+  #panel[open][data-card=bag]:has(.sugarLink):has(.primary) .note {grid-column:auto}
+  #panel[open][data-card=bag]:has(.sugarLink):has(.snackLink):not(:has(#cargo)) .scoopNote {grid-column:2}
+  #panel[open][data-card=bag]:has(.sugarLink) .mailLink {font-size:12px}
+}
+
+#panel[open][data-card=bag]:has(.sugarLink) h2 {min-height:36px;display:grid;place-items:center}
+@media(max-width:345px) and (max-height:600px) {
+  #panel[open][data-card=bag]:has(.sugarLink) {padding:9px 11px 12px}
+  #panel[open][data-card=bag]:has(.sugarLink) h2 {margin-bottom:5px}
+  #panel[open][data-card=bag]:has(.sugarLink) .supply img {max-width:32px}
+  #panel[open][data-card=bag]:has(.sugarLink) #bag button {padding-block:3px 4px}
+}
+
 </style>
 </head>
 <body>
@@ -2771,6 +3138,7 @@ function openLetters() {
 }
 function chooseLetter(slot) {
   if(modal!=='letters'||profile.carry||!profile.deliveries||!letter(slot)) return;
+  putAwayTrail();
   profile.post.slot=slot;profile.post.guided=true;
   selected=-1;watch=null;tutorial=false;
   save();closePanel(9);
@@ -3223,9 +3591,483 @@ function snackAction(cmd) {
   }
 }
 
+// The six photographs show real scenery, not the ingredient shops. Each
+// second clue describes a different, walkable patch of snow on the same map.
+// Keep the order stable. Each slot owns one bit in the saved expedition.
+const treasureSpots=[
+  {site:'fountain',name:'케이크 분수',area:'오븐 동쪽',item:0,crop:[52,32],
+    clue:'딸기 한 알 아래, 케이크 한가운데에 파란 물이 고여 있어.',
+    patch:[3.03,6.50],detail:'bench',way:'분수 남서쪽',
+    note:'남쪽으로 내려와 봐. 크루아상 벤치 왼쪽 아래에 리본이 보여.'},
+  {site:'mill',name:'치즈 풍차',area:'마을 북서쪽',item:1,crop:[44,35],
+    clue:'지붕에 구멍이 송송! 노란 치즈 위에서 날개가 바람을 기다려.',
+    patch:[-12.42,-3.80],detail:'mail',way:'풍차 남서쪽',
+    note:'풍차 아래 파란 우체통을 찾아봐. 편지가 떨어질 만한 앞쪽 눈밭이야.'},
+  {site:'station',name:'머핀역',area:'마을 북쪽',item:4,crop:[45,33],
+    clue:'보랏빛 열매가 박힌 머핀 아래로 작은 기차가 들어와.',
+    patch:[2.18,-16.09],detail:'bench',way:'역 북동쪽',
+    note:'기차 뒤로 돌아 북쪽 울타리까지 가 봐. 벤치와 역 사이에 숨겼어.'},
+  {site:'jam',name:'딸기 온실',area:'마을 동쪽',item:2,crop:[53,28],
+    clue:'빨간 줄무늬 모자를 쓴 유리 집. 한겨울에도 새빨간 열매가 자라.',
+    patch:[18.56,4.10],detail:'fence',way:'온실 남동쪽',
+    note:'딸기밭을 지나 오른쪽 끝으로! 벤치와 동쪽 울타리 사이를 살펴봐.'},
+  {site:'well',name:'꿀 우물',area:'마을 남서쪽',item:3,crop:[35,35],
+    clue:'돌을 둥글게 쌓았어. 물 대신 황금빛 꿀을 푹 떠 보자.',
+    patch:[-18.23,15.47],detail:'fence',way:'우물 남서쪽',
+    note:'마을 왼쪽 아래 모퉁이로 가 봐. 두 울타리가 만나는 눈밭이야.'},
+  {site:'halo',name:'마카롱 관람차',area:'마을 남쪽',item:0,crop:[35,34],
+    clue:'하늘로 간 알록달록한 마카롱들이 커다란 동그라미를 그려.',
+    patch:[.06,5.72],detail:'gate',way:'관람차 북쪽',
+    note:'프레첼 문을 지나 오븐 쪽으로 두 걸음! 문 바로 위에 묻었어.'}
+].map(t=>{
+  const site=decorations.find(ob=>ob.model===t.site);
+  return {...t,site,patch:{x:t.patch[0],z:t.patch[1]}};
+});
+const allTrails=(1<<treasureSpots.length)-1;
+const trailIndex=i=>Number.isInteger(i)&&i>=0&&i<treasureSpots.length;
+const markedTrail=(mask,i)=>!!(mask&(1<<i));
+const tallyTrails=mask=>treasureSpots.reduce((n,t,i)=>n+Number(markedTrail(mask,i)),0);
+function cleanHunt(data) {
+  const mask=n=>Number.isInteger(n)&&n>=0&&n<=allTrails?n:0;
+  const read=mask(data?.read),found=mask(data?.found)&read;
+  const active=trailIndex(data?.active)&&!markedTrail(found,data.active)?data.active:-1;
+  const spent=Number.isSafeInteger(data?.spent)?limit(data.spent,0,tallyTrails(found)):0;
+  // Keep only unclaimed supplies belonging to a completed site.
+  const left=treasureSpots.map((_,i)=>{
+    const n=data?.left?.[i];
+    return markedTrail(found,i)&&Number.isInteger(n)&&n>0&&n<=2?n:0;
+  });
+  const tracks=treasureSpots.map((_,i)=>{
+    const dots=data?.tracks?.[i];
+    if(!Array.isArray(dots)||!markedTrail(read,i)||markedTrail(found,i)) return [];
+    return [...new Set(dots.slice(0,200).filter(n=>Number.isInteger(n)&&n>=0&&n<561))];
+  });
+  const page=trailIndex(data?.page)?data.page:0;
+  return {active,page,read,found,left,tracks,spent,lit:mask(data?.lit)&~found,
+    compass:found===allTrails&&data?.compass===true,seen:!!(read||active!==-1||data?.seen===true)};
+}
+function sugarCount() {return tallyTrails(profile.hunt.found)-profile.hunt.spent;}
+function hunting() {return profile.hunt.active!==-1;}
+function trailStep(i) {
+  const state=profile.hunt;
+  return markedTrail(state.found,i)?2:markedTrail(state.read,i)?1:0;
+}
+function cluePoint(i) {return trailStep(i)?treasureSpots[i].patch:treasureSpots[i].site;}
+function atClue(i) {
+  return trailIndex(i)&&trailStep(i)!==2&&distance(player,cluePoint(i))<=(trailStep(i)?1.30:treasureSpots[i].site.r+1.47);
+}
+function putAwayTrail() {
+  if(!hunting()) return;
+  profile.hunt.active=-1;
+  save();
+}
+function fieldAction(place,friend) {
+  // At a shop or a waiting kitten, only the chosen landmark takes priority.
+  // Once inspected, the regular action is immediately available again.
+  if(!hunting()) return -1;
+  if(place>=0||friend>=0) return atClue(profile.hunt.active)?profile.hunt.active:-1;
+  return trailContact();
+}
+function trailContact() {
+  if(!hunting()) return -1;
+  const i=profile.hunt.active;
+  if(atClue(i)) return i;
+  if(trailStep(i)) return -1;
+  return treasureSpots.findIndex(t=>distance(t.site,player)<=t.site.r+1.14);
+}
+function trailSignal(i) {
+  if(atClue(i)) return 4;
+  if(!trailStep(i)) return 0;
+  const d=distance(player,treasureSpots[i].patch);
+  return d<=2.9?3:d<=5.2?2:d<=9.4?1:0;
+}
+let fieldContact=-1,lastSignal=-1;
+function signalText(i,level) {
+  return trailStep(i)?['멀어요','희미해요','가까워요','아주 가까워요','바로 여기!'][level]:
+    level===4?'도착! 살펴봐요':treasureSpots[i].area;
+}
+function signalPips() {
+  return '<span class="pips" aria-hidden="true"><i></i><i></i><i></i></span>';
+}
+function refreshSignal() {
+  const i=profile.hunt.active,level=trailSignal(i);
+  if(level===lastSignal) return;
+  const changed=lastSignal!==-1;
+  lastSignal=level;
+  const el=$('next'),step=trailStep(i),state=signalText(i,level);
+  el.dataset.strength=level;
+  $('trailWord').textContent=state;
+  const label='보물 '+(i+1)+' · '+(step?'눈밭 수색':'건물 찾기')+' · '+state;
+  el.title=label+' · 단서와 힌트 보기 (T)';
+  el.setAttribute('aria-label',el.title);
+  if(!modal&&changed&&$('picked').textContent!==label) $('picked').textContent=label;
+}
+function trailGuide() {
+  const i=profile.hunt.active;
+  $('lesson').hidden=true;
+  $('objective').hidden=$('untrack').hidden=false;
+  $('untrack').setAttribute('aria-label','보물찾기 잠시 멈추기');
+  const el=$('next');
+  el.innerHTML=pic('gift')+'<b>보물 '+(i+1)+'</b>'+(trailStep(i)?signalPips():'')+
+    '<span id="trailWord"></span><span aria-hidden="true">›</span>';
+  hydrate(el);
+  lastSignal=-1;refreshSignal();updateAction();
+}
+function trailActionButton(el) {
+  const i=profile.hunt.active,patch=trailStep(i);
+  el.dataset.near='trail'+fieldContact;
+  el.removeAttribute('data-double');
+  el.innerHTML=pic(patch?'gift':'flat_'+treasureSpots[fieldContact].site.model)+
+    '<span>'+(patch?'눈 파기':'건물 조사')+'</span>';
+  hydrate(el);
+}
+// Only the focused clue draws in the village. The snow and ribbon are on
+// the same ground point as the distance test, including in the 2D fallback.
+function paintTrail(t) {
+  const i=profile.hunt.active,step=trailStep(i);
+  const target=cluePoint(i),d=distance(player,target),arrived=atClue(i);
+  const [x,y]=project(target.x,target.z);
+  const [cx,cy]=project(player.x,player.z);
+  const size=camera.unit*actorScale();
+  const pulse=reduceMotion.matches?0:Math.sin(t*3);
+  if((step&&d<3.15)||(!step&&arrived)) {
+    const r=limit(camera.unit*(step ? .68 : 1.14),step?16:28,step?52:85);
+    // The effect canvas sits above both renderers. Keep its ink off
+    // the baker's face when the snow is directly behind the player.
+    fx.save();fx.beginPath();fx.rect(0,0,vw,vh);
+    fx.moveTo(cx+size*.34,cy-size*.60);
+    fx.ellipse(cx,cy-size*.60,size*.34,size*.55,0,0,Math.PI*2);
+    fx.clip('evenodd');fx.translate(x,y);
+    fx.lineWidth=3;fx.strokeStyle='#fff8da';fx.beginPath();
+    fx.ellipse(0,0,r,r*camera.s,0,0,2*Math.PI);fx.stroke();
+    fx.lineWidth=2.6;fx.strokeStyle=arrived?'#248266':'#b96a1e';
+    fx.setLineDash([5,4]);fx.stroke();fx.setLineDash([]);
+    if(step) {
+      fx.fillStyle='#b6ccdc';fx.beginPath();fx.ellipse(0,0,r*.90,r*.36,0,0,7);fx.fill();
+      fx.drawImage(art.gift,-r*.56,-r*1.11+2*pulse,r*1.12,r*1.12);
+      fx.fillStyle='#fffefb';
+      for(const [a,b,c] of [[-.44,-.15,.44],[.34,-.16,.47],[0,-.02,.54]]) {
+        fx.beginPath();fx.ellipse(a*r,b*r,c*r,r*.30,0,0,7);fx.fill();
+      }
+    }
+    fx.restore();
+  }
+  if(arrived||!markedTrail(profile.hunt.lit,i)) return;
+  const angle=Math.atan2(y-cy,x-cx),dx=Math.cos(angle),dy=Math.sin(angle);
+  const reach=size*.35+19+(dy<0?-dy*(size*.76+(profile.carry?badgeRadius()*2:0)):0);
+  fx.save();fx.translate(cx+dx*(reach+pulse*2),cy+dy*(reach+pulse*2));fx.rotate(angle);
+  fx.lineJoin='round';fx.beginPath();
+  fx.moveTo(-10,-10);fx.lineTo(8,0);fx.lineTo(-10,10);fx.lineTo(-6,0);fx.closePath();
+  fx.strokeStyle='#3e3722';fx.lineWidth=5;fx.stroke();fx.strokeStyle='#fffdda';fx.lineWidth=3;fx.stroke();
+  fx.fillStyle='#11765b';fx.fill();fx.restore();
+}
+
+// A reusable sugar-jar icon drawn with the same icing and cranberry colours
+// as the map. The keyboard labels and all quantities are real HTML.
+function sugarJar() {
+  return '<svg class="sugarJar" viewBox="0 0 76 82" aria-hidden="true" fill="none">'+
+    '<g stroke="#824528" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">'+
+    '<path d="M17 16h42v10c10 7 10 10 10 28v9q0 13-13 13H19Q7 76 7 63V46c0-12 3-14 10-20Z" fill="#a5dddf"/>'+
+    '<path d="M11 46q11-7 25-1t29-2v20q0 9-10 9H20q-9 0-9-9Z" stroke="none" fill="#fff8d9"/>'+
+    '<path d="M15 41q0-5 7-9M14 52v8" stroke="#fff"/>'+
+    '<rect x="13" y="7" width="50" height="14" rx="6" fill="#df4842"/>'+
+    '<path d="M21 11h12" stroke="#ffd3aa"/><path d="M18 22h40" stroke="#a53022"/>'+
+    '<circle cx="38" cy="49" r="17" fill="#217360" stroke="#e6a244"/>'+
+    '<path d="M38 37v24m-10-6 20-12m0 12L28 43m7-4 3 3 3-3m-6 20 3-3 3 3m-9-15v4l-4 1m16-5v4l4 1m-16 5-3-1m15 1 3-1" stroke-width="2.2" stroke="#fff9d8" fill="none"/>'+
+    '</g></svg>';
+}
+function trailMapPin() {
+  const h=profile.hunt,i=h.active;
+  if(!hunting()||!markedTrail(h.lit,i)) return '';
+  const t=treasureSpots[i],patch=trailStep(i)===1;
+  const title='보물 '+(i+1)+' · '+(patch?t.way+' 눈밭':t.name)+' 단서 다시 보기';
+  return button('viewClue',pic(patch?'gift':'flat_'+t.site.model)+'<b aria-hidden="true">'+(i+1)+'</b>',
+    'trailPin','aria-label="'+title+'" title="'+title+'"');
+}
+function expeditionLink() {
+  const h=profile.hunt,found=tallyTrails(h.found);
+  return '<div class="mapRibbon">'+button('hunt',pic('gift')+'<span>보물찾기</span><b>'+found+'/6</b>','huntLink',
+    'aria-keyshortcuts="T" aria-label="크리스마스 보물찾기, 여섯 곳 중 '+found+'곳 발견"')+
+    '<span class="readingMap">'+(h.compass?'별빛 나침반 켜짐':hunting()&&markedTrail(h.lit,h.active)?'초록 핀 · 보물 '+(h.active+1):'?는 탐색 구역')+'</span></div>';
+}
+function sugarLink() {
+  const h=profile.hunt,n=sugarCount(),left=h.left.reduce((a,b)=>a+b,0);
+  if(!n&&!left&&!h.compass) return '';
+  return button('hunt',sugarJar()+'<span>눈꽃 설탕 '+n+'병</span><small>'+(left?'남은 재료 '+left+'개':
+    n?'배달할 때 별 두 배':'별빛 나침반')+'</small><b aria-hidden="true">›</b>','sugarLink');
+}
+function trailPhoto(icon,crop) {
+  const style=crop?' style="--focus-x:'+crop[0]+'%;--focus-y:'+crop[1]+'%"':'';
+  return '<span aria-hidden="true" class="lens'+(crop?' cropped':'')+'"'+style+'>'+pic('flat_'+icon)+'</span>';
+}
+function huntTabs(chosen) {
+  return '<div class="ornaments" role="group" aria-label="수색할 사진 조각">'+treasureSpots.map((t,i)=>{
+    const step=trailStep(i);
+    const title=(i+1)+'번 · '+(step===2?t.name+' 발견 완료':step===1?t.name+' 눈밭 수색':t.area+' 건물 찾기');
+    const status=profile.hunt.active===i?' · 안내 중':'';
+    const left=profile.hunt.left[i];
+    return button('trail'+i,trailPhoto(t.site.model,step?null:t.crop)+
+      '<span aria-hidden="true">'+(step===2?'✓':i+1)+'</span>','ornament',
+      'data-step="'+step+'" aria-pressed="'+(chosen===i)+'" aria-label="'+title+status+
+      (left?' · 재료 '+left+'개 남음':'')+'"'+(status?' data-followed':'')+(left?' data-stored':''));
+  }).join('')+'</div>';
+}
+function stashSummary(i,received=false) {
+  const h=profile.hunt,done=h.found===allTrails;
+  const t=treasureSpots[i],n=h.left[i];
+  const left=n>0?button('pocket',pic(icons[t.item])+names[t.item]+' '+n+'개 '+(profile.bag[t.item]<9?'더 담기':'보관 중 · 가방 가득'),'pocket',
+    profile.bag[t.item]>=9?'disabled':''):'';
+  const stock='<div class="treasureYield">'+
+    '<span>'+sugarJar()+'눈꽃 설탕 <b>+1</b></span><span>'+pic(icons[t.item])+names[t.item]+' <b>+2</b></span></div>';
+  const bonus=done?'<div class="northStar">'+button('compass',pic('butter')+'<span>별빛 나침반</span><b>'+(h.compass?'켜짐':'꺼짐')+'</b>','starKey',
+    'role="switch" aria-checked="'+h.compass+'"')+'</div>':'';
+  return '<div class="foundSlip" id="clueText"><div class="giftView" aria-hidden="true">'+pic('flat_'+t.site.model,'foundSite')+
+    pic('gift','tinyGift')+sugarJar()+'</div><h3>'+t.name+' · '+(received?'보물 발견!':'발견 완료')+'</h3>'+
+    stock+'<p class="frostUse">'+(n?'가방을 비운 뒤 여기서 남은 재료를 받아요.':'트리 집에서 설탕 한 병을 쓰면 빵의 별이 두 배!')+'</p>'+left+bonus+'</div>';
+}
+function focusTrailControl(cmd) {
+  const b=panel.querySelector('[data-do="'+cmd+'"]:enabled');
+  if(!b) return;
+  b.focus({preventScroll:true});
+  const r=b.getBoundingClientRect(),frame=panel.getBoundingClientRect();
+  if(r.top<frame.top||r.bottom>frame.bottom) b.scrollIntoView({block:'nearest'});
+}
+function showHunt(index,focus='',receipt=false) {
+  if(mode!=='walk') return;
+  const h=profile.hunt;
+  const i=trailIndex(index)?index:hunting()?h.active:h.page;
+  if(h.page!==i||!h.seen) {
+    h.page=i;h.seen=true;save();refreshHud();
+  }
+  const t=treasureSpots[i],step=trailStep(i),lit=markedTrail(h.lit,i),same=h.active===i;
+  const done=h.found===allTrails;
+  const head='<div class="tripCount"><span>'+pic('gift')+'발견 '+tallyTrails(h.found)+'/6</span>'+
+    '<span>'+sugarJar()+'눈꽃 설탕 '+sugarCount()+'병</span></div>';
+  let card,tools;
+  if(step===2) {
+    card=stashSummary(i,receipt);
+    const spare=h.left.findIndex((n,j)=>n>0&&j!==i);
+    const next=done?spare<0?button('close','마을로 가기'):button('trail'+spare,'남은 재료 보기'):
+      button('moreTrails','다음 단서');
+    tools=button('map','지도 보기','secondary')+next;
+  } else {
+    const target=step?t.detail:t.site.model;
+    const full=lit||step===1;
+    const located=atClue(i)&&same;
+    const where=step?t.way:t.area;
+    const action=located?(step?'눈 파기':'건물 조사'):step?'눈밭 수색':same?'계속 찾기':'수색 시작';
+    const heading=step?(i+1)+'번 · '+t.name+'의 쪽지':(i+1)+'번 · '+(lit?t.name+' 찾기':'이곳은 어디?');
+    const tip=step?'가까울수록 불이 켜져요. 리본 옆에서 눈을 파요.':'사진 속 건물로 걸어가 ‘건물 조사’ 또는 E를 눌러요.';
+    card='<div class="clueSlip" id="clueText"><div class="clueView">'+trailPhoto(target,full?null:t.crop)+
+      '<div><span class="placeText">'+where+'</span><h3>'+heading+'</h3></div></div>'+
+      '<p class="riddle" aria-live="polite">'+(step?t.note:t.clue)+'</p>'+
+      '<p class="trailTip">'+(lit?'초록 화살표를 따라가요. 지도에 '+(step?'눈밭':'건물')+'도 표시돼요.':tip)+'</p></div>';
+    tools=button('trailHint',lit?'힌트 끄기':'힌트 보기','secondary',
+      'aria-keyshortcuts="H" title="힌트 (H)" aria-pressed="'+lit+'"')+
+      button('followTrail',action,'primary','aria-keyshortcuts="E" title="'+action+' (E)"');
+  }
+  const footer=step===2?(done?'나침반을 켜면 버터가 나타날 때 지도에 정확한 자리를 표시해요.':'여섯 곳을 다 찾으면 별빛 나침반을 얻어요.'):
+    step?'단서를 다시 보려면 왼쪽 위의 보물을 눌러요.':'사진을 골라 눈꽃 설탕을 찾아요. 배달할 때 빵의 별이 두 배가 돼요.';
+  const title=receipt?(done?'여섯 곳 완주!':'눈 속의 보물'):step===1?'눈밭 수색':'크리스마스 보물찾기';
+  show('hunt',title,head+huntTabs(i)+'<div class="tripLeaf">'+card+
+    '<div class="tripChoices"><div class="tripActions">'+tools+'</div>'+
+    '<p class="tripFoot">'+footer+'</p></div></div>');
+  panel.dataset.phase=step;
+  if(receipt) panel.querySelector('.foundSlip').classList.add('opened');
+  if(focus) focusTrailControl(focus);
+}
+function startTrail(i) {
+  if(mode!=='walk'||modal!=='hunt'||!trailIndex(i)||trailStep(i)===2) return;
+  const h=profile.hunt;
+  if(h.active===i&&atClue(i)) {inspectTrail(i);return;}
+  h.active=h.page=i;
+  save();closePanel(9);$('scene').focus({preventScroll:true});
+  say(markedTrail(h.lit,i)?'초록 화살표 방향으로 걸어가요.':trailStep(i)?treasureSpots[i].note:treasureSpots[i].clue,3.6);
+}
+function inspectTrail(i) {
+  if(mode!=='walk'||(modal&&modal!=='hunt')||!hunting()||!trailIndex(i)) return;
+  const h=profile.hunt;
+  if(i!==h.active) {
+    if(trailContact()===i) {
+      cue(8);say('여기는 '+treasureSpots[i].name+'! 단서는 '+treasureSpots[h.active].area+'에 있어요.',3);
+    }
+    return;
+  }
+  if(!atClue(i)) return;
+  if(trailStep(i)) {openSnow(i);return;}
+  h.read|=1<<i;h.lit&=~(1<<i);h.page=i;
+  save();refreshHud();cue(8);showHunt(i);
+}
+function takeLocalGoods(i) {
+  const h=profile.hunt,item=treasureSpots[i].item;
+  const n=Math.min(h.left[i],9-profile.bag[item]);
+  profile.bag[item]+=n;h.left[i]-=n;
+  return n;
+}
+function uncover(i) {
+  const h=profile.hunt;
+  if(mode!=='walk'||modal!=='snow'||h.active!==i||!atClue(i)||trailStep(i)!==1) return;
+  // Mark and credit in one save. A double press or closing a result can
+  // neither award another jar nor lose supplies if the bag was already full.
+  h.found|=1<<i;h.lit&=~(1<<i);h.active=-1;h.page=i;h.tracks[i]=[];h.left[i]=2;
+  takeLocalGoods(i);
+  if(h.found===allTrails) h.compass=true;
+  if(!reduceMotion.matches) player.joy=.58;
+  save();near=nearest();refreshHud();
+  cue(h.found===allTrails?49:47,'pickup');
+  showHunt(i,'',true);
+}
+function trailCommand(cmd) {
+  if(modal!=='hunt') return;
+  const h=profile.hunt,i=h.page;
+  if(/^trail[0-5]$/.test(cmd)) {
+    const next=Number(cmd.at(-1));
+    cue(8);showHunt(next,cmd);
+  } else if(cmd==='followTrail') startTrail(i);
+  else if(cmd==='trailHint'&&trailStep(i)<2) {
+    h.lit^=1<<i;save();cue(2);showHunt(i,cmd);
+  } else if(cmd==='moreTrails') {
+    for(let k=1;k<treasureSpots.length;k++) {
+      const next=(i+k)%treasureSpots.length;
+      if(trailStep(next)!==2) {cue(8);showHunt(next);break;}
+    }
+  } else if(cmd==='pocket'&&trailStep(i)===2&&h.left[i]&&takeLocalGoods(i)) {
+    save();refreshHud();cue(18+treasureSpots[i].item,'pickup');showHunt(i);
+  } else if(cmd==='compass'&&h.found===allTrails) {
+    h.compass=!h.compass;save();refreshHud();cue(2);showHunt(i,cmd);
+  }
+}
+function snowDelivery() {
+  const c=profile.carry;
+  if(!c||!sugarCount()) return;
+  const n=profile.picnic.group.length;
+  const note=n?'눈냥이 소풍 별 +'+(n===2?3:1)+'은 따로 받아요.':'설탕은 이번에 쓰지 않아도 남아 있어요.';
+  const star=sketch('star');
+  show('sprinkle','눈꽃 설탕을 뿌릴까요?',
+    '<div class="loafGift">'+foodPortrait(c.code)+'<h3>'+getRecipe(c.code).name+'</h3></div>'+
+    '<div class="dustInfo" id="dustText">'+sugarJar()+'<div><b>남은 설탕 '+sugarCount()+'병</b><p>한 병으로 빵의 별을 두 배로!</p></div></div>'+
+    '<div class="tripActions">'+button('plainDelivery','그대로 '+star+'+'+c.reward,'secondary','aria-label="그대로 배달, 별 '+c.reward+'개"')+
+    button('sweetDelivery','뿌리기 '+star+'+'+c.reward*2,'primary','aria-label="눈꽃 설탕 한 병을 뿌려 배달, 별 '+c.reward*2+'개"')+
+    '</div><p class="tripFoot">'+note+'</p>');
+}
+function commitDelivery(sweet) {
+  if(modal!=='sprinkle'||!profile.carry||mode!=='walk'||distance(player,places[TREE])>reach(TREE)+.01) return;
+  if(sweet&&!sugarCount()) return;
+  deliver(sweet);
+}
+
+// This snow can be brushed in any direction, even after a rotation or
+// reload. Store small integer grid points, never image data or raw events.
+function openSnow(i) {
+  const h=profile.hunt;
+  if(h.active!==i||trailStep(i)!==1||!atClue(i)) return;
+  cue(2);
+  show('snow','눈 밑에 뭐가 있을까?',
+    '<p class="snowName">'+treasureSpots[i].name+' · '+(i+1)+'번 보물</p>'+
+    '<div class="scoopWindow"><div class="underSnow" aria-hidden="true">'+pic('gift')+sugarJar()+pic(icons[treasureSpots[i].item])+'</div>'+
+    '<canvas id="snowLid" width="560" height="280" aria-hidden="true"></canvas></div>'+
+    '<div class="sweepGauge" id="sweepGauge" role="progressbar" aria-label="눈 털기" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="cleared"></i></div>'+
+    '<p id="sweepLabel" aria-hidden="true"></p>'+
+    '<p class="sweepHow" id="sweepHow">눈을 손가락이나 마우스로 쓸어 보세요.<br>아래 버튼이나 E로 한 번에 털어도 돼요.</p>'+
+    button('sweepAll','한 번에 털기','primary','aria-keyshortcuts="E"'));
+  const canvas=$('snowLid'),ctx=canvas.getContext('2d'),rand=randomSequence(702+i);
+  const shade=ctx.createLinearGradient(0,0,0,280);
+  shade.addColorStop(0,'#a8c3df');shade.addColorStop(.55,'#e5f4ff');shade.addColorStop(1,'#c7e2ef');
+  ctx.fillStyle=shade;ctx.fillRect(0,0,560,280);
+  for(let row=0;row<6;row++) {
+    for(let n=0;n<7;n++) {
+      const x=n*99+rand()*48-30,y=64+row*55+rand()*18;
+      const g=ctx.createRadialGradient(x,y-30,4,x,y-18,81);
+      g.addColorStop(0,'#fff');g.addColorStop(1,'#b4d2ef');
+      ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,86,55,0,0,7);ctx.fill();
+    }
+  }
+  ctx.fillStyle='#fff9';
+  for(let n=0;n<160;n++) {
+    ctx.beginPath();ctx.arc(rand()*560,rand()*280,rand()*3+.5,0,7);ctx.fill();
+  }
+  for(let j=0;j<3;j++) {
+    ctx.save();ctx.translate(126+j*147,j%2?112:169);ctx.rotate(.32);ctx.fillStyle='#82a5cc9e';
+    for(const [x,y,r,s] of [[0,8,27,19],[-27,-14,10,14],[0,-26,11,15],[27,-14,10,14]]) {
+      ctx.beginPath();ctx.ellipse(x,y,r,s,0,0,7);ctx.fill();
+    }
+    ctx.restore();
+  }
+  const marks=h.tracks[i],clean=new Uint8Array(561);
+  let count=0,progress=-1,pointer=null,prior=null;
+  ctx.globalCompositeOperation='destination-out';
+  function brush(dot) {
+    const x=dot%33,y=Math.floor(dot/33);
+    ctx.beginPath();ctx.arc(x*17.5,y*17.5,65,0,7);ctx.fill();
+    for(let py=Math.max(y-3,0);py<=Math.min(y+3,16);py++) {
+      for(let px=Math.max(x-3,0);px<=Math.min(x+3,32);px++) {
+        if((x-px)**2+(y-py)**2>13) continue;
+        const id=py*33+px;
+        if(!clean[id]) {clean[id]=1;count++;}
+      }
+    }
+  }
+  function showProgress() {
+    const pct=Math.min(100,Math.floor(count*100/200));
+    if(pct===progress) return;
+    progress=pct;
+    $('sweepGauge').setAttribute('aria-valuenow',pct);
+    $('cleared').style.width=pct+'%';
+    $('sweepLabel').textContent=pct<100?'눈 털기 '+pct+'%':
+      pointer===null?'다 털었어요! 눈밭을 눌러 보세요.':'다 털었어요! 손을 떼어 보세요.';
+  }
+  function rub(e) {
+    if(pointer!==e.pointerId) return;
+    const r=canvas.getBoundingClientRect();
+    const x=limit((e.clientX-r.left)/r.width,0,1)*32,y=limit((e.clientY-r.top)/r.height,0,1)*16;
+    const dx=prior?prior[0]-x:0,dy=prior?prior[1]-y:0;
+    const n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/1.8));
+    for(let j=n-1;j>=0&&count<200;j--) {
+      const dot=Math.round(x+dx*j/n)+33*Math.round(y+dy*j/n);
+      if(!marks.includes(dot)) {
+        const before=count;
+        brush(dot);
+        if(count>before) marks.push(dot);
+      }
+    }
+    prior=[x,y];showProgress();
+  }
+  // A stroke in a cleared corner cannot exhaust the saved point budget.
+  for(const point of marks.splice(0)) {
+    const before=count;
+    brush(point);
+    if(count>before) marks.push(point);
+    if(count>=200) break;
+  }
+  showProgress();
+  // Consume only this scratch. A fast fling must not swallow the next tap
+  // on Close or Next, and multi-finger gestures still belong to the browser.
+  canvas.addEventListener('touchmove',e=>{
+    if(pointer!==null&&e.touches.length===1&&e.cancelable) e.preventDefault();
+  },{passive:false});
+  canvas.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0||pointer!==null) return;
+    canvas.setPointerCapture(e.pointerId);
+    pointer=e.pointerId;prior=null;rub(e);
+  };
+  canvas.onpointermove=rub;
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+    if(pointer!==e.pointerId) return;
+    if(e.type==='pointerup') rub(e);
+    pointer=null;prior=null;
+    if(modal!=='snow'||!canvas.isConnected) return;
+    if(progress===100&&e.type==='pointerup') uncover(i);
+    else {
+      if(progress===100) {progress=-1;showProgress();}
+      save();
+    }
+  };
+}
+
 function fresh() {
   const s={picnic:cleanPicnic(null,0),scoops:0,post:cleanPost(null,0),bag:[0,0,0,0,0,0],found:[],deliveries:0,stars:0,carry:null,nextButter:0,spot:0,visited:1,starSeen:false,x:0,z:3.26};
   s.snacks=cleanSnacks(s,null);
+  s.hunt=cleanHunt(null);
   return s;
 }
 function restore() {
@@ -3255,6 +4097,7 @@ function restore() {
   s.nextButter=Math.min(s.nextButter,s.deliveries+(s.picnic.home===allFriends?1:2));
   s.post=cleanPost(s.post,s.deliveries);
   s.snacks=cleanSnacks(s,s.snacks);
+  s.hunt=cleanHunt(s.hunt);
   s.scoops=Number.isSafeInteger(s.scoops)?limit(s.scoops,0,scoopLimit):0;
   return s;
 }
@@ -3309,6 +4152,7 @@ function stop() {
 }
 function pointTo(i) {
   if(!active(i)) {cue(10);say('지도에서 별빛 버터가 돌아올 때를 확인하세요.');return;}
+  putAwayTrail();
   selected=i;
   refreshHud();
   if(!tutorial) say(locationHint(i),2.3);
@@ -3350,7 +4194,9 @@ function walk(dt) {
   walkParty(dt);
   const value=nearest();
   if(value!==near) {near=value;refreshHud();}
-  else if(value<0&&waitingFriend!==closestFriend()) updateAction();
+  else if((value<0&&waitingFriend!==closestFriend())||
+      (hunting()&&fieldContact!==fieldAction(value,waitingFriend))) updateAction();
+  if(hunting()) refreshSignal();
 }
 function interact(i) {
   if(mode!=='walk' || i<0 || !active(i) || distance(player,places[i])>reach(i)+.01) return;
@@ -3361,7 +4207,7 @@ function interact(i) {
     mix=[];golden=false;openOven();return;
   }
   if(i===TREE) {
-    if(profile.carry) deliver();
+    if(profile.carry) {if(sugarCount()) snowDelivery();else deliver();}
     else if(profile.deliveries) openLetters();
     else {cue(10);say('빵을 구워 오면 트리 집에 배달할 수 있어요.');}
     return;
@@ -3414,9 +4260,12 @@ function finishBake() {
   resultSound(result);
   showResult(result);
 }
-function deliver() {
+function deliver(sweet=false) {
+  if(!profile.carry||(sweet&&!sugarCount())) return;
   const butterWasHere=hasButter();
-  const {code,reward}=profile.carry;
+  const {code,reward:base}=profile.carry;
+  const reward=sweet?base*2:base;
+  if(sweet) profile.hunt.spent++;
   // Settle the request and the usual stars in the same save, before any buttons appear.
   const payment=finishLetter(code),bonus=finishPicnic();
   selected=-1;profile.carry=null;profile.deliveries++;profile.stars+=reward+bonus;
@@ -3424,7 +4273,7 @@ function deliver() {
   player.joy=.65;
   save();refreshHud();
   deliverySound(profile.deliveries,!butterWasHere&&hasButter());
-  deliveryPanel(code,reward,completedIntro,payment,bonus);
+  deliveryPanel(code,reward,completedIntro,payment,bonus,sweet);
 }
 
 // The clips at the end of the file are inert data. Decode each recording
@@ -4011,7 +4860,7 @@ function updatePins() {
 // Until the first visit, only reveal the neighbourhood on the folded map.
 const searchAreas=[null,[-10.3,-7.4],[11.7,-2.64],[-15,9.79],[13.82,9.86]];
 function known(i) {
-  return i===0||i>5||(i===BUTTER?profile.starSeen:!!(profile.visited&(1<<i)));
+  return i===0||i>5||(i===BUTTER?(profile.starSeen||profile.hunt.compass):!!(profile.visited&(1<<i)));
 }
 function pointerLocation(i) {
   const p=places[i];
@@ -4028,7 +4877,7 @@ function locationHint(i) {
 }
 function discover() {
   for(let i=1;i<=BUTTER;i++) {
-    if(!active(i)||known(i)||distance(player,places[i])>places[i].r+3.65) continue;
+    if(!active(i)||(i===BUTTER?profile.starSeen:known(i))||distance(player,places[i])>places[i].r+3.65) continue;
     if(i===BUTTER) profile.starSeen=true;
     else profile.visited|=1<<i;
     save();
@@ -4040,8 +4889,10 @@ let lastThumb=null,actionWidth=0,actionHeight=0;
 function updateAction() {
   const el=$('interact');
   waitingFriend=near<0?closestFriend():-1;
-  el.hidden=waitingFriend<0&&(near<0||!active(near));
+  fieldContact=fieldAction(near,waitingFriend);
+  el.hidden=fieldContact<0&&waitingFriend<0&&(near<0||!active(near));
   actionWidth=0;
+  if(fieldContact>=0) {trailActionButton(el);return;}
   if(waitingFriend>=0) {
     el.dataset.near='guest'+waitingFriend;
     el.removeAttribute('data-double');
@@ -4088,6 +4939,7 @@ function positionAction(taken) {
 }
 function overlaps(r,q) {return r.l<q.r&&r.r>q.l&&r.t<q.b&&r.b>q.t;}
 function drawCompass(t) {
+  if(hunting()) return paintTrail(t);
   const i=guideTarget();
   if(i<0||i===near||!active(i)) return;
   const p=pointerLocation(i);
@@ -4142,6 +4994,9 @@ function pic(id,cls='',alt='') {
 function hydrate(root) {
   for(const node of root.querySelectorAll('img[data-icon]')) {
     const code=node.dataset.icon;
+    // The folded map is already decoded. Paint it in the same frame
+    // as the pins on WebKit, including immediately after switching tabs.
+    if(node.classList.contains('mapBoard')) node.decoding='sync';
     // Small captures of the in-game model keep the book and bag consistent.
     // Never read a mesh for a list, or replace its independent fallback art.
     const thumb=renderWorld?.portrait&&!node.classList.contains('poster')&&$('thumb-'+code);
@@ -4174,6 +5029,7 @@ function show(name,title,body,closable=true,template='') {
   else if(name==='oven') {cue(25);warmSound(29);warmSound(30);}
   else if(['bag','help','reset','carry'].includes(name)) cue(2);
   panel.dataset.card=name;
+  if(name!=='hunt') delete panel.dataset.phase;
   if(template) {
     panel.dataset.template=template;
     panel.setAttribute('aria-describedby','cardInfo');
@@ -4182,18 +5038,21 @@ function show(name,title,body,closable=true,template='') {
     delete panel.dataset.template;
     panel.removeAttribute('aria-describedby');
   }
+  const description={hunt:'clueText',snow:'sweepHow',sprinkle:'dustText'}[name];
+  if(description) panel.setAttribute('aria-describedby',description);
   panel.innerHTML=(closable?button('close',sketch('cross'),'close','aria-label="닫기"'):'')+
     '<h2 id="heading" tabindex="-1">'+title+'</h2>'+body;
   hydrate(panel);
   if(!panel.open) panel.showModal();
   // Focus the start of the guest list. On mobile WebKit, focusing a button
   // below the fold can still scroll the dialog after preventScroll.
-  const first=(name==='picnic'||name==='snack')?$('heading'):panel.querySelector('.primary:not(:disabled)')||$('heading');
+  const first=['picnic','snack','hunt','snow','sprinkle'].includes(name)?$('heading'):panel.querySelector('.primary:not(:disabled)')||$('heading');
   first.focus({preventScroll:true});
   panel.scrollTop=0;
   for(const item of panel.querySelectorAll('canvas[data-food]')) poseViewer(item);
 }
 function closePanel(sound=modal==='pause'?5:3) {
+  if(modal==='snow') save();
   if(modal==='baking') return;
   rehearsal=null;
   const focus=modal==='bag'?$('satchel'):returnFocus;
@@ -4241,12 +5100,16 @@ function beginIntro(replay=false) {
   }
 }
 function guideTarget() {
+  if(hunting()) return -1;
   if(selected>=0) return selected;
   if(watch||profile.carry) return targetStation();
   if(tutorial) return total()?OVEN:0;
   return postGoal();
 }
 function refreshGuide() {
+  $('objective').toggleAttribute('data-hunt',hunting());
+  if(hunting()) return trailGuide();
+  $('next').removeAttribute('data-strength');
   const target=guideTarget();
   const intro=tutorial&&selected<0;
   $('lesson').hidden=!intro;
@@ -4282,7 +5145,10 @@ function refreshGuide() {
   updateAction();
 }
 function refreshHud() {
-  $('map').toggleAttribute('data-news',picnicOpen()&&!profile.picnic.seen);
+  const eventNews=picnicOpen()&&!profile.picnic.seen;
+  const trailNews=profile.deliveries>=2&&!profile.hunt.seen;
+  $('map').toggleAttribute('data-news',eventNews||trailNews);
+  $('map').setAttribute('aria-label','마을 지도와 보물찾기 열기'+(trailNews?', 새 보물 단서':'')+(eventNews?', 새 소풍 단서':''));
   $('record').textContent=profile.found.length+'/55';
   $('count').textContent=profile.deliveries+(profile.deliveries<GOAL?'/'+GOAL:'회');
   $('stars').textContent=profile.stars;
@@ -4325,15 +5191,17 @@ function openBag() {
   const note=profile.bag[BUTTER]?'별빛 버터를 넣으면 꽝을 피할 수 있어요.':hasButter()?
     '금빛 별을 찾으면 별빛 버터를 얻어요.':'빵을 '+(profile.nextButter-profile.deliveries)+'번 더 배달하면 별빛 버터가 나타나요.';
   const extra=profile.scoops?'<p class="scoopNote">두 배 담기 '+profile.scoops+'회 · 7개 이하인 일반 재료만</p>':'';
-  show('bag','재료 가방',cargo+mailButton()+snackLink()+extra+
+  show('bag','재료 가방',cargo+mailButton()+snackLink()+sugarLink()+extra+
     '<div id="bag">'+list+'</div><p class="note">'+note+'</p>'+
     (total()&&!carried?button('go6','오븐 길 안내'):''));
 }
 function handleAction() {
   if(mode!=='walk'||modal) return;
   const i=nearest();
-  if(i>=0) interact(i);
-  else if(closestFriend()>=0) joinPicnic(closestFriend());
+  const friend=i<0?closestFriend():-1,contact=fieldAction(i,friend);
+  if(contact>=0) inspectTrail(contact);
+  else if(i>=0) interact(i);
+  else if(friend>=0) joinPicnic(friend);
   else say('재료나 건물 옆으로 조금 더 다가가세요.');
 }
 function initHud() {
@@ -4347,10 +5215,11 @@ function initHud() {
   $('skip').onclick=()=>{
     cue(3);tutorial=false;refreshHud();$('scene').focus({preventScroll:true});
   };
-  $('next').onclick=followGoal;
+  $('next').onclick=()=>hunting()?showHunt():followGoal();
   $('untrack').onclick=()=>{
     cue(3);
-    if(selected>=0) selected=-1;
+    if(hunting()) putAwayTrail();
+    else if(selected>=0) selected=-1;
     else if(watch) watch=null;
     else {profile.post.guided=false;save();}
     stop();refreshHud();$('scene').focus({preventScroll:true});
@@ -4386,8 +5255,9 @@ function help() {
     row('tree','빵을 다섯 번 배달해 트리 집에 불을 밝혀요. 이후에도 계속 만들 수 있어요.')+
     row('flat_mail','첫 배달 뒤 가방에서 주문 편지를 골라요. 요청한 재료가 든 빵을 전하면 우표를 받아요. 두 장으로 이미 찾은 일반 재료 한 개를 받아요.')+
     row('gift','배달 세 번 뒤 가방에서 간식 퍼즐을 열어요. 재료 수에 맞춰 빵 세 개를 담으면 선물로 별빛 버터를 받아요. 소풍에서 친구가 돌아오면 새 퍼즐이 열려요.')+
+    row('gift','지도에서 보물찾기를 열고 사진 속 건물을 조사해요. 쪽지를 따라 눈을 털면 재료와 눈꽃 설탕을 찾아요. 사진은 ← →, 힌트는 H, 수색은 E예요. 힌트를 켜도 보상은 같아요.')+
     row('flat_snowcat','다섯 번째 배달 뒤 지도 왼쪽에서 소풍 단서를 봐요. 눈냥이 옆에서 이름이 뜨면 눌러 주세요. 다음 빵 배달까지 함께 걸어요.')+
-    '<p class="note">I 가방 · M 지도 · B 도감 · J 주문 · G 간식 · N 소풍 · P 또는 Esc 일시정지</p>'+button('close','알겠어요')+button('practice','불 조절 연습','secondary')+
+    '<p class="note">I 가방 · M 지도 · B 도감 · J 주문 · G 간식 · T 보물 · N 소풍 · P 또는 Esc 일시정지</p>'+button('close','알겠어요')+button('practice','불 조절 연습','secondary')+
     (mode==='walk'?button('replay','첫 배달 안내 다시 보기','textlink'):''));
 }
 function foodPortrait(code,extra=false) {
@@ -4455,7 +5325,7 @@ function pause() {
 }
 function resetPrompt() {
   show('reset','처음부터 다시 할까요?',
-    '<p>배달 기록과 도감, 가방, 주문과 우표, 두 배 담기, 소풍과 간식 퍼즐이 모두 초기화돼요.</p>'+
+    '<p>배달 기록과 도감, 가방, 주문과 우표, 두 배 담기, 소풍, 간식 퍼즐과 보물찾기가 모두 초기화돼요.</p>'+
     button('close','기록 유지하기')+button('restart','기록을 지우고 다시 시작','textlink'));
 }
 function openMap() {
@@ -4469,9 +5339,8 @@ function openMap() {
   });
   const clue=hasButter()?locationHint(BUTTER):
     profile.bag[5]?'별빛 버터를 가지고 있어요.':'배달 '+(profile.nextButter-profile.deliveries)+'번 후 별빛 버터가 나타나요.';
-  const caption=picnicOpen()?'왼쪽 눈냥이로 소풍 단서 보기 · ?는 탐색 구역':'?는 탐색 구역이에요. 눌러서 길 찾기';
-  show('map','눈꽃 마을 지도',picnicButton()+'<p>'+caption+'</p>'+
-    '<div class="mapArea">'+pic('mapBoard','mapBoard wideMap')+pic('mapTall','mapBoard tallMap')+'<canvas id="mini" aria-hidden="true"></canvas>'+spots+
+  show('map','눈꽃 마을 지도',picnicButton()+expeditionLink()+
+    '<div class="mapArea">'+pic('mapBoard','mapBoard wideMap')+pic('mapTall','mapBoard tallMap')+'<canvas id="mini" aria-hidden="true"></canvas>'+trailMapPin()+spots+
     '<span class="mew"><img data-icon="idle" alt="치즈냥의 위치"></span></div><p class="note">'+pic('butter')+clue+'</p>');
   paintMap();
 }
@@ -4522,6 +5391,8 @@ function paintMap() {
       dot(x,y,4,'#fff7cf');dot(x,y,2.6,color);
     }
   }
+  const clue=panel.querySelector('.trailPin');
+  if(clue) mark(clue,cluePoint(profile.hunt.active));
   const buttons=[...panel.querySelectorAll('[data-place]')];
   buttons.sort((a,b)=>Number(a.classList.contains('gold'))-Number(b.classList.contains('gold')));
   for(const el of buttons) mark(el,pointerLocation(Number(el.dataset.place)));
@@ -4598,6 +5469,7 @@ function plan(code) {
   if(code[0]==='H'&&!profile.bag[5]&&!hasButter()) {
     closePanel(10);say('배달 '+(profile.nextButter-profile.deliveries)+'번 후 별빛 버터가 나타나요.');return;
   }
+  putAwayTrail();
   tutorial=false;watch=code;
   selected=-1;closePanel(9);say(locationHint(targetStation()));
 }
@@ -4842,14 +5714,14 @@ function postcardLights(n) {
   return '<div class="lights" aria-hidden="true">'+positions.slice(0,n).map(([x,y],i)=>
     '<i class="lit'+(i+1===n?' newest':'')+'" style="left:'+x+'%;top:'+y+'%"></i>').join('')+'</div>';
 }
-function deliveryPanel(code,reward,completedIntro=false,payment=0,bonus=0) {
+function deliveryPanel(code,reward,completedIntro=false,payment=0,bonus=0,sweet=false) {
   const n=profile.deliveries,festival=n===GOAL;
   const title=festival?'<svg class="festivalTitle" viewBox="0 0 400 54" role="img" aria-label="크리스마스 빵 축제!">'+
     '<path id="ribbonCurve" d="M60 42 Q200 6 340 42" fill="none"/>'+
     '<text text-anchor="middle"><textPath href="#ribbonCurve" startOffset="50%">크리스마스 빵 축제!</textPath></text></svg>':
     completedIntro&&n===1?'첫 배달 성공!':'배달 완료!';
   const message=bonus?
-    (bonus===3?'눈냥이 둘':'눈냥이 한 마리')+' · 별 +'+bonus+(payment?' · 우표 +'+payment:' · '+friendsHome()+'/7 도착'):
+    (sweet?'눈냥이 별 +':(bonus===3?'눈냥이 둘':'눈냥이 한 마리')+' · 별 +')+bonus+(payment?' · 우표 +'+payment:' · '+friendsHome()+'/7 도착'):
     n===snackStart&&payment?'간식 퍼즐 열림 · 우표 +'+payment+'장':
     payment?(festival?'축제 날 주문 성공':'주문 성공!')+' · 우표 +'+payment+'장':
     festival?'다섯 번의 배달로 마을이 환해졌어요!':
@@ -4857,14 +5729,15 @@ function deliveryPanel(code,reward,completedIntro=false,payment=0,bonus=0) {
     n===snackStart?'가방에 간식 퍼즐이 열렸어요!':
     accepted()?'주문은 다음에 전해도 돼요.':
     n<GOAL?'축제까지 '+(GOAL-n)+'번 남았어요.':n+'번째 빵을 전했어요!';
-  const parcel=festival?'':'<span class="paperBag">'+pic(code)+'<i>'+sketch('star')+'</i></span>';
+  const parcel=festival?'':'<span class="paperBag">'+pic(code)+'<i>'+(sweet?sugarJar():sketch('star'))+'</i></span>';
   const scene='<div class="courier" aria-hidden="true">'+pic('cheer','santaCat')+parcel+'</div>'+
     '<div class="onPlate">'+foodPortrait(code)+'</div>'+
     (festival?'<div class="onPlate treeGift">'+foodPortrait('treeLoaf',true)+'</div><div class="streamers" aria-hidden="true">'+
       '<i></i>'.repeat(10)+'</div>':postcardLights(n));
   const info='<div id="cardInfo">'+(n<GOAL?'<span class="spoken">배달 '+n+'회. </span>':'')+
     '<div class="deliveredLoaf">'+breadLabel(getRecipe(code).name)+
-    '<span class="earned">'+sketch('star')+'<span class="spoken">별 </span>+'+reward+'</span></div>'+
+    '<span class="earned'+(sweet?' dusted':'')+'">'+sketch('star')+
+    '<span class="spoken">'+(sweet?'눈꽃 설탕으로 두 배, ':'')+'별 </span>+'+reward+'</span></div>'+
     '<span class="deliveryNote">'+message+'</span></div>';
   const next=bonus&&friendsHome()===7?button('picnic','소풍 완료','textlink'):
     payment?button('mail','답장 읽기','textlink'):
@@ -4888,11 +5761,19 @@ panel.addEventListener('click',e=>{
   if(cmd==='practice') {openPractice();return;}
   if(cmd==='close') closePanel();
   else if(cmd==='help') help();
-  else if(cmd==='replay') {selected=-1;watch=null;beginIntro(true);closePanel(2);}
+  else if(cmd==='replay') {putAwayTrail();selected=-1;watch=null;beginIntro(true);closePanel(2);}
   else if(cmd==='home') {closePanel(0);home();cue(3);}
   else if(cmd==='reset') resetPrompt();
   else if(cmd==='restart') {profile=fresh();saveFresh();closePanel(0);start();}
   else if(cmd==='map') openMap();
+  else if(cmd==='hunt'&&(modal==='map'||modal==='bag')) {
+    const saved=modal==='bag'?profile.hunt.left.findIndex(Boolean):-1;
+    cue(8);showHunt(saved);
+  }
+  else if(modal==='hunt') trailCommand(cmd);
+  else if(modal==='snow'&&cmd==='sweepAll') uncover(profile.hunt.active);
+  else if(cmd==='plainDelivery'||cmd==='sweetDelivery') commitDelivery(cmd==='sweetDelivery');
+  else if(cmd==='viewClue'&&modal==='map') {cue(8);showHunt();}
   else if(cmd==='picnic') {cue(2);openPicnic();}
   else if(cmd==='snacks'&&modal==='bag') {cue(2);showSnack();}
   else if(modal==='snack') snackAction(cmd);
@@ -4928,7 +5809,8 @@ panel.addEventListener('click',e=>{
   else if(cmd==='celebrate') {
     const invited=control.hasAttribute('data-hosted');
     closePanel(2);burst();
-    if(profile.deliveries===snackStart) say('가방에서 간식 퍼즐을 열어 보세요.',3);
+    if(profile.deliveries===2&&!profile.hunt.seen) say('지도에서 보물찾기를 열어 눈꽃 설탕을 찾아보세요!',3.4);
+    else if(profile.deliveries===snackStart) say('가방에서 간식 퍼즐을 열어 보세요.',3);
     else if(invited&&friendsHome()===7) say('소풍 완료! 이제 빵 한 번에 별빛 버터가 돌아와요.',3.6);
     else if(invited) say('가방에 눈냥이의 간식 퍼즐이 열렸어요!',3);
     else if(picnicOpen()&&!profile.picnic.seen) say('지도 왼쪽에 눈냥이 소풍 단서가 생겼어요!',3);
@@ -5050,7 +5932,7 @@ onkeydown=e=>{
   if(e.metaKey||e.altKey||e.ctrlKey) return;
   if(modal) {
     // A held key must not activate the freshly focused result action.
-    if(modal==='result'&&e.repeat&&['Space','Enter','NumpadEnter'].includes(e.code)) {
+    if(['result','sprinkle','snow','hunt','delivered'].includes(modal)&&e.repeat&&['Space','Enter','NumpadEnter'].includes(e.code)) {
       e.preventDefault();return;
     }
     if(hotOven()&&['Space','Enter','NumpadEnter','KeyE'].includes(e.code)&&
@@ -5059,6 +5941,22 @@ onkeydown=e=>{
       if(!e.repeat) temper();
       return;
     }
+    if(modal==='snow'&&(e.code==='KeyE'||(document.activeElement===$('heading')&&['Enter','NumpadEnter','Space'].includes(e.code)))) {
+      e.preventDefault();
+      if(!e.repeat) uncover(profile.hunt.active);
+      return;
+    }
+    if(modal==='hunt') {
+      if(e.code==='ArrowLeft'||e.code==='ArrowRight') {
+        e.preventDefault();
+        if(!e.repeat) trailCommand('trail'+((profile.hunt.page+(e.code==='ArrowRight'?1:-1)+treasureSpots.length)%treasureSpots.length));
+      } else if(e.code==='KeyH'||e.code==='KeyE') {
+        e.preventDefault();
+        if(!e.repeat) trailCommand(e.code==='KeyH'?'trailHint':'followTrail');
+      }
+      return;
+    }
+    if(modal==='map'&&e.code==='KeyT'&&!e.repeat) {cue(8);showHunt();return;}
     if(modal==='pause'&&e.code==='KeyP'&&!e.repeat) closePanel();
     return;
   }
@@ -5080,6 +5978,7 @@ onkeydown=e=>{
     else say('빵을 세 번 배달하면 간식 퍼즐이 열려요.');
   }
   else if(e.code==='KeyM') openMap();
+  else if(e.code==='KeyT') {cue(8);showHunt();}
   else if(e.code==='KeyN') {
     if(picnicOpen()) openPicnic();
     else say('다섯 번째 배달이 끝나면 눈냥이 소풍이 열려요.');
