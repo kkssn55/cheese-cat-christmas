@@ -5644,7 +5644,8 @@ function retainDesigns(extra) {
 }
 function cleanExhibit(s,raw) {
   const box={shelf:[0,0,0],letters:[],kept:[],aim:-1};
-  if(!s.icing.count||!raw||typeof raw!=='object') return box;
+  // Players may pin a hint before their first decorated delivery.
+  if(!raw||typeof raw!=='object') return box;
   const items=new Map(s.icing.pages.map(p=>[p.no,p]));
   const last=s.icing.pages.at(-1)?.no??s.deliveries+1;
   for(const data of (Array.isArray(raw.kept)?raw.kept.slice(0,30):[])) {
