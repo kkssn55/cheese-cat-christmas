@@ -2,13 +2,26 @@
 
 눈꽃 마을에서 쓸 **화면 시안 18개**와 **투명 부품 18개**, **공통 부품 6장**과 **도감 시트 8장**을 모았습니다. 필요한 항목의 코드 블록 하나를 통째로 복사하세요.
 
-**다음에 뽑을 그림**  [일반 빵 완성](#u03) → [황금 빵](#u04) → [히든 발견](#u05) → [꽝](#u06) → [배달 완료](#u08) → [빵 축제](#u09)
+**완료 6/6** · 굽기 결과 네 장과 배달 카드 두 장을 게임에 적용했습니다. 아래 그림은 게임에서 캡처한 화면입니다. 제목과 점수, 재료, 빵, 버튼은 플레이 결과에 따라 바뀝니다.
+
+![일반 빵, 황금 빵, 히든 레시피, 꽝, 배달 완료와 빵 축제](preview/cards.webp)
+
+| 화면 | 표시 조건 | 투명 PNG 원본 |
+| --- | --- | --- |
+| [U03 일반 빵 완성](#u03) | 일반 빵 완성 · 별 1개 | [result-normal.png](assets/ui/result-normal.png) |
+| [U04 황금 빵 완성](#u04) | 황금 빵 완성 · 별 3개 | [result-golden.png](assets/ui/result-golden.png) |
+| [U05 히든 레시피 발견](#u05) | 히든 레시피 완성 · 별 5개 | [result-hidden.png](assets/ui/result-hidden.png) |
+| [U06 꽝과 다시 굽기](#u06) | 꽝 · 남은 재료에 따라 다시 굽기 또는 지도 | [result-fail.png](assets/ui/result-fail.png) |
+| [U08 트리 집 배달 완료](#u08) | 1~4번째와 6번째 이후 배달 | [delivery-complete.png](assets/ui/delivery-complete.png) |
+| [U09 다섯 번째 배달과 빵 축제](#u09) | 다섯 번째 배달 | [delivery-festival.png](assets/ui/delivery-festival.png) |
+
+## 그림 만들기와 교체
 
 1. GPT 이미지에 [공통 아이콘 시트](preview/controls.webp)를 첨부하세요. 그림체를 맞출 때는 새로 만든 첫 카드를 이후 요청에도 함께 첨부하세요.
 2. **투명 부품**은 게임에서 이름·수량·모델을 얹을 빈 그림입니다. **화면 시안**은 한국어와 예시 내용이 채워진 미리보기입니다. 시안에는 [마을](preview/village.webp)이나 [시작 화면](preview/title.webp)을, 치즈냥이 나오는 장면에는 [정면 그림](preview/santa.png)을 함께 첨부하세요.
 3. [오븐](preview/oven.webp), [지도](preview/map.webp), [빵 도감](preview/book.webp)은 게임에 적용했습니다. 가로 지도도 새로 만들려면 U07의 화면 비율을 5:4로, 종이 방향을 가로로 바꾸세요. 재료와 빵 55종의 그림은 이미 있습니다. 손그림으로 통일할 때만 도감 시트를 사용하세요.
 
-[게임 ZIP](https://github.com/kkssn55/cheese-cat-christmas/archive/refs/heads/main.zip)의 **UI.html**을 열면 이름이나 도감 번호로 검색하고, 기준 그림을 저장하고, 문구를 한 번에 복사할 수 있습니다. 새로 생성한 파일은 게임에 자동으로 적용되지 않습니다.
+[게임 ZIP](https://github.com/kkssn55/cheese-cat-christmas/archive/refs/heads/main.zip)의 **UI.html**을 열면 이름이나 도감 번호로 검색하고, 기준 그림을 저장하고, 문구를 한 번에 복사할 수 있습니다. **적용**으로 검색하면 여섯 카드가 나옵니다. **적용 화면 보기**로 게임에서의 모습을 비교하고, **원본 PNG 저장**으로 ZIP의 원본을 받을 수 있습니다. 새로 생성한 파일은 게임에 자동으로 적용되지 않습니다.
 
 **베이킹**
 
@@ -102,6 +115,8 @@
 
 ### U03 · 일반 빵 완성
 
+**게임 적용 완료** · [원본 PNG](assets/ui/result-normal.png) · [게임 화면](preview/cards.webp)
+
 <details>
 <summary>화면 시안 보기</summary>
 
@@ -132,6 +147,8 @@
 <a name="u04"></a>
 
 ### U04 · 황금 빵 완성
+
+**게임 적용 완료** · [원본 PNG](assets/ui/result-golden.png) · [게임 화면](preview/cards.webp)
 
 <details>
 <summary>화면 시안 보기</summary>
@@ -164,6 +181,8 @@
 
 ### U05 · 히든 레시피 발견
 
+**게임 적용 완료** · [원본 PNG](assets/ui/result-hidden.png) · [게임 화면](preview/cards.webp)
+
 <details>
 <summary>화면 시안 보기</summary>
 
@@ -194,6 +213,8 @@
 <a name="u06"></a>
 
 ### U06 · 꽝과 다시 굽기
+
+**게임 적용 완료** · [원본 PNG](assets/ui/result-fail.png) · [게임 화면](preview/cards.webp)
 
 <details>
 <summary>화면 시안 보기</summary>
@@ -259,6 +280,8 @@
 
 ### U08 · 트리 집 배달 완료
 
+**게임 적용 완료** · [원본 PNG](assets/ui/delivery-complete.png) · [게임 화면](preview/cards.webp)
+
 <details>
 <summary>화면 시안 보기</summary>
 
@@ -291,6 +314,8 @@
 <a name="u09"></a>
 
 ### U09 · 다섯 번째 배달과 빵 축제
+
+**게임 적용 완료** · [원본 PNG](assets/ui/delivery-festival.png) · [게임 화면](preview/cards.webp)
 
 <details>
 <summary>화면 시안 보기</summary>
