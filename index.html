@@ -7794,7 +7794,12 @@ function walk(dt) {
   const step=dt*5.5*player.speed;
   const next=constrain(player.x+step*dx/magnitude,player.z+step*dz/magnitude);
   const moved=distance(next,player);
-  if(player.moving&&moved<=.0001) stopSteps();
+  if(player.moving&&moved<=.0001) {
+    // Releasing a direction ends travel, not the contact already heard.
+    // Don't start a late decode after stopping. Menus still cut the tail.
+    stride=0;
+    if(!voices.get('paws')?.source) silence('paws');
+  }
   player.moving=moved>.0001;
   player.rest=player.moving?0:player.rest+dt;
   const aim=player.moving?Math.atan2(dx,dz):player.joy>0||player.rest>1.3?0:player.rot;
@@ -7868,9 +7873,11 @@ function bake() {
   baking={...result,first,elapsed:0,started:performance.now()};
   const door=cue(29,'door');
   cue(30,'heat',.35,door);
+  // Tempering changes a gathering bonus, never the recipe. Book the one
+  // result on the same audio clock as the door, before rendering the oven.
+  baking.bell=cue(breadCue(result),'bread',bakeSeconds,door);
   near=nearest();save();refreshHud();showBaking();
   if(result.reward||profile.found.length===recipes.length) bakeryMusic.prepareFinish();
-  warmSound(breadCue(result));
   if(first) warmSound(profile.found.length===recipes.length?49:45);
   // Butter may already be due back when a player finally uses it.
   if(!butterWasHere&&hasButter()) cue(24,'butter',.92);
@@ -8254,6 +8261,10 @@ function silence(channel,fade=.018) {
   v.source.stop(now+fade);
 }
 function hush() {
+  // A tab or sound switch can cancel a future bell. Let finishBake play
+  // it on return, but never replay a bell which already reached the ear.
+  const bell=baking?.bell;
+  if(bell&&(!bell.source||bell.ctx.currentTime<=bell.start)) baking.bell=null;
   for(const channel of voices.keys()) silence(channel);
   if(!enabled||away) bakeryMusic.sync();
   // Release the speaker after the fades. A quick second tap cancels the sleep.
@@ -8341,6 +8352,9 @@ function greetCat() {
 }
 function clearSceneAudio(previous,next) {
   if(previous===next) return;
+  if(previous==='baking'&&next!=='result') {
+    silence('door');silence('heat');silence('bread');
+  }
   if(previous==='result') {
     silence('bread',.058);silence('stamp',.052);
   }
@@ -8369,14 +8383,7 @@ function breadCue({recipe,original,reward}) {
     reward===1?31:original.code[0]==='F'?33:32;
 }
 function resultSound(result) {
-  // A busy phone can render less than 2.2 s of audio in 2.2 s of wall
-  // time. Give the last embers their release without holding up the UI.
-  const fire=voices.get('heat'),ctx=fire?.ctx;
-  const remaining=fire?.source&&ctx.state==='running' ? fire.start+1.85-ctx.currentTime : 0;
-  const delay=limit(remaining,0,.26);
-  silence('door');
-  if(!delay||remaining>.26) silence('heat',Math.max(.018,delay));
-  const n=breadCue(result),bread=cue(n,'bread',delay);
+  const n=breadCue(result),bread=result.bell||cue(n,'bread');
   if(result.first) {
     const complete=profile.found.length===recipes.length;
     // Let the texture of each reward speak before the paper stamp.
@@ -9599,6 +9606,7 @@ function paintHeat(run,sec) {
   heat.phase=next;
   panel.querySelector('.firebox').dataset.stage=next;
   const now=next==='now';
+  if(now) heat.shown=performance.now();
   $('temper').textContent=now?'지금! 불 줄이기':'불 줄이기';
   if(now) $('heatCall').textContent='지금이에요!';
   else if(next==='late') $('heatCall').textContent='치즈냥이 마저 구워요.';
@@ -9624,8 +9632,15 @@ function heatFeedback(run,verdict) {
 // band. Keep a fair window if a stall would swallow the target. Stalls
 // during the initial oven paint must not stretch a 2.2 s bake.
 function heatTime(run,now) {
-  const elapsed=Math.max(run.elapsed,(now-run.started)/1000);
-  if(!run.heat.verdict&&run.elapsed<=run.heat.to&&elapsed-run.elapsed>.18&&elapsed>run.heat.to-.38) {
+  const wall=(now-run.started)/1000;
+  const bell=run.bell;
+  // Follow the audio clock through a brief underrun, with a wall-clock
+  // fallback if sound is disabled or the device stalls.
+  const audioTime=bell?.source&&bell.ctx.state==='running'?
+    bakeSeconds+bell.ctx.currentTime-bell.start:wall;
+  const elapsed=Math.max(run.elapsed,wall-.68,Math.min(wall,audioTime));
+  const offered=run.heat.shown!=null&&now-run.heat.shown>=380;
+  if(!offered&&!run.heat.verdict&&run.elapsed<=run.heat.to&&elapsed-run.elapsed>.18&&elapsed>run.heat.to-.38) {
     const next=Math.max(run.heat.to-.38,run.elapsed+.1);
     run.started=now-next*1000;
     return next;
