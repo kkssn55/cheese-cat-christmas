@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>치즈냥의 크리스마스 선물 대소동</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#142450;color:white;font:700 16px system-ui,sans-serif;user-select:none}
+main{position:relative;height:100vh;height:100dvh;--u:min(1vh,1.36vw);--u:min(1dvh,1.36vw)}
+canvas{width:100%;height:100%;touch-action:none;display:block}
+[hidden]{display:none!important}
+header,nav,#best,#stats,button,.hint{display:flex;align-items:center;justify-content:center;gap:10px}
+header{position:absolute;inset:max(14px,env(safe-area-inset-top)) 3% auto;justify-content:space-between}
+button,#best,#stats{background:#142651e6;color:white;border:2px solid #ffffff55;box-shadow:0 3px 0 #101e4266;border-radius:40px;padding:0 17px;height:48px;font:inherit}
+button{cursor:pointer;transition:transform .15s;touch-action:manipulation}
+button:hover{transform:translateY(-2px);filter:brightness(1.12)}button:active{transform:translateY(2px)}
+button:focus-visible,canvas:focus-visible{outline:4px solid #ffcc48;outline-offset:3px}canvas:focus-visible{outline-offset:-5px}
+nav button{width:48px;padding:0;font-size:25px}
+svg{width:24px;height:24px;fill:currentColor}
+#best b,#combo{color:#ffda70}
+#home{position:absolute;inset:0;text-align:center;pointer-events:none}
+h1{position:absolute;top:13%;width:100%;margin:0;font-size:calc(var(--u)*7.55);line-height:1.23;letter-spacing:-.06em;transform:rotate(-3deg);font-weight:1000;color:#fff8dd}
+h1 span{display:block;paint-order:stroke fill;-webkit-text-stroke:.16em #382041;text-shadow:0 .105em #382041,0 .15em .05em #16183688}
+h1 span+span{color:#ffcf48;font-size:1.46em}
+.primary{background:linear-gradient(#ff6155,#e52240);border:3px solid #fff6db;box-shadow:0 6px #9f213a,0 10px 14px #47316655,inset 0 3px #ffffff55;text-shadow:0 2px #ac2137;font-weight:900;min-width:210px;height:60px;font-size:23px}
+#start{pointer-events:auto;position:absolute;top:77%;left:50%;translate:-50% 0;width:min(75vw,37vh);height:clamp(46px,8.6vh,84px);font-size:clamp(19px,3.4vh,34px)}
+.hint{position:absolute;bottom:5%;width:100%;color:#34466b;font-size:clamp(12px,2vh,18px)}
+kbd{background:#ffffffcc;border:1px solid #a9bbdf;border-bottom-width:3px;border-radius:7px;padding:3px 7px;font:bold 1em system-ui}
+#stats{flex:1;max-width:630px;justify-content:space-around;margin-right:10px;font-variant-numeric:tabular-nums}
+#life{color:#ff6276;letter-spacing:2px}#time{color:#89efff}
+dialog{width:min(90%,390px);max-height:93%;background:#fff9e9;color:#322649;border:5px solid white;border-radius:28px;text-align:center;padding:24px;box-shadow:0 10px #8cadd4}
+dialog::backdrop{background:#091534ac}dialog button{margin:15px auto 0}h2{margin:0;font-size:28px}p{line-height:1.75;white-space:pre-line;font-size:15px}
+@media(max-width:680px){header{font-size:13px}nav{gap:5px}nav button{width:42px;height:42px}#stats{padding:0 6px;gap:3px;height:44px;margin-right:4px}#life{letter-spacing:0}.label{display:none}h1{top:18%}.hint{gap:5px}}
+@media(max-height:520px){header{top:5px}#best,nav button{height:38px;font-size:14px}h1{top:14%}.hint{bottom:1%}#start{top:76%;min-width:165px}}
+</style>
+<main>
+<canvas tabindex="-1" aria-label="치즈냥 눈 마을 게임판. 방향키 또는 WASD로 이동하고 P로 일시정지합니다."></canvas>
+<section id="home">
+<h1><span>치즈냥의 크리스마스</span> <span>선물 대소동</span></h1>
+<button class="primary" id="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4Q5 1 8 3L21 11Q23 12 21 14L8 22Q5 23 5 20Z"/></svg>게임 시작</button>
+<div class="hint"><kbd>← ↑ ↓ →</kbd> <kbd>WASD</kbd> 이동　·　터치 드래그</div>
+</section>
+<header>
+<div id="best"><svg viewBox="0 0 24 24" fill="none" style="color:#ffcf43"><path d="M5 2H19V4H23Q23 13 17 13L14 16V19H19V22H5V19H10V16L7 13Q1 13 1 4H5ZM5 6H3Q4 10 6 10ZM19 6L18 10Q20 10 21 6Z" fill-rule="evenodd"/></svg>최고 기록 <b id="record">0</b></div>
+<div id="stats" hidden><span><span class="label">점수 </span><b id="score"></b>점</span><span id="time"></span><span id="life"></span><span id="combo"></span></div>
+<nav><button id="sound" aria-label="효과음" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 9H6L12 4V20L6 15H2Z"/><path id="waves" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15 8Q19 12 15 16M18 5Q25 12 18 19"/></svg></button>
+<button id="help" aria-label="게임 방법">?</button><button id="pause" hidden aria-label="일시정지">Ⅱ</button></nav>
+</header>
+<dialog aria-labelledby="heading"><h2 id="heading"></h2><p id="message"></p><button class="primary" id="action"></button><button id="back">처음으로</button></dialog>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), board=document.querySelector('canvas'), ctx=board.getContext('2d');
+const backdrop=document.createElement('canvas');
+let c=ctx,W,H=800,scale,mode='home',clock=0;
+const white='#fff',ink='#542739',gold='#ffce38',red='#eb2945';
+function paint(p,f,s,l){
+ if(f){c.fillStyle=f;c.fill(p)}
+ if(s){c.strokeStyle=s;c.lineWidth=l;c.stroke(p)}
+}
+function path(d,...args){paint(new Path2D(d),...args)}
+function oval(x,y,a,b,...args){let p=new Path2D();p.ellipse(x,y,a,b,0,0,7);paint(p,...args)}
+function box(x,y,w,h,r,...args){let p=new Path2D();p.roundRect(x,y,w,h,r);paint(p,...args)}
+function at(x,y,k,fn,angle=0){c.save();c.translate(x,y);c.scale(k,k);c.rotate(angle);fn();c.restore()}
+function glow(x,y,r,color){
+ let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00');oval(x,y,r,r,g)
+}
+function star(r,n=5,f=gold,s,l){
+ let p=new Path2D();
+ for(let i=0;i<n*2;i++){let a=i*Math.PI/n,t=i%2?r*(n===4?.28:.53):r;p.lineTo(t*Math.sin(a),-t*Math.cos(a))}
+ p.closePath();paint(p,f,s,l)
+}
+function gift(f=red,ribbon='#ffe158'){
+ path('M0 -12C-31 -36 -24 -4 0 -12C31 -36 24 -4 0 -12',null,ink,8)
+ path('M0 -12C-31 -36 -24 -4 0 -12C31 -36 24 -4 0 -12',null,ribbon,4)
+ box(-18,-9,36,29,3,f,ink,2.6);box(-21,-13,42,11,3,f,ink,2.6)
+ box(-4,-12,8,31,1,ribbon);box(-16,-10,9,2,1,'#ffffff80')
+}
+function cheese(){
+ path('M-22 1L9 -16Q21 -13 22 -3V14L-22 18Z','#ffa824',ink,3)
+ path('M-22 1L9 -16Q21 -13 22 -3Z','#ffe75e',ink,2.5)
+ for(let [x,y,r] of [[4,-6,4],[-13,10,3],[1,6,4],[14,10,3]])oval(x,y,r,r*.85,'#e77a16')
+}
+function cat(){
+ const fur='#ffdf9c',milk='#fff5d7',stripe='#f6983d'
+ path('M35 69Q93 86 91 41',null,ink,26);path('M35 69Q93 86 91 41',null,fur,17)
+ path('M91 46V41',null,milk,16)
+ oval(0,53,51,41,fur,ink,5);oval(0,60,34,31,milk)
+ for(let s of [-1,1])at(35*s,81,1,()=>{oval(0,0,21,14,milk,ink,4);path('M-5 11V6M4 11V6',null,'#cf8851',2)},-.15*s)
+ path('M-36 32Q-75 25 -87 53L-69 51L-65 64Q-49 44 -34 57Z',red,ink,4)
+ box(-52,19,104,29,14,red,ink,5)
+ path('M-67 -21Q-76 -96 -25 -55Q0 -62 25 -55Q77 -98 67 -19C92 60 -91 60 -67 -21Z',fur,ink,5)
+ for(let s of [-1,1]){
+ c.save();c.scale(s,1)
+ path('M39 -49Q62 -68 58 -33Z','#ff9983')
+ path('M69 -16Q39 -14 68 -6M68 -2Q43 0 65 7',stripe)
+ oval(42,7,11,6,'#ff9b84')
+ path('M62 1L81 -3M60 10L78 15',null,ink,3)
+ c.restore()
+ }
+ oval(0,15,32,18,milk)
+ for(let x of [-27,27]){oval(x,-5,7,10,'#45202c');oval(x-2,-9,2.4,2.8,white)}
+ path('M-5 3Q0 0 5 3L0 8Z',ink)
+ path('M-8 11Q0 18 8 11Q7 27 0 24Q-6 23 -8 11', '#ff7381',ink,2.5)
+ path('M-14 9Q-8 18 0 7Q8 18 14 9',null,ink,3)
+ for(let x of [-14,0,14])oval(x,-38,5,x?11:16,stripe)
+ at(0,-49,1,()=>{
+ path('M-48 0Q-21 -92 39 -67Q64 -57 75 -15L40 -27L44 0Z',red,ink,5)
+ path('M32 -47L44 -16',null,'#ad1736',5)
+ box(-54,-19,106,29,14,'#fff9ec',ink,5)
+ oval(73,-14,17,17,white,ink,4)
+ },.14)
+ at(0,56,1.22,cheese,-.1)
+ for(let x of [-31,31])oval(x,56,13,12,milk,ink,4)
+}
+function pine(decor){
+ box(-11,-56,22,56,3,'#733953')
+ for(let i=0;i<4;i++)at(0,-28-i*48,1-i*.14,()=>{
+ path('M0 -127Q17 -77 81 -7Q64 9 45 1Q24 18 0 7Q-27 21 -46 1Q-66 10 -81 -7Q-29 -64 0 -127','#12536a','#193958',4)
+ path('M0 -128Q23 -76 81 -8Q66 -1 52 -14Q29 0 1 -19Q-32 -1 -51 -14Q-65 -4 -81 -8Q-27 -72 0 -128','#c4e5ff')
+ path('M0 -127Q28 -69 69 -23Q43 -36 37 -31Q9 -34 -4 -48Q-28 -24 -60 -28Z','#f6fcff')
+ if(decor){
+ path('M-55 -39Q0 -2 55 -39',null,'#efaa47',3)
+ for(let j=-2;j<=2;j++){
+ let x=j*26,y=-21-j*j*4,col=[gold,'#ff4860','#fff49b','#46ffd2'][(j+i+2)%4]
+ glow(x,y,24,col+'99');oval(x,y,7,7,col);oval(x-2,y-2,2,2,white)
+ }
+ }
+ })
+ if(decor){glow(0,-245,60,'#ffcb4aaa');at(0,-245,1,()=>star(25,5,gold,'#fff8bc',3))}
+}
+function house(i){
+ box(-86,-132,172,135,4,['#a74e68','#6564aa','#c56656'][i%3],'#343461',5)
+ box(41,-193,25,70,1,'#854462');box(35,-200,36,12,5,white)
+ path('M-97 -121L0 -218L97 -121Z','#643654','#392950',6)
+ path('M-103 -128L0 -224L103 -128',null,'#acc9fa',24)
+ path('M-103 -134L0 -230L103 -134',null,white,19)
+ for(let x of [-54,0,54]){
+ let y=x?-68:-157
+ glow(x,y,55,'#ff994999');box(x-18,y-23,36,46,7,'#ffdc7a','#553451',5)
+ path('M'+x+' '+(y-21)+'v42m-16 -21h32',null,'#b75437',4)
+ box(x-23,y+20,46,9,4,white)
+ }
+ box(-21,-80,42,80,8,'#492c50');oval(10,-36,4,4,gold)
+ for(let j=-5;j<=5;j++){glow(j*17,-110,15,'#ffbf57ee');oval(j*17,-110,3,4,'#ffef97')}
+ box(-99,-7,198,21,10,'#e8faff')
+}
+function background(){
+ const menu=mode==='home'
+ let g=c.createLinearGradient(0,0,0,640)
+ ;['#101740','#283779','#596dc1','#f4add2'].forEach((v,i)=>g.addColorStop(i/3,v))
+ box(0,0,W,H,0,g)
+ for(let i=1;i<145;i++)at((i*137.51)%W,(i*i*37)%540,1,()=>star(i%6?1.6:5,4,'#fff5cd'))
+ let m=W*.86;let moonY=innerWidth<=680||W<900?315:177
+ glow(m,moonY,125,'#ffeb9888');oval(m,moonY,31,31,'#fff6cc')
+ for(let x=-60;x<W+100;x+=65)at(x,540,.35+.24*Math.sin(x),()=>pine(false))
+ let ground=menu?585:413
+ if(menu)box(0,529,W,300,0,'#bdd4ff')
+ for(let s of [-1,1]){
+ c.save();if(s<0){c.translate(W,0);c.scale(-1,1)}
+ let k=menu?Math.min(1.1,W/1050):.62
+ for(let i=0;i*k*173<W/2+100;i++)at(k*(89+i*173),ground-6-Math.min(i*4,18),k*(1-i*.11>0.38?1-i*.11:.38),()=>house(i+(s+1)))
+ c.restore()
+ }
+ g=c.createLinearGradient(0,ground-50,0,800);g.addColorStop(0,'#b2cefa');g.addColorStop(.45,'#edfaff');g.addColorStop(1,'#bddaff')
+ box(0,ground-30,W,850-ground,0,g)
+ for(let s of [0,W]){
+ oval(s,ground-20,W*.49,43,'#dceeff')
+ let k=menu?Math.min(1.52,W/625):.76
+ at(s+(s?-1:1)*k*71,ground+38,k,()=>pine(true))
+ }
+ for(let j=0;j<60;j++)oval(j*117%W,ground+12+(j*97)%(780-ground),4+j%17,2,'#ffffff99')
+ if(!menu){box(0,0,W,H,0,'#18295455');return}
+ for(let s of [0,W]){
+ c.save();if(s){c.translate(W,0);c.scale(-1,1)}
+ let span=W*.37
+ path('M0 72Q'+span*.55+' 160 '+span+' -20',null,'#121839',5)
+ for(let j=0;j<span/35;j++){
+ let t=(j+.5)*35/span,x=span*(1.1*t-.1*t*t),y=72+176*t-268*t*t
+ let f=['#ff6772','#ffdf6e','#63ffdb','#ffae51'][j%4]
+ at(x,y,1,()=>{box(-4,-1,8,11,2,'#18224b');glow(0,14,26,f+'aa');oval(0,14,6,9,f);oval(-2,12,1.5,3,white)},.5-t*1.4)
+ }
+ c.restore()
+ }
+}
+function resize(){
+ H=Math.max(800,Math.min(1200,innerHeight/innerWidth*400));W=innerWidth/innerHeight*H
+ scale=Math.min(2,devicePixelRatio)*innerHeight/H
+ board.width=backdrop.width=Math.round(W*scale);board.height=backdrop.height=Math.round(H*scale)
+ c=backdrop.getContext('2d');c.scale(scale,scale*H/800);c.lineJoin=c.lineCap='round';background()
+ c=ctx;c.setTransform(scale,0,0,scale,0,0);c.lineJoin=c.lineCap='round'
+}
+function hero(){
+ at(W/2,H*(innerHeight<521?.60:.632),Math.min(H/800,W/518)*(innerHeight<521?.85:1),()=>{
+ oval(0,85,209,19,'#8197d46b')
+ at(-130,51,1.85,()=>gift('#269e91'),-.14)
+ at(139,40,2.34,()=>gift(),.12)
+ at(99,68,1.35,()=>gift('#ffae28','#f84350'),-.07)
+ at(-108,78,1.27,cheese,-.14)
+ for(let [x,y] of [[-137,-42],[143,-65],[183,-12],[-175,7],[-102,-95]])at(x,y,1,()=>star(10+Math.sin(clock*3+x)*4,4,'#fff89c','#ffb131',2))
+ at(0,-19+Math.sin(clock*3)*3,1.16,cat)
+ })
+}
+let audio,enabled=true
+function chime(notes){
+ if(!enabled||!window.AudioContext)return
+ audio??=new AudioContext()
+ if(audio.state==='suspended')audio.resume()
+ notes.forEach((hz,i)=>{
+ let o=audio.createOscillator(),a=audio.createGain(),t=audio.currentTime+i*.085
+ o.frequency.value=hz;o.connect(a);a.connect(audio.destination)
+ a.gain.setValueAtTime(.09,t);a.gain.exponentialRampToValueAtTime(.0001,t+.28)
+ o.start(t);o.stop(t+.3)
+ })
+}
+$('sound').onclick=()=>{
+ enabled=!enabled;$('sound').setAttribute('aria-pressed',enabled)
+ $('waves').setAttribute('d',enabled?'M15 8Q19 12 15 16M18 5Q25 12 18 19':'M16 9L22 15M16 15L22 9')
+ chime([784,1047])
+}
+let high=0
+try{high=Number(localStorage.cheeseXmas)||0}catch{}
+$('record').textContent=high
+let player,items,fx,seconds,score,lives,combo,chain,shield,spawn,target,peak
+const keys=new Set(),panel=document.querySelector('dialog')
+function stats(){
+ $('score').textContent=score;$('time').textContent=Math.ceil(seconds)+'초'
+ $('life').textContent='♥'.repeat(lives)+'♡'.repeat(3-lives)
+ $('life').setAttribute('aria-label','생명 '+lives)
+ $('combo').textContent=combo+'콤보'
+}
+function switchMode(next){
+ mode=next;target=null;keys.clear();panel.close()
+ for(let id of ['home','best','help'])$(id).hidden=mode!=='home'
+ for(let id of ['stats','pause'])$(id).hidden=mode==='home'
+}
+function start(){
+ switchMode('play');resize()
+ seconds=60;lives=3;score=combo=peak=shield=chain=spawn=0
+ player={x:W/2,y:H*.8};items=[];fx=[]
+ stats();board.focus();chime([523,659,784,1047])
+}
+function dialog(title,msg,label,fn,back=true){
+ $('heading').textContent=title;$('message').textContent=msg;$('action').textContent=label
+ $('action').onclick=fn;$('back').hidden=!back;panel.showModal();$('action').focus()
+}
+function home(){switchMode('home');resize();$('start').focus()}
+function resume(){switchMode('play');board.focus()}
+function pause(){
+ if(mode!=='play')return
+ switchMode('pause');dialog('잠깐 쉬는 중','남은 시간 '+Math.ceil(seconds)+'초 · '+score+'점','계속하기',resume)
+}
+function finish(){
+ switchMode('over')
+ let fresh=score>high;high=Math.max(high,score);$('record').textContent=high
+ try{localStorage.cheeseXmas=high}catch{}
+ dialog(lives?'선물 배달 완료!':'게임 오버',(fresh?'새로운 최고 기록!\n':'')+score+'점 · 최대 '+peak+'콤보\n최고 기록 '+high+'점','다시 시작',start)
+ chime(lives?[523,784,1047,1319]:[392,330,262])
+}
+$('start').onclick=start;$('pause').onclick=pause;$('back').onclick=home
+$('help').onclick=()=>dialog('게임 방법','60초 동안 떨어지는 아이템을 모아요!\n방향키 · WASD · 터치 또는 드래그\nP 또는 Esc로 일시정지\n\n치즈 10점 · 선물 25점 · 별 50점\n2초 안에 이어 먹으면 매번 5점씩\n추가돼요. 보너스는 최대 25점!\n\n눈덩이와 얼음은 피해요.\n부딪히면 하트 하나와 콤보를 잃어요.','알겠어요',()=>panel.close(),false)
+panel.oncancel=e=>{e.preventDefault();if(mode==='pause')resume();else if(mode==='home')panel.close();else home()}
+const directions=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS']
+onkeydown=e=>{
+ if(e.code==='KeyP'&&!e.repeat&&mode==='pause'){resume();return}
+ if(mode!=='play')return
+ if(['Escape','KeyP'].includes(e.code)&&!e.repeat){e.preventDefault();pause()}
+ if(directions.includes(e.code)){e.preventDefault();target=null;keys.add(e.code)}
+}
+onkeyup=e=>keys.delete(e.code)
+onblur=pause;document.onvisibilitychange=()=>{if(document.hidden)pause()}
+function point(e){target={x:e.clientX*W/innerWidth,y:e.clientY*H/innerHeight}}
+board.onpointerdown=e=>{if(mode==='play'){board.setPointerCapture(e.pointerId);point(e)}}
+board.onpointermove=e=>{if(mode==='play'&&board.hasPointerCapture(e.pointerId))point(e)}
+board.onpointercancel=()=>target=null
+const limit=(v,a,b)=>Math.max(a,Math.min(v,b))
+function update(dt){
+ seconds=Math.max(0,seconds-dt)
+ if(!seconds){stats();finish();return}
+ let difficulty=1-seconds/60,p=player
+ shield=Math.max(0,shield-dt);chain-=dt;if(chain<=0)combo=0
+ let dir=i=>Number(keys.has(directions[i])||keys.has(directions[i+4]))
+ let x=dir(1)-dir(0),y=dir(3)-dir(2),step=dt*Math.max(480,W*.56)
+ if(target){x=target.x-p.x;y=target.y-p.y;step=Math.min(step,Math.hypot(x,y))}
+ let length=Math.hypot(x,y)||1
+ p.x=limit(p.x+x/length*step,34,W-34);p.y=limit(p.y+y/length*step,Math.max(165,H*.24),H-38)
+ spawn-=dt
+ if(spawn<=0){
+ let r=Math.random()*(W<650?.84:1),type=r<.34?0:r<.54?1:r<.63?2:r<(W<650?.735:.82)?3:4
+ items.push({x:28+Math.random()*(W-56),y:-30,type,v:H*(.24+.24*difficulty+Math.random()*.06)})
+ spawn=.44-.23*difficulty
+ }
+ for(let a of items){
+ a.y+=a.v*dt
+ if(Math.hypot(a.x-p.x,a.y-p.y)>(a.type<3?52:37))continue
+ a.done=true
+ if(a.type<3){
+ let bonus=Math.min(combo,5)*5,n=[10,25,50][a.type]+bonus
+ score+=n;chain=2;combo++;peak=Math.max(peak,combo)
+ fx.push({x:p.x,y:p.y-36,t:.72,msg:'+'+n})
+ chime([[660,880],[784,1047],[880,1175,1568]][a.type])
+ }else if(!shield){
+ lives--;combo=chain=0;shield=1.6;chime([196,131])
+ fx.push({x:p.x,y:p.y-36,t:.72,msg:'-1 ♥'})
+ if(!lives){stats();finish();return}
+ }
+ }
+ items=items.filter(a=>!a.done&&a.y<H+40)
+ fx=fx.filter(a=>(a.t-=dt)>0)
+ stats()
+}
+function drawItem(type){
+ if(type===0)cheese()
+ if(type===1)gift()
+ if(type===2){glow(0,0,46,'#ffe853bb');star(26,5,gold,ink,3);star(16,5,'#fff194')}
+ if(type===3){
+ oval(0,0,22,22,'#aed4ff','#28376a',3);oval(-2,-4,18,16,white)
+ path('M-13 -7L-4 -3M13 -7L4 -3',null,'#34426b',3)
+ for(let x of [-7,7])oval(x,1,2,3,'#34426b')
+ }
+ if(type===4){
+ path('M-22 7L-17 -13L-8 -6L2 -27L11 -7L20 -13L23 11L9 21L-13 18Z','#29bcff','#232b74',3)
+ path('M2 -22L-6 8L5 15ZM-16 -9L-17 7L-9 12ZM18 -8L10 11L18 7Z','#eaffff')
+ }
+}
+function playfield(){
+ for(let a of items)at(a.x,a.y,1,()=>drawItem(a.type),Math.sin(a.y/46)*.14)
+ let {x,y}=player
+ oval(x,y+32,37,8,'#25365b55')
+ if(shield){oval(x,y,42,42,'#ffec7b55',white,2);c.globalAlpha=.72+.24*Math.sin(clock*22)}
+ at(x,y,0.36,cat,.04*Math.sin(clock*7));c.globalAlpha=1
+ c.font='900 24px system-ui';c.textAlign='center';c.lineWidth=5;c.strokeStyle='#3b244b'
+ for(let a of fx){
+ c.fillStyle=a.msg[0]==='+'?'#ffdf61':'#ff9292'
+ let y=a.y-(.72-a.t)*94
+ c.strokeText(a.msg,a.x,y);c.fillText(a.msg,a.x,y)
+ }
+}
+onresize=()=>{
+ let w=W,h=H;resize();target=null
+ if(mode!=='home')for(let a of [player,...items,...fx]){a.x*=W/w;a.y*=H/h;if(a.v)a.v*=H/h}
+}
+resize()
+let last=performance.now()
+function frame(now){
+ let dt=Math.max(0,(now-last)/1000);last=now
+ if(mode==='play')while(dt>0&&mode==='play'){let step=Math.min(dt,.016);update(step);dt-=step}
+ if(mode==='play'||mode==='home')clock+=Math.min(.05,(now-(frame.prev||now))/1000)
+ frame.prev=now
+ c.drawImage(backdrop,0,0,W,H)
+ for(let i=0;i<120;i++){
+ let x=(i*179.17+20*Math.sin(clock+i))%W,y=(i*i*41+clock*(20+i%42))%H
+ oval(x,y,i%3+1,i%3+1,'#ffffffaa')
+ }
+ if(mode==='home')hero();else playfield()
+ requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+</script>
+</html>
