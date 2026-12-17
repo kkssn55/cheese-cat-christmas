@@ -2954,6 +2954,382 @@ main:has(> #panel[open][data-card=sleigh]) > :not(#panel) {visibility:hidden}
   .studioKnobs .primary {grid-row:3/5;grid-column:1}
   .studioKnobs .deskButtons button {padding-inline:8px}
 }
+
+/* A fold-out score on the bakery counter. Keep all text and controls in
+   the document, including the visual cue track for silent performances. */
+#panel .songGlyph {width:18px;height:18px;flex:none;fill:none;pointer-events:none}
+#panel button.songInvite {
+  width:100%;min-width:0;min-height:45px;height:auto;padding:6px 9px;gap:9px;color:#fff9e4;
+  background:linear-gradient(#397d60,#21654e);border:2px solid #154936;
+  border-radius:15px 12px 16px 12px;box-shadow:0 2px #764020,inset 0 0 0 2px #ffe89c62;
+  font-size:clamp(14px,3.95vw,17px);letter-spacing:-.045em
+}
+#panel .songInvite .songGlyph {color:#ffe892}
+#panel .songInvite small {border-radius:8px;padding:3px 7px;background:#ffeaac;color:#6d3918;font-size:12px}
+#panel[data-card=seals] .songInvite {margin:7px auto 11px}
+#panel .songTease {color:#72513a;font-size:13px;line-height:1.4;margin:3px auto 8px}
+#panel[data-music] {
+  --paper:#fff6dc;--fir:#1f604d;--red:#ae2931;--walnut:#753820;--tgap:10px;
+  width:min(96vw,476px);padding:10px 13px 18px;overflow-x:hidden;overscroll-behavior:contain;
+  background:radial-gradient(ellipse at 60% 22%,#fffdf4,#fff3d6 66%,#ffe2b5);
+  box-shadow:inset 0 0 0 4px #fffdf2,0 5px #c07747,0 14px 40px #3e152c75;
+  border-color:#803b25;letter-spacing:-.03em;color:var(--walnut);
+  max-height:calc(100dvh - max(env(safe-area-inset-top),10px) - max(env(safe-area-inset-bottom),14px))
+}
+#panel[data-music] .scoreReader {position:absolute;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap;overflow:hidden;margin:0}
+#panel .scoreWarning {font-size:13px;color:#98301c;margin:2px auto 7px}
+#panel[data-music] h2 {
+  display:flex;align-items:center;justify-content:center;gap:12px;padding:0 37px;min-height:38px;
+  margin:0 auto 10px;color:#893023;font-size:clamp(19px,5.4vw,26px);
+  letter-spacing:-.055em;line-height:1.17;text-shadow:0 2px #fffcf1
+}
+#panel[data-music] h2::before,#panel[data-music] h2::after {
+  content:'';width:32px;height:13px;flex:1 1 0;max-width:87px;
+  background:radial-gradient(circle at 91% center,#bf3b36 0 3px,transparent 3.8px),
+    linear-gradient(#d5a165,#d5a165) left center/80% 2px no-repeat,
+    linear-gradient(#d5a165,#d5a165) left 1px/62% 1.4px no-repeat,
+    linear-gradient(#d5a165,#d5a165) left 11px/62% 1.4px no-repeat
+}
+#panel[data-music] h2::after {transform:scaleX(-1)}
+#panel[data-music] .songSound,#panel[data-music] .close {
+  top:6px;width:45px;height:45px;background:none;padding:1px;position:absolute;border:none;box-shadow:none
+}
+#panel[data-music] .songSound {left:6px}
+#panel .songSound i,#panel[data-music] .close i {width:93%}
+#panel[data-music] :is(canvas,svg) {pointer-events:none;touch-action:auto}
+#panel[data-music] button:focus-visible,#panel[data-music] input:focus-visible {outline:3px solid #235fbb;outline-offset:1px;z-index:3}
+#panel[data-music] button {
+  font-size:clamp(13px,3.77vw,16px);font-weight:850;letter-spacing:-.045em;line-height:1.22;min-width:0;
+  margin:0;gap:5px;transform:none;filter:none;transition:none
+}
+#panel[data-music] button:disabled {opacity:.56;cursor:default;filter:saturate(.5)}
+#panel[data-music] button:active:not(.noteSquare,:disabled) {filter:brightness(.94)}
+.scoreDesk,.musicPaper,.caseBox {display:grid;min-width:0;grid-template-columns:minmax(0,1fr)}
+.scoreDesk,.caseBox {gap:var(--tgap)}
+.musicPaper {grid-template-rows:auto 1fr auto;position:relative}
+.caseBox {align-content:center}
+#panel .barTabs {display:flex;gap:4px;padding:0 4px;margin:0 0 -3px}
+#panel button.measure {
+  flex:1;gap:5px;flex-direction:column;height:auto;min-height:47px;
+  background:linear-gradient(#ffd998,#f6be73);border:2px solid #a96135;border-bottom:0;
+  color:#79391f;box-shadow:inset 0 0 0 2px #fff7d87a;border-radius:13px 13px 5px 5px;
+  font-size:clamp(13px,3.75vw,16px);padding:4px 1px 8px
+}
+#panel button.measure[aria-pressed=true] {
+  background:linear-gradient(#cf3b37,#b2232c);color:#fff7d6;border-color:#892329;
+  box-shadow:inset 0 0 0 2px #f58364
+}
+.pegs {display:flex;align-items:center;justify-content:center;gap:3px;height:7px}
+.pegs i {display:block;width:5px;height:5px;border-radius:5px;background:currentColor;opacity:.28}
+.pegs i:nth-child(3) {margin-right:2px}
+.pegs i[data-hits]:not([data-hits="0"]) {opacity:1}
+.pegs i:is([data-hits="2"],[data-hits="3"]) {height:8px}
+.pegs .nowStep {outline:2px solid #ffe27f;outline-offset:1px;opacity:1}
+#staff {
+  display:grid;grid-template-columns:clamp(23px,6.3vw,34px) repeat(6,minmax(0,1fr));
+  grid-template-rows:repeat(6,minmax(0,1fr));position:relative;isolation:isolate;min-width:0;
+  height:min(75vw,342px,clamp(205px,calc(100dvh - 389px),342px));padding:5px 4px;
+  touch-action:none;border:2px solid #ac6738;border-radius:15px 14px 16px 12px;
+  background:linear-gradient(101deg,#fff4d9,#fffbed 45%,#fff1ce);
+  box-shadow:0 3px 0 #d2a36a,inset 0 0 0 3px #fffef3;
+}
+#staff .pitchTag {display:flex;align-items:center;justify-content:center;font-size:clamp(12px,3.25vw,15px);line-height:1.09;
+  color:#84412b;letter-spacing:-.065em}
+#staff .litPitch {background:var(--fir);color:white;border-radius:9px}
+#staff .noteSquare {
+  display:grid;place-items:center;position:relative;
+  border-radius:0;color:#aa7147;background:transparent;touch-action:none;box-shadow:none;
+  min-height:0;height:100%;width:100%;padding:0;gap:0;border:0;border-left:1px dashed #d2925a73;
+  -webkit-touch-callout:none;outline-offset:-2px;isolation:isolate
+}
+#staff .noteSquare::before {position:absolute;content:'';left:0;right:0;height:2px;top:calc(50% - 1px);background:#d79a665c;z-index:-1}
+#staff .noteSquare:not([data-ink])::after {
+  content:'';position:absolute;width:7px;height:7px;border-radius:12px;background:#dfbc8b;box-shadow:0 0 0 3px #fff8e5
+}
+#staff .noteSquare:nth-child(7n+2),#staff .noteSquare:nth-child(7n+5) {background:#eab37121}
+#staff .noteSquare:nth-child(7n+5) {border-left:2px solid #ce6b54a8}
+#staff .noteSquare canvas {position:absolute;width:96%;height:96%;inset:2%;object-fit:contain}
+#staff .noteSquare.sounding {background:#ffdf79;box-shadow:inset 3px 0 #db862d,inset -3px 0 #db862d}
+#staff .noteSquare.sounding[data-ink] {background:#ffc13d;box-shadow:inset 0 0 0 2px #855022;border-radius:8px}
+#panel .remark,#panel .performing {
+  display:flex;align-items:center;justify-content:center;line-height:1.35;gap:5px;overflow-wrap:anywhere;
+  font-size:clamp(12px,3.35vw,14px);min-height:27px;padding:2px 0 0;color:#704429;letter-spacing:-.04em
+}
+#panel #songMode {font-size:11.5px;color:#fff6dd;background:#745046;border-radius:8px;padding:2px 6px;flex-shrink:0}
+.tuneTools,.tuneKeys,.pieceChoices {display:flex;min-width:0;align-items:stretch;justify-content:center;gap:7px}
+#panel[data-music] :is(.kitKey,.paceKey,.undoKey,.tuneListen,.tunePost,.tuneStage,.scoreExample,.streetKey) {
+  flex:1 1 auto;position:relative;padding:5px 6px;min-height:44px;height:auto;
+  white-space:normal;word-break:keep-all;border:2px solid #ab6936;background:#fff1d0;
+  color:#7b391a;border-radius:13px 12px 15px 11px;box-shadow:0 2px #ba7644,inset 0 0 0 2px #fff9e9;
+}
+#panel[data-music] .kitKey {background:#ffdf95}
+#panel[data-music] .tuneListen,#panel[data-music] .streetKey[aria-pressed=true],#panel[data-music] .kitKey[aria-pressed=true] {
+  border-color:#184433;background:linear-gradient(#38815f,#20644e);
+  color:#fffde6;box-shadow:0 3px #153e31,inset 0 0 0 2px #a9d8a885
+}
+#panel[data-music] .tunePost {
+  border-color:#90222a;background:linear-gradient(#da4543,#af1f2c);
+  color:#fff9de;box-shadow:0 3px #821728,inset 0 0 0 2px #ff947779
+}
+#panel[data-music] .tuneStage {background:#ffdd8a}
+#panel[data-music] .tuneKeys button {min-height:48px}
+#panel .batons {
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px 6px;align-items:stretch
+}
+#panel .baton {
+  height:auto;flex-direction:column;background:#fff9e6;
+  color:#68341e;border:2px solid #cb9457;border-radius:11px 11px 14px 14px;
+  padding:3px 0 5px;box-shadow:0 2px #a66431;gap:2px;
+}
+#panel[data-music] .baton {font-size:clamp(11px,3.2vw,14px);letter-spacing:-.065em;gap:2px}
+#panel .baton .littleBand,#panel .baton[data-do=rub] svg {
+  width:auto;height:clamp(29px,min(10.8vw,6.3dvh),49px);aspect-ratio:1
+}
+#panel .baton[aria-pressed=true] {
+  color:#fffaf0;background-color:var(--inkTone,#97422c);border-color:#6c331e;
+  box-shadow:0 2px #793820,inset 0 0 0 2px #ffed9e
+}
+#panel .baton small,#panel .baton.asleep .songGlyph {
+  position:absolute;top:3px;left:3px;line-height:1.1;font-size:11px;color:#804127
+}
+#panel .baton[aria-pressed=true] small {color:#fff8da}
+#panel .baton.asleep {background:#f5e5c9;border:2px dashed #d5ad7b;box-shadow:none}
+#panel .baton.asleep .littleBand {filter:saturate(.36);opacity:.66}
+#panel .baton.asleep .songGlyph {width:15px;height:15px}
+#panel .baton.litKey {outline:3px solid #e39218;outline-offset:0}
+@media(hover:hover) {
+  #panel[data-music] button:not(:disabled):hover {filter:brightness(1.05)}
+  #staff .noteSquare:not(.sounding):hover {background:#ffe59c;border-radius:11px}
+}
+
+#panel[data-music] .tuneSmall,#panel[data-music] .songLesson p,#panel .doorSong p {
+  margin:0;font-size:14px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty;letter-spacing:-.03em
+}
+#panel[data-music] .pieceChoices {margin:13px auto;align-items:stretch}
+#panel[data-music] .pieceChoices .kitKey {padding-inline:4px;font-size:clamp(12px,3.55vw,15px)}
+#panel[data-music] .scoreExample {
+  flex:1;flex-direction:column;background:#fff5cf;border-color:#c58740;
+  padding:7px 2px;font-size:clamp(13px,3.6vw,16px);color:#752e17
+}
+#panel .scoreExample .littleBand {width:57px;height:57px}
+#panel .songLesson,.cluePaper {
+  padding:13px;border-radius:15px;border:2px dashed #dca36b;background:#fff9eb
+}
+#panel .songLesson {text-align:left;display:grid;gap:9px}
+#panel .songLesson>div {display:flex;gap:9px;align-items:center}
+#panel .songLesson canvas {flex:none;width:66px;height:66px}
+#panel[data-music] .tuneSmall {font-size:13px;color:#785037}
+#panel[data-card=musicKit] .tuneListen {margin:14px auto 0;width:100%}
+#panel .neededSeal,#panel .parade {
+  display:flex;justify-content:center;align-items:center;
+  margin:14px auto 6px;gap:2px;height:auto;width:100%;min-width:0
+}
+#panel .neededSeal canvas {height:auto;width:min(38%,135px)}
+#panel .parade canvas {min-width:0;flex:0 1 77px;width:10%;height:auto;aspect-ratio:1}
+#panel[data-music] .cluePaper {font-size:14px;line-height:1.55;margin:15px auto 18px;overflow-wrap:anywhere}
+#panel .titleTag {
+  display:flex;justify-content:space-between;align-items:baseline;
+  color:#713223;margin:18px auto 6px
+}
+#panel #nameScore {
+  display:block;width:100%;font:inherit;font-size:17px;color:#602d1a;
+  border-radius:12px;padding:11px 13px;border:2px solid #c48545;
+  background:#fffff6;user-select:text;-webkit-user-select:text
+}
+#panel[data-card=concert] {width:min(96vw,705px);--venue:min(100%,75dvh)}
+#scoreTitle {font-size:clamp(19px,4.3vw,26px);line-height:1.46;letter-spacing:-.04em;
+  text-wrap:balance;overflow-wrap:anywhere;word-break:break-word;color:#15523e;margin:0 1px 10px}
+#panel .stageRoom {
+  background:#782e2d;border:3px solid #73311f;border-radius:16px;overflow:hidden;
+  box-shadow:0 2px #dfac6a;margin:auto;width:var(--venue)
+}
+#panel #recital {display:block;width:100%;height:auto;aspect-ratio:1000/536}
+#panel #beatRail {display:flex;justify-content:center;gap:4px;color:#fff8dd;
+  background:linear-gradient(#873030,#69252c);padding:6px 4px 7px;font-size:12px;line-height:1.1}
+#beatRail span {display:flex;align-items:center;gap:clamp(2px,.66vw,4px);padding-inline:1px}
+#beatRail b {color:#ffde99;margin-right:1px}
+#beatRail i {display:block;width:clamp(4.5px,1.53vw,9px);height:9px;border-radius:6px;background:#431d25;border:1px solid #ac5043}
+#beatRail i.played {background:#ffc977;border-color:#7b3022}
+#beatRail i.head {background:#fff9cf;border:1px solid #fffaf3;outline:2px solid #eeb633}
+#panel .performing {margin-top:6px;min-height:24px;font-size:14px}
+#panel #voicesNow {
+  width:100%;min-height:31px;display:flex;justify-content:center;gap:4px;align-items:center;
+  font-size:clamp(12px,3.5vw,15px);word-break:keep-all;line-height:1.3;margin:2px auto 12px
+}
+#voicesNow span {font-weight:850;color:white;background:var(--inkTone);padding:5px 9px;
+  border-radius:14px 10px 13px 9px;min-width:0;max-width:45%;letter-spacing:-.06em}
+.concertKeys {max-width:472px;margin:auto}
+#panel .doorSong {margin:15px auto 0;display:flex;gap:7px;align-items:center;justify-content:center;flex-wrap:wrap}
+#panel[data-music] .streetKey {flex:none;gap:12px;min-height:44px;padding-inline:13px}
+#panel .streetKey span {height:21px;width:37px;border-radius:99px;background:#a3724a;position:relative}
+#panel .streetKey span::after {content:'';position:absolute;top:3px;left:3px;width:15px;height:15px;border-radius:50%;background:#fff7d9}
+#panel .streetKey[aria-pressed=true] span {background:#ffdf75}
+#panel .streetKey[aria-pressed=true] span::after {left:19px;background:#225d44}
+#panel .doorSong p {font-size:13px;max-width:320px}
+@media (min-width:690px),(min-width:551px) and (max-height:490px) {
+  #panel[data-card=carol] {width:min(96vw,881px);padding:13px 19px 21px}
+  .scoreDesk {grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:20px;align-items:stretch}
+  #staff {height:auto;min-height:clamp(255px,min(47dvh,40vw),399px)}
+  #panel .caseBox {grid-template-rows:auto 1fr auto;gap:12px}
+  #panel .batons {grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,1fr) auto;gap:9px}
+  #panel[data-music] .baton {font-size:14px;min-height:64px}
+  #panel .baton .littleBand {height:clamp(35px,min(7vw,7.5dvh),60px)}
+  #panel[data-music] .baton[data-do=rub] {grid-column:span 3;flex-direction:row;min-height:43px;gap:8px}
+  #panel .baton[data-do=rub] svg {height:27px}
+  #panel .baton small {font-size:13px;left:5px}
+  #panel[data-music] :is(.kitKey,.paceKey,.undoKey,.tuneListen,.tunePost,.tuneStage) {font-size:clamp(13px,1.7vw,16px)}
+  #panel[data-card=carol] .tuneKeys button {min-height:52px}
+  #panel[data-card=concert] .doorSong p {max-width:266px;text-align:left}
+  #panel .remark {min-height:34px;font-size:14px}
+  #staff .pitchTag {font-size:15px}
+}
+@media (max-width:689px) {
+  #panel[data-card=carol] {--tgap:9px;padding:7px 11px 15px}
+  #panel[data-music] h2 {min-height:40px;margin-bottom:6px;gap:5px;white-space:nowrap}
+  #panel[data-music] :is(.songSound,.close) {top:4px}
+  #staff {height:clamp(202px,min(calc(100dvh - 447px),78vw),338px)}
+  #panel[data-music] .baton small {display:none}
+  #panel[data-music] .baton {padding:2px 0 4px}
+  #panel[data-card=carol] .tuneKeys button {min-height:46px}
+  #panel .measure {min-height:43px}
+  #panel .keyHelp {display:none}
+  #panel .doorSong {margin:12px auto 0;gap:6px}
+  #panel[data-music] .doorSong p {text-align:center}
+  #panel .tuneKeys button {padding-inline:3px}
+}
+@media (max-width:389px),(max-height:654px) {
+  #panel[data-music] {--tgap:7px;padding:6px 8px 12px}
+  #panel[data-music] h2 {font-size:19px;margin:0 auto 6px;min-height:41px}
+  #panel[data-music] h2::before,#panel[data-music] h2::after {display:none}
+  #panel .batons {gap:6px 4px}
+  #panel .barTabs {padding:0 2px;gap:3px}
+  #panel button.measure {min-height:41px;gap:3px}
+  #panel .remark {line-height:1.2;min-height:24px;font-size:12px;gap:3px}
+  #panel #songMode {font-size:11px;padding:1px 4px}
+  #panel[data-music] .songGlyph {width:15px;height:15px}
+  #panel[data-music] .baton .songGlyph {top:2px;left:1px}
+  #panel[data-music] .tuneKeys button,#panel[data-music] .tuneTools button {min-height:42px;padding-inline:2px;gap:3px}
+  .tuneKeys,.tuneTools {gap:5px}
+  #panel .songLesson {padding:9px}
+  #panel .songLesson p {font-size:13px}
+  #panel .scoreExample canvas {height:42px;width:42px}
+  #panel #voicesNow {min-height:28px;font-size:12px;gap:3px;margin:0 auto 7px}
+  #voicesNow span {padding:5px 6px}
+  #scoreTitle {font-size:17px;margin:3px auto 7px}
+  #panel .doorSong p {font-size:12px}
+  #panel #beatRail {gap:3px;padding-inline:2px}
+}
+@media(max-width:550px) and (max-height:650px) {
+  #staff {height:clamp(196px,calc(100dvh - 391px),256px);padding-block:3px}
+  #panel .baton .littleBand,#panel .baton[data-do=rub] svg {height:clamp(27px,calc(100dvh - 556px),34px)}
+  #panel #tuneHint {font-size:11.8px}
+  #panel[data-music] .baton {gap:0;font-size:11px}
+}
+@media(min-width:551px) and (max-height:530px) {
+  #panel[data-card=carol] {padding:4px 9px 10px}
+  #panel[data-card=carol] h2 {min-height:36px;margin-bottom:4px}
+  #panel[data-music] :is(.songSound,.close) {top:1px;width:41px;height:41px}
+  .scoreDesk {grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:11px}
+  #panel .caseBox {grid-template-rows:1fr auto 1fr;gap:8px;align-items:center}
+  #panel .batons {grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto auto;gap:7px 4px}
+  #panel[data-card=carol] .baton {min-height:55px;font-size:11px;padding:1px 0 4px}
+  #panel[data-card=carol] .baton small {display:none}
+  #panel[data-card=carol] .baton[data-do=rub] {grid-column:span 1;flex-direction:column;gap:1px}
+  #panel[data-music] .baton .littleBand,#panel .baton[data-do=rub] svg {height:clamp(27px,10dvh,47px)}
+  #panel[data-music] .tuneKeys button,#panel[data-music] .tuneTools button {min-height:40px;font-size:13px}
+  #staff {height:auto;min-height:clamp(157px,calc(100dvh - 163px),307px);padding:2px;grid-template-columns:25px repeat(6,minmax(0,1fr))}
+  #staff .pitchTag {font-size:12px}
+  #panel[data-card=concert] {width:min(96vw,800px);padding:4px 12px 11px}
+  #panel[data-card=concert][open] {
+    display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:3px 12px
+  }
+  #panel[data-card=concert] h2 {grid-column:1/-1;margin:0}
+  #panel .stageRoom {grid-area:2/1/7/2;width:100%}
+  #panel #scoreTitle {grid-column:2;grid-row:2;margin:0;font-size:clamp(15px,2.5vw,18px)}
+  #panel .doorSong {flex-direction:column;gap:4px;margin-top:6px}
+  #panel .doorSong p {text-align:center;line-height:1.25}
+  #panel[data-card=concert] .tuneKeys button {min-height:40px;padding-inline:3px;font-size:13px}
+  #panel .performing {margin:0;min-height:20px}
+  #panel .songLesson {gap:5px}
+  #panel .keyHelp {display:none}
+  #panel #beatRail i {width:6px;height:7px}
+  #panel #beatRail span {gap:3px}
+  #panel #beatRail {gap:5px;font-size:11px}
+}
+@media (prefers-reduced-motion:reduce) {
+  #panel[data-music] *,#panel .songInvite {transition:none;animation:none;transform:none}
+}
+#panel .baton .inkTip {
+  position:absolute;right:0;top:0;width:clamp(15px,3.6vw,22px);height:auto;
+  border-radius:50%;background:#fff3d7e8
+}
+#panel[data-card=postmark] .songInvite {font-size:clamp(13px,3.7vw,15px);padding:5px 3px;gap:4px}
+#panel #voicesNow span {white-space:nowrap;max-width:none}
+#panel #voicesNow span b {color:#fffbe2}
+@media(max-width:455px),(min-width:551px) and (max-height:530px) {
+  #panel #voicesNow {min-height:42px}
+  #panel #voicesNow span {flex:0 1 29%;padding:4px 2px}
+  #panel #voicesNow span b {display:block}
+  #panel #voicesNow:has(span:only-child) span {flex-basis:41%}
+}
+@media(max-width:385px) {
+  #panel .baton .inkTip {right:-2px;top:-3px}
+  #panel[data-music] .songLesson p {font-size:13px;line-height:1.42}
+}
+@media(min-width:551px) and (max-height:530px) {
+  #panel[data-music] .parade {margin:3px auto}
+  #panel .parade canvas {max-width:44px}
+  #panel .titleTag {margin:5px auto}
+  #panel[data-music] .cluePaper {margin:6px auto 8px;padding:6px}
+  #panel[data-card=pinSong] h2 {margin-bottom:2px}
+  #panel[data-card=pinSong] #songGuide {margin-block:2px}
+  #panel .baton .inkTip {width:15px;top:-2px;right:-2px}
+}
+
+@media(min-width:551px) and (max-height:560px) {
+  #panel[data-card=musicKit][open] {
+    width:min(97vw,840px);display:grid;align-items:center;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.17fr);gap:8px 11px
+  }
+  #panel[data-card=musicKit] :is(h2,.scoreWarning) {grid-column:1/-1;margin-bottom:0}
+  #panel .songLesson {grid-row:2/span 4;align-self:stretch;align-content:space-evenly;padding:9px;gap:6px}
+  #panel[data-music] .songLesson p {font-size:13px;line-height:1.34}
+  #panel .songLesson canvas {width:43px;height:43px}
+  #panel[data-card=musicKit] .pieceChoices,#panel[data-card=musicKit] .tuneListen {margin:0}
+  #panel[data-card=musicKit] .tuneListen {grid-column:2}
+  #panel[data-card=musicKit] .keyHelp {display:none}
+  #panel .scoreExample canvas {height:33px;width:33px}
+  #panel[data-card=musicKit] .pieceChoices button {font-size:13px;padding:3px 1px}
+  #panel[data-card=seals][open] {
+    display:grid;align-items:center;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+    gap:5px 8px;padding-block:9px 12px
+  }
+  #panel[data-card=seals] :is(h2,.inkSheet,.shopNote,.shopActions) {grid-column:1/-1;margin:0}
+  #panel[data-card=seals] .shopNote {line-height:1.25;font-size:13px}
+  #panel[data-card=seals] :is(.songInvite,.songTease,.sealCount) {margin:0;font-size:13px}
+  #panel[data-card=seals] :is(.songInvite,.shopActions button) {min-height:40px}
+  #panel .inkSlot {min-height:56px}
+  #panel[data-card=seals] .inkSheet {margin-block:4px}
+}
+@media(min-width:551px) and (max-height:355px) {
+  #panel[data-card=seals][open] {padding-block:6px 9px;gap:2px 8px}
+  #panel[data-card=seals] .inkSheet {margin-block:2px}
+  #panel[data-card=pinSong] .parade {display:none}
+  #panel[data-card=pinSong] h2 {margin:1px 0}
+  #panel[data-card=concert][open] {gap:2px 10px}
+  #panel[data-card=concert] .doorSong {margin:0}
+  #panel[data-card=concert] #voicesNow {margin:0;min-height:38px}
+  #panel[data-card=concert] .streetKey {min-height:39px}
+  #panel[data-card=concert] .performing {font-size:12px}
+  #panel .doorSong p {font-size:11.5px}
+  #panel[data-card=concert] .tuneKeys button {font-size:12px}
+  #panel[data-card=seals] :is(.inkSeal,.guestFace) {width:36px}
+  #panel[data-card=seals] .inkSlot {padding:2px;gap:1px}
+}
+@media(min-width:700px) and (min-height:561px) and (max-height:669px) {
+  #panel[data-card=seals] {--gap:9px;padding-block:14px}
+  #panel[data-card=seals] .inkSlot {padding-block:3px}
+}
 </style>
 </head>
 <body>
@@ -6168,7 +6544,7 @@ function windowBubble(taken) {
   if(cx<0||cx>vw||cy<-4||cy>vh+u*4.5) {el.hidden=true;return;}
   const index=talk?p.i:news.length?news[0].i:-1;
   const text=talk?(p.fresh?postcards[p.i].hello:postcards[p.i].again):
-    news.length?'새 엽서 '+news.length+'장':'빵집 쇼윈도';
+    news.length?'새 엽서 '+news.length+'장':carol.onStreet()?'♪ 빵집 캐럴':'빵집 쇼윈도';
   if(el.dataset.phrase!==text+'|'+index) {
     el.dataset.phrase=text+'|'+index;
     el.innerHTML=(index>=0?motif(100+index,'guestFace'):'')+'<span>'+text+'</span>';
@@ -6486,7 +6862,7 @@ function openWindow(focus='',notice='') {
     shopPair(button('shelfBook','작품집','pineBook')+
       button('postbox',label,'paperLink'+(newPost.length?' newMail':''),
         'aria-label="손님 엽서첩 '+box.letters.length+'/9'+(newPost.length?', 안 읽은 엽서 '+newPost.length+'장':'')+'"'))+
-    control+'</div></div>',focus);
+    control+carol.invitation(true)+'</div></div>',focus);
 }
 // Cards and display slots can outlive the gallery. Let the player pick
 // these individually without decoding dozens of designs at once.
@@ -6896,7 +7272,7 @@ const sleighMail=(()=>{
       '엽서에 답장하면 손님의 소인이 찍혀요.';
     const j=box().last;
     const resume=j>=0?button('resumeMail',name(j)+'에게 이어서','primary'):button('counter','쇼윈도','secondary');
-    showPage('seals','썰매 우편길',shopNote(tip)+'<div class="sealCount"><b>기념 소인 '+n+'/9</b><span>금테 '+gold+'/9</span></div>'+
+    showPage('seals','썰매 우편길',shopNote(tip)+carol.invitation()+'<div class="sealCount"><b>기념 소인 '+n+'/9</b><span>금테 '+gold+'/9</span></div>'+
       '<div class="inkSheet">'+list+'</div>'+shopPair(button('postbox','엽서첩','paperLink')+resume),focus);
   }
   function newDraft(i) {
@@ -6955,7 +7331,7 @@ const sleighMail=(()=>{
     const end=shopPair(button('retryMail','다시 쓰기','secondary')+button('seals','소인첩 '+tally()+'/9','primary'));
     const note=shopNote(tip+(m.taken&&!message?names[item]+' 선물을 받았어요.':''));
     showPage('postmark',name(guest)+'의 기념 소인','<div class="shopGrid"><div class="shopHero">'+header+stats+
-      '</div><div class="shopInfo">'+quote+note+gift+end+'</div></div>');
+      '</div><div class="shopInfo">'+quote+note+gift+carol.newPlayer(guest)+end+'</div></div>');
   }
   // A ride lives in the existing dialog. The village clock stays frozen.
   // No input is required on a timer at a fork or at the recipient's door.
@@ -7672,7 +8048,1284 @@ const sleighMail=(()=>{
       if(!ride.paused) pauseMail();else stage();
     } else if(modal==='reply') compose();
   });
-  return {goldAt,clean,bookButton,replyButton,pockets,frame,shortcut,command,back,pause:pauseMail,resize};
+  function fromMusic(source,i) {
+    returnTo=source;album('seal'+i);
+  }
+  return {goldAt,clean,album,fromMusic,souvenir,bookButton,replyButton,pockets,frame,shortcut,command,back,pause:pauseMail,resize};
+})();
+
+// The postmarks are reusable instruments. A column is one eighth note.
+// Six columns per bar, four bars. Encode a voice as 9 * height + seal id.
+// The pinned score is a snapshot. Editing never changes the bakery's music.
+const musicPages=['carol','musicKit','toneCard','pinSong','concert'];
+const carol=(()=>{
+  const instruments=['오르골','마림바','하프','플루트','핸드벨','첼로','클라리넷','피아노','호른'];
+  const pitches=['도','레','미','솔','라','높은 도'];
+  const tempoNames=['느긋하게','보통','경쾌하게'];
+  const msPerStep=[520,390,300];
+  const columns=6,bars=4;
+  const emptyNotes=()=>Array.from({length:columns*bars},()=>[]);
+  const blank=()=>({speed:1,notes:emptyNotes()});
+  const voice=n=>n%9;
+  const key=n=>Math.floor(n/9);
+  const byPitch=(a,b)=>key(a)-key(b);
+  const live=()=>profile.carol;
+  const sheet=()=>live().draft;
+  const owned=()=>profile.sleigh.seals.flatMap((m,i)=>m?[i]:[]);
+  const hasMusic=s=>s.notes.some(ch=>ch.length);
+  function lengthOf(s) {
+    for(let t=s.notes.length-1;t>=0;t--) if(s.notes[t].length) return Math.floor(t/columns)+1;
+    return 0;
+  }
+  const parts=s=>new Set(s.notes.flat().map(voice));
+  const countNotes=s=>s.notes.reduce((n,ch)=>n+ch.length,0);
+  const clone=s=>({speed:s.speed,notes:s.notes.map(ch=>ch.slice())});
+  const equals=(a,b)=>a.speed===b.speed&&a.notes.every((ch,i)=>ch.join()===b.notes[i].join());
+  const validTitle=t=>typeof t==='string'?Array.from(t.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,'').trim()).slice(0,16).join(''):'';
+  const titleDefault='우리 빵집의 캐럴';
+  function clean(s,raw) {
+    const unlocked=i=>indexCard(i)&&!!s.sleigh.seals[i];
+    const page=n=>Number.isInteger(n)&&n>=0&&n<bars?n:0;
+    function read(source) {
+      if(!Array.isArray(source?.notes)||source.notes.length!==columns*bars) return null;
+      const score=blank();
+      if([0,1,2].includes(source.speed)) score.speed=source.speed;
+      score.notes.forEach((ch,t)=>{
+        const notes=source.notes[t];
+        if(!Array.isArray(notes)) return;
+        for(const n of notes.slice(0,3)) {
+          if(!Number.isInteger(n)||n<0||n>=54||!unlocked(voice(n))||ch.some(j=>key(j)===key(n))) continue;
+          ch.push(n);
+        }
+        ch.sort(byPitch);
+      });
+      return score;
+    }
+    const previous=read(raw?.pinned);
+    const pinned=previous&&hasMusic(previous)?{...previous,title:validTitle(raw.pinned.title)||titleDefault}:null;
+    const draft=read(raw?.draft)||(pinned?clone(pinned):blank());
+    const backup=read(raw?.undo);
+    return {draft,pinned,page:page(raw?.page),brush:unlocked(raw?.brush)||raw?.brush===-1?raw.brush:s.sleigh.seals.findIndex(Boolean),
+      undo:backup?{...backup,page:page(raw.undo.page)}:null,
+      repeat:!!pinned&&raw?.repeat===true,street:!!pinned&&raw?.street===true};
+  }
+  let past=[],owner=null;
+  function startHistory() {
+    if(live()===owner) return;
+    owner=live();
+    past=live().undo?[live().undo]:[];
+  }
+  function remember() {
+    startHistory();
+    live().undo={...clone(sheet()),page:live().page};
+    past.push(live().undo);
+    if(past.length>28) past.shift();
+  }
+  function undo() {
+    startHistory();
+    if(!past.length) return;
+    const back=past.pop();
+    live().undo=past.at(-1)||null;
+    live().draft=clone(back);live().page=back.page;
+    finishEdit('한 번 되돌렸어요.');
+  }
+  // Two original phrases. Adapt the parts to the stamps already collected.
+  // A lone player can lay down the melody, the counterline and the bass.
+  function example(which) {
+    const options=owned(),melody=which?
+      [3,-1,2,3,5,-1, 4,-1,5,4,2,-1, 1,2,3,-1,4,3, 2,-1,1,2,0,-1]:
+      [2,3,4,3,-1,2, 1,2,3,0,-1,1, 2,-1,4,5,4,2, 3,2,1,0,-1,-1];
+    const bass=[0,0,3,2,0,0,1,0];
+    const out=blank();
+    out.speed=which?2:1;
+    const pick=n=>options.includes(n)?n:options[n%options.length];
+    const lead=live().brush>=0?live().brush:options[0];
+    for(let t=0;t<melody.length;t++) {
+      const ch=out.notes[t],p=melody[t];
+      const add=(pitch,id)=>{
+        if(!ch.some(n=>key(n)===pitch)) ch.push(9*pitch+pick(id));
+      };
+      const bar=Math.floor(t/6);
+      if(p!==-1) add(p,[lead,3,0,4][bar]);
+      if(which) {
+        // A waltz. Cello and horn take turns on the downbeat, with
+        // a quiet pair of answering strokes and a final C major chord.
+        if(t%6===0) add([0,4,3,0][bar],bar%2?8:5);
+        if(t%6===2) add([0,2,1,3][bar],[1,7,1,2][bar]);
+        if(t%6===4) add([2,0,1,2][bar],[2,6,2,7][bar]);
+        if(t===22) add(3,2);
+      } else {
+        if(t%3===0) add(bass[Math.floor(t/3)],t<12?5:8);
+        if(t===4||t===10) add(t===4?2:3,1);
+        if(t===7||t===16) add(t===7?3:2,2);
+        if(t===2||t===13) add(0,6);
+        if(t===9||t===21) {add(2,7);add(3,2);}
+      }
+      ch.sort(byPitch);
+    }
+    return out;
+  }
+
+  // Synthesize short, pitched samples on demand, at a common sample rate.
+  // Each family has its own register, partials, transient and envelope.
+  // [frequency ratio, initial weight, seconds per e-fold of decay]
+  const tones=[
+    {oct:1,attack:.003,hit:.094,pan:-.13,partials:[
+      [1,1,.29],[1.004,.31,.21],[2.992,.18,.095],[5.43,.1,.05],[7.04,.045,.032]]},
+    {oct:0,attack:.004,hit:.17,pan:.29,partials:[
+      [1,1,.147],[3.995,.42,.059],[9.88,.16,.026],[2,.062,.12]]},
+    {oct:0,attack:.005,hit:.085,pan:-.33,partials:[
+      [1,.95,.32],[1.004,.22,.26],[2,.56,.19],[3.002,.27,.18],[4.01,.19,.11],
+      [5,.065,.103],[6.03,.12,.078],[8.02,.045,.08]]},
+    {oct:1,attack:.065,air:.058,vibrato:.0038,pan:.17,partials:[
+      [1,1,1.3],[2,.146,.86],[3,.061,.62],[4,.018,.46],[5,.02,.39]]},
+    {oct:1,attack:.005,hit:.043,pan:.36,partials:[
+      [1,1,.34],[1.006,.49,.32],[1.498,.115,.28],[2,.55,.27],[2.399,.19,.11],[3.015,.28,.159],
+      [4.061,.135,.092],[5.433,.09,.092],[6.791,.06,.086]]},
+    {oct:-1,attack:.062,air:.035,vibrato:.0052,pan:-.21,partials:[
+      [1,.81,1.9],[2,.85,1.1],[3,1,1.7],[4,.49,.72],[5,.18,.63],[6,.26,.64],
+      [7,.14,.6],[8,.11,.55],[10,.079,.57],[11,.061,.72],[14,.054,.45],[16,.03,.56],[19,.028,.4]]},
+    {oct:0,attack:.038,air:.016,vibrato:.002,pan:.21,partials:[
+      [1,1,1.6],[2,.054,.9],[3,.42,1.12],[5,.126,1.03],[7,.084,1.1],[9,.029,.8],[11,.022,.7]]},
+    {oct:0,attack:.005,hit:.14,pan:.02,partials:[
+      [1,.94,.304],[.999,.28,.39],[1.003,.46,.4],[2.001,.76,.27],[2.006,.24,.28],
+      [3.005,.24,.173],[4.012,.061,.15],[5.019,.123,.126],[6.03,.16,.09],[7.05,.065,.095],[9.08,.045,.073]]},
+    {oct:-1,attack:.071,air:.009,vibrato:.0012,pan:.12,partials:[
+      [1,1,1.8],[2,.75,2.2],[3,.46,1.2],[4,.27,1.3],[5,.135,.85],[6,.097,.84],[7,.06,.54],[8,.025,.6]]}
+  ];
+  const hz=24000,tail=1.56;
+  const samples=new Map();
+  const sine=Float32Array.from({length:4096},(_,i)=>Math.sin(Math.PI*i/2048));
+  function sample(n) {
+    const prior=samples.get(n);
+    if(prior) return prior;
+    const v=tones[voice(n)],wind=!!v.vibrato;
+    const freq=261.625565*2**(v.oct+[0,2,4,7,9,12][key(n)]/12);
+    const size=wind?hz*.65:hz*1.23;
+    const pcm=new Float32Array(size),phase=new Float32Array(size);
+    let z=0,pole=0,lastNoise=0,rng=n+5019;
+    const rise=Math.PI/v.attack,noiseTail=Math.exp(-1/(hz*.012));
+    let strike=v.hit||0;
+    for(let j=0;j<size;j++) {
+      const t=j/hz;
+      const bend=wind?v.vibrato*Math.sin(t*33.1)*Math.min(t*4,1)-.011*Math.max(0,1-24*t):0;
+      phase[j]=z;z+=freq*4096/hz*(1+bend);
+      rng=(Math.imul(rng,1664525)+1013904223)>>>0;
+      const noise=rng/2147483648-1;
+      pole+=.47*(noise-pole);
+      pcm[j]=strike*pole+(v.air||0)*(pole-lastNoise);
+      strike*=noiseTail;lastNoise=pole;
+    }
+    for(const [ratio,gain,decay] of v.partials) {
+      if(ratio*freq>hz*.43) continue;
+      const drop=Math.exp(-1/(decay*hz)),offset=(ratio*293+voice(n)*113)%4096;
+      let a=gain;
+      for(let j=0;j<size;j++) {
+        const k=phase[j]*ratio+offset,b=k|0;
+        // Linear interpolation prevents high, brittle transposition noise.
+        pcm[j]+=a*(sine[b&4095]+(k-b)*(sine[(b+1)&4095]-sine[b&4095]));
+        a*=drop;
+      }
+    }
+    let peak=0,power=0;
+    const measured=hz*.23;
+    for(let j=0;j<size;j++) {
+      const t=j/hz;
+      let env=t<v.attack?.5-.5*Math.cos(t*rise):1;
+      if(wind&&t>.23) env*=.5+.5*Math.cos(Math.min(1,(t-.23)/.42)*Math.PI);
+      if(!wind&&t>1) env*=Math.max(0,(1.23-t)/.23);
+      const a=pcm[j]*=env;
+      peak=Math.max(peak,Math.abs(a));
+      if(j<measured) power+=a*a;
+    }
+    const scale=Math.min(.49/peak,.115/Math.sqrt(power/measured));
+    for(let j=0;j<size;j++) pcm[j]*=scale;
+    if(samples.size>=32) samples.delete(samples.keys().next().value);
+    samples.set(n,pcm);
+    return pcm;
+  }
+  // Mix before playing. An AudioBufferSourceNode owns the timing, even if
+  // the animation skips a frame. The first pass has a clean, quiet attack.
+  // Loop from the end of the overlapping tail for a click-free repeat.
+  function renderScore(ctx,s,repeat,single) {
+    const step=Math.round(hz*msPerStep[s.speed]/1000);
+    const count=single?1:lengthOf(s)*columns,total=count*step;
+    const extra=Math.round(hz*tail),size=total+extra;
+    const b=ctx.createBuffer(2,size,hz);
+    const left=b.getChannelData(0),right=b.getChannelData(1);
+    for(let i=0;i<count;i++) {
+      const ch=single||s.notes[i];
+      const volume=(i%6===0?1:i%3===0?.92:.83)/Math.sqrt(1+.36*(ch.length-1));
+      for(const n of ch) {
+        const pcm=sample(n),v=tones[voice(n)],pan=v.pan;
+        const start=i*step;
+        const l=volume*Math.sqrt(1-pan),r=volume*Math.sqrt(1+pan);
+        for(let j=0;j<pcm.length;j++) {
+          left[start+j]+=l*pcm[j];right[start+j]+=r*pcm[j];
+        }
+      }
+    }
+    // Early reflections on the wooden walls, scattered between channels.
+    for(const [side,delay,gain] of [[0,419,.108],[1,607,.094],[0,983,.087],[1,1277,.074],[0,1741,.054],[1,2267,.044],[0,3301,.034],[1,4033,.029]]) {
+      const a=side?left:right,c=side?right:left;
+      for(let j=size-1;j>=delay;j--) a[j]+=gain*c[j-delay];
+    }
+    for(const channel of [left,right]) {
+      for(let j=0;j<extra;j++) {
+        const f=total+j;
+        channel[f]*=Math.min(1,(extra-j)/1200);
+        if(repeat) channel[f]+=channel[j];
+      }
+      // Gentle headroom for dense chords, no hard clipping.
+      for(let j=0;j<size;j++) {
+        const v=channel[j];
+        channel[j]=v/Math.sqrt(1+v*v);
+      }
+    }
+    return b;
+  }
+
+  // Share the village's single Web Audio context, switch and voice registry.
+  // The score runs on the audio clock when possible and a visual clock if not.
+  let playerSong=null,soundMissing=false;
+  // One bounded cache for re-entering the same doorway. A published
+  // score is immutable, so changing the music invalidates it by identity.
+  let lastLoop=null;
+  const onStreet=()=>playerSong?.where==='front';
+  const audible=()=>enabled&&soundDesk.musicOn()&&!away&&!document.hidden;
+  function connect(ctx,buffer,loop,offset,volume,fade,delay=0) {
+    silence('carol',.022);
+    const source=ctx.createBufferSource(),gain=ctx.createGain();
+    const start=ctx.currentTime+delay;
+    source.buffer=buffer;source.loop=loop;
+    if(loop) {source.loopStart=tail;source.loopEnd=buffer.duration;}
+    source.connect(gain);gain.connect(soundDesk.output(ctx,'music'));
+    gain.gain.setValueAtTime(0,start);
+    gain.gain.linearRampToValueAtTime(volume,start+fade);
+    const v={ctx,source,gain,start,offset};
+    source.onended=()=>{
+      if(voices.get('carol')===v) voices.delete('carol');
+      source.disconnect();gain.disconnect();
+    };
+    source.start(start,offset);
+    voices.set('carol',v);
+    return v;
+  }
+  function audition(ch) {
+    if(!audible()) return;
+    const ctx=unlockAudio();
+    if(!ctx) {soundMissing=true;return;}
+    try {
+      const clip=renderScore(ctx,sheet(),false,ch);
+      connect(ctx,clip,false,0,.51,.002);
+      soundMissing=false;
+    } catch {soundMissing=true;}
+  }
+  function position(r) {
+    const now=performance.now()*.001;
+    if(r.paused) return r.at;
+    let s=Math.max(0,now-r.base);
+    const v=r.voice;
+    if(v&&v.ctx.state==='running'&&voices.get('carol')===v) {
+      const audioNow=v.ctx.currentTime;
+      if(audioNow!==r.prevAudio) {
+        r.lastTick=now;r.prevAudio=audioNow;
+        s=v.offset+Math.max(0,audioNow-v.start);
+        r.base=now-s;
+      } else if(now-r.lastTick>.35) {
+        // A device can vanish without a statechange event. No late notes.
+        silence('carol');r.voice=null;soundMissing=true;
+      }
+    }
+    return r.loop?s%r.duration:Math.min(s,r.duration);
+  }
+  function attach(r,delay=0) {
+    if(!audible()||r.paused) return;
+    const ctx=unlockAudio();
+    if(!ctx) {soundMissing=true;return;}
+    try {
+      if(!r.buffer) {
+        if(r.loop&&lastLoop?.score===r.score) r.buffer=lastLoop.buffer;
+        else r.buffer=renderScore(ctx,r.score,r.loop);
+        if(r.loop) lastLoop={score:r.score,buffer:r.buffer};
+      }
+      soundMissing=false;
+      if(ctx.state!=='running') return;
+      r.voice=connect(ctx,r.buffer,r.loop,r.at,r.where==='front'?.18:.55,r.at?.034:.005,delay);
+      r.base=performance.now()*.001+delay-r.at;
+    } catch {soundMissing=true;}
+  }
+  function stopMusic() {
+    silence('carol',.034);
+    playerSong=null;
+  }
+  function play(where,score,loop=false,at=0) {
+    stopMusic();
+    if(!score||!hasMusic(score)) return;
+    const step=msPerStep[score.speed]/1000;
+    const r=playerSong={where,score,loop,step,at,base:performance.now()*.001-at,
+      duration:lengthOf(score)*columns*step,paused:false,shown:-1};
+    attach(r,where==='front'?.08:0);
+    if(!r.voice) r.base=performance.now()*.001-at;
+    pulse();
+  }
+  function pauseSong() {
+    const r=playerSong;
+    if(!r||r.paused) return;
+    r.at=position(r);r.paused=true;r.voice=null;
+    silence('carol',.024);
+    refreshTransport();
+  }
+  function continueSong() {
+    const r=playerSong;
+    if(!r) return;
+    r.paused=false;r.base=performance.now()*.001-r.at;r.shown=-1;
+    attach(r);pulse();
+  }
+  function focusLost() {
+    endStroke();
+    if(onStreet()) stopMusic();
+    else if(playerSong) pauseSong();
+  }
+  function switchAudio() {
+    if(!enabled||!playerSong) return;
+    const r=playerSong;
+    r.at=position(r);r.voice=null;
+    if(!r.paused) attach(r);
+  }
+  function toggleMusic() {
+    if(!playerSong) {
+      if(modal==='concert') play('stage',live().pinned,live().repeat);
+      else if(hasMusic(sheet())) play('desk',sheet());
+      else feedback('빈칸을 눌러 첫 음을 찍어요.');
+    } else if(playerSong.paused) continueSong();
+    else if(modal==='concert') pauseSong();
+    else {stopMusic();paintBar();refreshTransport();feedback('듣기를 멈췄어요. 이어서 악보를 고쳐 보세요.');}
+  }
+  // Only opt-in bakery music takes over the ambient loop. Preserve its
+  // playback offset and use a wider exit threshold on the doorstep.
+  function wantsFront() {
+    if(mode!=='walk'||modal||!audible()||!audio||!live()?.street||!live().pinned) return false;
+    if(!onStreet()) return shopReachable();
+    // One corner of the oven is inside the window radius. Give nearby
+    // activities the same priority as the interaction prompt.
+    return distance(player,doorstep)<2.34&&player.z>shop.z&&
+      nearest()<0&&closestFriend()<0&&fieldAction(-1,-1)<0;
+  }
+  function bakery() {
+    if(wantsFront()) {
+      silence('winter',.056);
+      if(!onStreet()) play('front',live().pinned,true);
+      return true;
+    }
+    if(onStreet()) stopMusic();
+    return false;
+  }
+  function pulse() {
+    if(!modal&&mode==='walk'&&(onStreet()||live().street)&&wantsFront()!==onStreet()) villageSound();
+    const r=playerSong;
+    if(!r||r.paused) return;
+    const pos=position(r);
+    if(r.voice&&(!enabled||r.voice.ctx.state!=='running')) {
+      silence('carol',.018);r.voice=null;r.base=performance.now()*.001-pos;r.shown=-1;
+    }
+    if(!r.loop&&pos>=r.duration) {
+      // Let the last keys decay. A new note or page change will fade them.
+      playerSong=null;
+      if(r.where==='stage') stageFinish();
+      else {paintBar();refreshTransport();feedback('연주 끝! 다시 찍어 바꿀 수 있어요.');}
+      return;
+    }
+    if(!r.voice&&audible()&&audio?.state==='running'&&!soundMissing) {
+      r.at=pos;attach(r);r.shown=-1;
+    }
+    const col=Math.min(Math.floor(pos/r.step),lengthOf(r.score)*columns-1);
+    if(!onStreet()&&col!==r.shown) {
+      r.shown=col;
+      if(r.where==='stage') lightStage(col);
+      else lightDesk(col);
+      refreshTransport();
+    }
+    if(r.where==='stage') conduct(pos,r);
+  }
+
+  // The players below are the same nine bakery guests. Draw a little
+  // instrument for each seat and reuse the art in the stamp selector.
+  function brushes(g) {
+    g.lineJoin=g.lineCap='round';
+    const ink='#632f25',butter='#ffdf77',honey='#ffad39',red='#e44642',cream='#fff6d8';
+    const paint=(d,col,line=ink,w=3)=>{
+      const p=typeof d==='string'?new Path2D(d):d;
+      if(col) {g.fillStyle=col;g.fill(p);}
+      if(line) {g.strokeStyle=line;g.lineWidth=w;g.stroke(p);}
+    };
+    const trace=(d,col=ink,w=3)=>paint(d,null,col,w);
+    const dot=(x,y,r,col,line=null,w=3,h=r)=>{
+      const d=new Path2D();d.ellipse(x,y,r,h,0,0,Math.PI*2);paint(d,col,line,w);
+    };
+    const rect=(x,y,w,h,r,col,line=null,s=3)=>{
+      const p=new Path2D();p.roundRect(x,y,w,h,r);paint(p,col,line,s);
+    };
+    function fade(y,h,...colors) {
+      const a=g.createLinearGradient(0,y,0,y+h);
+      colors.forEach((c,i)=>a.addColorStop(i/(colors.length-1),c));
+      return a;
+    }
+    function warm(x,y,r,col) {
+      const a=g.createRadialGradient(x,y,0,x,y,r);
+      a.addColorStop(0,col);a.addColorStop(1,'#ffcf5500');dot(x,y,r,a);
+    }
+    return {ink,butter,honey,red,cream,paint,trace,dot,rect,fade,warm};
+  }
+  const pit=[];
+  function instrument(i) {
+    if(pit[i]) return pit[i];
+    const a=pit[i]=paper(240),g=a.getContext('2d');
+    g.scale(2.4,2.4);
+    const {ink,butter,honey,red,cream,paint,trace,dot,rect,fade}=brushes(g);
+    const turn=angle=>{g.translate(50,50);g.rotate(angle);g.translate(-50,-50);};
+    if(i===0) {
+      // Wind-up music box, with a key and snowflake lid.
+      trace('M84 71H95V53',ink,5);
+      rect(87,42,11,19,5,butter,ink);
+      rect(10,12,72,47,10,red,ink,4);
+      rect(16,18,60,31,6,'#942837',butter,2);
+      g.drawImage(sugarTile(3),30,17,31,31);
+      rect(9,51,75,38,8,fade(53,32,red,'#9c2431'),ink,4);
+      rect(6,46,81,18,7,cream,ink,4);
+      for(let j=0;j<8;j++) rect(12+9*j,46,5,13,2,honey,'#ae5a1c',1.4);
+      rect(38,62,16,14,4,butter,ink);
+    } else if(i===1) {
+      turn(-.16);
+      trace('M12 76H87M13 49L88 30',ink,7);
+      for(let j=0;j<6;j++) {
+        rect(9+j*14,44-j*3,13,40+j*2,4,j%2?'#ffb857':'#d97336',ink);
+        dot(15+j*14,50-j*3,1.8,ink);dot(15+j*14,77-j,1.8,ink);
+      }
+      trace('M21 9L57 45 M70 7L42 42',ink,6);
+      trace('M21 9L57 45 M70 7L42 42',cream,2);
+      dot(20,10,8,red,ink);dot(70,9,8,'#33836a',ink);
+    } else if(i===2) {
+      for(let j=0;j<6;j++) {
+        const x=26+j*9;
+        trace('M'+x+' '+(25-Math.cos(j)*6)+'V'+(35+j*9),'#784334',3);
+        trace('M'+x+' '+(25-Math.cos(j)*6)+'V'+(35+j*9),cream,1.16);
+      }
+      paint('M66 86L70 14H84L80 86Z',honey);
+      paint('M13 18Q22 9 43 22Q54 28 61 14Q75 1 84 14L80 26Q76 17 67 25Q54 44 34 33Q20 26 17 35Z',butter);
+      paint('M20 24Q32 63 79 78L75 90Q23 73 10 26Z',honey,ink,4);
+      rect(49,82,42,10,5,butter,ink);
+      g.drawImage(sugarTile(4),61,3,30,30);
+    } else if(i===3||i===6) {
+      turn(i===3?-.71:-.84);
+      if(i===3) {
+        rect(-4,40,109,20,6,'#81aec8',ink,4);
+        rect(-4,41,108,9,4,'#fff9e6');
+        rect(2,37,8,26,4,butter,ink);rect(88,38,7,24,3,butter,ink);
+        for(let j=0;j<5;j++) dot(23+j*13,47,6,cream,'#3b5468',2.5);
+        trace('M16 58H82','#446482',2.3);
+      } else {
+        rect(0,40,93,19,8,'#383644',ink,3);
+        paint('M13 40Q2 40 -6 34L-6 66Q3 59 13 59Z','#272532');
+        rect(-10,32,7,36,3,butter,ink);
+        paint('M88 42L107 46V54L88 57Z','#404258');
+        for(const x of [16,54,82]) rect(x,38,6,23,2,butter,ink,2);
+        for(const x of [29,43,66,76]) dot(x,47,4.4,cream,'#a98781',1.7);
+      }
+    } else if(i===4) {
+      turn(-.27);
+      rect(42,5,16,36,7,'#ac5341',ink,4);
+      dot(50,10,9,red,ink);
+      dot(50,79,11,honey,ink);
+      paint('M11 79Q23 68 23 56C24 12 76 12 77 56Q77 68 89 79Z',fade(24,55,honey,butter,'#ed8121'),ink,4);
+      rect(8,73,84,10,5,butter,ink,3.2);
+      trace('M33 58Q33 45 42 40',cream,6);
+      g.drawImage(sugarTile(8),26,11,47,29);
+    } else if(i===5) {
+      turn(.32);
+      trace('M45 87V99',ink,4);
+      paint('M44 31C26 25 21 44 31 52Q31 60 24 62C-4 96 91 107 68 65Q58 58 60 52C69 34 59 29 44 31Z',
+        fade(26,60,'#dd7432','#ffb04d','#ae4326'),ink,4);
+      rect(41,10,9,48,3,'#58302c',ink);
+      dot(46,9,7,'#e78137',ink,3);
+      trace('M45 22V82 M49 22V82',cream,1.6);
+      trace('M36 65H56 M32 58L29 71 M59 61L55 73',ink,3);
+      trace('M80 9L74 86',ink,5);trace('M75 11L71 84',butter,2);
+    } else if(i===7) {
+      for(const x of [21,78]) rect(x,68,9,23,4,ink);
+      paint('M10 67L12 36Q12 25 23 25C58 29 54 3 81 9Q90 12 90 29V67Z','#894336',ink,4);
+      trace('M17 35Q57 38 80 17',honey,3);
+      rect(5,44,90,32,6,cream,ink,4);
+      for(let j=1;j<=8;j++) {
+        trace('M'+(5+j*10)+' 45V74',ink,1.6);
+        if(j!==3&&j!==7) rect(j*10+1,45,8,17,1,'#402d34');
+      }
+      rect(29,23,43,17,4,cream,ink,2);trace('M50 24V40',ink,2);
+    } else {
+      turn(.16);
+      const tube=(d,w)=>{trace(d,ink,w+6);trace(d,honey,w);trace(d,butter,w*.36);};
+      tube('M76 34C32 18 4 33 16 65C25 90 78 88 80 57C81 32 39 32 35 53C29 75 65 74 62 54Q61 48 52 48',10);
+      tube('M35 55L28 15H14',6);
+      rect(10,8,7,16,3,butter,ink);
+      paint('M48 35Q68 41 77 12L96 44Q79 37 65 48L48 47Z',butter);
+      trace('M76 10L96 44',ink,6);trace('M76 10L96 44',honey,2);
+      for(const x of [42,50,58]) rect(x,40,7,13,2,cream,ink,2);
+    }
+    return a;
+  }
+  function toolIcon(i,cls='') {
+    return '<canvas class="littleBand '+cls+'" width="180" height="180" aria-hidden="true" data-voice="'+i+'"></canvas>';
+  }
+  function fillTools() {
+    for(const c of panel.querySelectorAll('canvas[data-voice]')) {
+      const g=c.getContext('2d');
+      g.clearRect(0,0,c.width,c.height);
+      g.drawImage(instrument(+c.dataset.voice),0,0,c.width,c.height);
+    }
+  }
+
+  // Open the score from the stamp book, the shop window or the village.
+  // Keep the actual route so closing an inner page never loses the shelf.
+  let entry='',cursor=3*columns,whichTone=0,stroke=null,lastTouch=-1000;
+  let displayed=0,performanceView=null;
+  const stampCache=new Map();
+  const activePage=()=>musicPages.includes(modal);
+  const selectButton=id=>panel.querySelector('[data-do="'+id+'"]');
+  const musician=i=>visitors[i].name+'의 '+instruments[i];
+  const ear=i=>profile.sleigh.seals[i];
+  const readName=i=>musician(i)+(ear(i)?'':' · 소인 모으는 법');
+  const tempo=s=>tempoNames[s.speed];
+  const defaultHint='소인을 골라 빈칸에 찍어요. 위로 갈수록 높은 음!';
+  const numberWord=['첫','둘째','셋째','넷째','다섯째','여섯째'];
+  const staffRow=n=>5-Math.floor(n/columns);
+  function restoreFocus(cmd) {
+    const target=selectButton(cmd);
+    if(target&&!target.disabled) {
+      target.focus({preventScroll:true});
+      const rect=target.getBoundingClientRect(),bounds=panel.getBoundingClientRect();
+      if(rect.top<bounds.top||rect.bottom>bounds.bottom) target.scrollIntoView({block:'nearest'});
+    }
+  }
+  function feedback(words) {
+    const out=$('tuneHint');
+    if(out) out.textContent=words;
+  }
+  const symbols={
+    play:'<path d="M6 3L21 12 6 21Z" fill="currentColor"/>',
+    pause:'<path d="M7 5V19 M17 5V19" stroke-width="5"/>',
+    stop:'<rect x="5" y="5" width="14" height="14" fill="currentColor"/>',
+    score:'<path d="M8 17V5L21 2V14M8 9L21 6"/><ellipse cx="5" cy="18" rx="3.5" ry="3" fill="currentColor"/><ellipse cx="18" cy="15" rx="3.5" ry="3" fill="currentColor"/>',
+    undo:'<path d="M8 3L2 9L8 15M3 9H14A7 7 0 0 1 14 23H12"/>',
+    eraser:'<path d="M2 13L13 2Q14 1 15 2L22 9Q23 10 22 11L12 21H9L2 14Z" fill="#ffb5a5"/><path d="M2 13L7 8L16 17L12 21H9L2 14Z" fill="#fff2bd"/><path d="M11 21H22"/>',
+    lock:'<rect x="4" y="10" width="16" height="12" rx="4" fill="#fff3d5"/><path d="M7 9V7A5 5 0 1 1 17 7V9M12 15V17"/>',
+    again:'<path d="M3 12A9 9 0 0 1 19 6L21 9M14 9H21V2M21 13A9 9 0 0 1 5 18L3 15M10 15H3V22"/>',
+    save:'<path d="M12 1L15 8L23 9L17 15L19 22L12 18L5 22L7 15L1 9L9 8Z" fill="#ffdb69"/>'
+  };
+  const glyph=k=>'<svg class="songGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25" aria-hidden="true">'+symbols[k]+'</svg>';
+  function invitation(shop=false) {
+    const n=owned().length,pin=live().pinned;
+    if(!n&&shop) return '';
+    if(!n) return '<p class="songTease">첫 소인을 받으면 캐럴 악보가 열려요.</p>';
+    return button('carolOpen',glyph('score')+'<span>'+(shop&&pin?'빵집 합주 듣기':'소인 캐럴 합주회')+
+      '</span><small>'+(shop&&pin?'완성곡':'악기 '+n+'종')+'</small>','songInvite','aria-keyshortcuts="L"');
+  }
+  function newPlayer(i) {
+    return button('carolOpen',glyph('score')+musician(i)+' · 작곡하기','songInvite',
+      'aria-keyshortcuts="L" data-player="'+i+'"');
+  }
+  function enter() {
+    entry=modal;
+    startHistory();
+    if(!owned().length) {
+      if(!profile.exhibit.letters.length) say('쇼윈도 엽서에 답장해 첫 소인을 모아요.');
+      sleighMail.command('seals');return;
+    }
+    if(entry==='postmark') {
+      const i=+selectButton('carolOpen').dataset.player;
+      live().brush=i;save();
+      editor('voice'+i,visitors[i].gift+' 소인으로 '+instruments[i]+' 소리를 내요.');
+      audition([18+i]);setSound();
+    } else if(entry==='showcase'&&live().pinned) concert();
+    else editor();
+  }
+  function soundKey() {
+    return button('songSound','','songSound','aria-label="게임 소리"');
+  }
+  function setSound() {
+    const b=selectButton('songSound');
+    if(!b) return;
+    const key=enabled?'sound':'mute';
+    if(b.dataset.image!==key) {
+      b.dataset.image=key;b.innerHTML=sketch(key);
+      b.title=enabled?'게임 소리 끄기':'게임 소리 켜기';
+      b.setAttribute('aria-pressed',enabled);
+    }
+    const visual=!enabled||!soundDesk.musicOn()||soundMissing||(playerSong&&!playerSong.paused&&!playerSong.voice);
+    const status=$('songMode');
+    if(status) {
+      status.hidden=!visual;
+      status.textContent=!enabled?'무음 연주':soundDesk.musicOn()?'눈으로 연주':'음악 0%';
+    }
+  }
+  function page(type,head,body,focus='') {
+    const warning=autosave?'':'<p class="scoreWarning">저장이 꺼져 있어요. 이 창을 닫으면 새 악보가 사라져요.</p>';
+    show(type,head,soundKey()+warning+body);
+    panel.setAttribute('aria-describedby','songGuide');
+    if(type==='concert') $('scoreTitle').textContent=live().pinned.title;
+    fillTools();setSound();
+    if(focus) restoreFocus(focus);
+  }
+  // On the sheet, use the original stamp motif at a legible size. Each
+  // impression has its own ink and a gold edge if the postmark was upgraded.
+  function face(i) {
+    const gold=ear(i).best>=sleighMail.goldAt;
+    const k=i+(gold?9:0);
+    if(stampCache.has(k)) return stampCache.get(k);
+    const tile=paper(132),g=tile.getContext('2d');
+    const {dot}=brushes(g),ink=postcards[i].color;
+    const edge=g.createLinearGradient(10,11,105,124);
+    ['#da800d','#ffec8e','#f8bc33','#fff1a3','#d98210'].forEach((v,n)=>edge.addColorStop(n/4,v));
+    dot(66,66,61,gold?edge:ink,ink,3);
+    dot(66,66,52,'#fff8de',ink,4);
+    g.drawImage(sugarTile(6+i),18,18,96,96);
+    stampCache.set(k,tile);
+    return tile;
+  }
+  function writeNote(el,n) {
+    const i=n==null?-1:voice(n);
+    if(el.ink===i) return;
+    el.ink=i;
+    const tile=el.firstElementChild;
+    if(i<0) {tile.hidden=true;el.removeAttribute('data-ink');return;}
+    const g=tile.getContext('2d');
+    g.clearRect(0,0,tile.width,tile.height);g.drawImage(face(i),0,0,tile.width,tile.height);
+    tile.hidden=false;el.dataset.ink=i;
+  }
+  function musicianMenu() {
+    const pieces=instruments.map((label,i)=>{
+      const locked=!ear(i);
+      return button('voice'+i,toolIcon(i)+(locked?glyph('lock'):motif(6+i,'inkTip')+'<small>'+(i+1)+'</small>')+
+        '<span>'+label+'</span>','baton'+(locked?' asleep':''),
+        'style="--inkTone:'+postcards[i].color+'" aria-label="'+readName(i)+'" title="'+readName(i)+'" aria-keyshortcuts="'+(i+1)+'"');
+    }).join('');
+    return '<div class="batons" role="group" aria-label="소인 악기">'+pieces+
+      button('rub',glyph('eraser')+'<span>지우개</span>','baton','aria-keyshortcuts="0"')+'</div>';
+  }
+  function stationery() {
+    let lines='';
+    for(let j=0;j<6;j++) {
+      const label=j===0?'높은<br>도':pitches[5-j];
+      lines+='<span class="pitchTag" aria-hidden="true">'+label+'</span>';
+      for(let i=0;i<columns;i++) {
+        const here=j*columns+i;
+        lines+=button('dot'+here,'<canvas width="100" height="100" hidden aria-hidden="true"></canvas>','noteSquare',
+          'data-slot="'+here+'" tabindex="'+(cursor===here?0:-1)+'"');
+      }
+    }
+    const barTabs=Array.from({length:bars},(_,i)=>button('part'+i,'<span>'+(i+1)+'마디</span>'+
+      '<span class="pegs" aria-hidden="true">'+'<i></i>'.repeat(columns)+'</span>','measure')).join('');
+    return '<div class="musicPaper"><div class="barTabs" role="group" aria-label="마디 선택">'+barTabs+'</div>'+
+      '<div id="staff" role="group" aria-label="왼쪽부터 여섯 칸, 아래에서 위로 도 레 미 솔 라 높은 도" aria-describedby="songGuide">'+lines+'</div>'+
+      '<div class="remark"><span id="songMode" hidden></span><span id="tuneHint" role="status" aria-atomic="true"></span></div></div>';
+  }
+  function editor(focus='',notice='') {
+    const m=live(),available=owned();
+    if((!ear(m.brush)&&m.brush!==-1)||(!hasMusic(sheet())&&m.brush<0&&!m.undo)) m.brush=available[0];
+    const guide='악기를 고르고 소인을 찍어요. 같은 칸을 한 번 더 누르면 지워져요. 한 세로줄에 세 음까지, 방향키로 이동하고 Enter로 찍어요.';
+    const actions=button('kit',glyph('score')+'연습곡 · 도움','kitKey')+
+      button('pace','','paceKey')+button('backNote',glyph('undo')+'되돌리기','undoKey','aria-keyshortcuts="Control+Z Meta+Z"');
+    const keys=button('listen','','tuneListen','aria-keyshortcuts="P"')+
+      button('publish',glyph('save')+'빵집에 걸기','tunePost')+
+      (m.pinned?button('stage','합주 보기','tuneStage'):'');
+    page('carol','소인 캐럴 합주회','<p id="songGuide" class="scoreReader">'+guide+'</p>'+
+      '<div class="scoreDesk">'+stationery()+'<div class="caseBox"><div class="tuneTools">'+actions+'</div>'+
+      musicianMenu()+'<div class="tuneKeys">'+keys+'</div></div></div>');
+    paintBar();bindStaff();refreshTransport();
+    feedback(notice||(hasMusic(sheet())?'칸을 한 번 더 누르면 지워져요.':defaultHint));
+    if(focus) restoreFocus(focus);
+  }
+  function cellName(slot,note) {
+    const j=slot%columns;
+    return (displayed+1)+'마디 '+numberWord[j]+' 칸 '+pitches[staffRow(slot)]+
+      (note==null?' · 빈칸':' · '+musician(voice(note)));
+  }
+  function drawPegs() {
+    for(let page=0;page<bars;page++) {
+      const b=selectButton('part'+page);
+      b.setAttribute('aria-pressed',page===displayed);
+      let steps=0;
+      b.querySelectorAll('i').forEach((el,k)=>{
+        const chord=sheet().notes[page*columns+k];
+        if(chord.length) steps++;
+        el.dataset.hits=chord.length;
+      });
+      b.setAttribute('aria-label',(page+1)+'마디, 여섯 칸 중 '+steps+'칸 연주');
+    }
+  }
+  function updatePen() {
+    const m=live();
+    for(const i of owned()) selectButton('voice'+i).setAttribute('aria-pressed',i===m.brush);
+    selectButton('rub').setAttribute('aria-pressed',m.brush<0);
+    const pace=selectButton('pace');
+    pace.textContent=tempo(sheet());
+    pace.setAttribute('aria-label','빠르기 바꾸기 · '+tempo(sheet()));
+    selectButton('backNote').disabled=!m.undo;
+    selectButton('publish').disabled=!hasMusic(sheet());
+  }
+  function markSquare(b) {
+    const slot=+b.dataset.slot;
+    const notes=sheet().notes[displayed*columns+slot%columns];
+    const n=notes.find(x=>key(x)===staffRow(slot));
+    writeNote(b,n);
+    b.setAttribute('aria-label',cellName(slot,n));
+    b.setAttribute('aria-pressed',n!=null);
+  }
+  function paintBar(page=live().page) {
+    displayed=page;
+    if(!$('staff')) return;
+    for(const b of $('staff').children) {
+      if(b.hasAttribute('data-slot')) markSquare(b);
+      b.classList.remove('sounding','litPitch');
+    }
+    for(const b of panel.querySelectorAll('.baton.litKey,.pegs .nowStep')) b.classList.remove('litKey','nowStep');
+    drawPegs();updatePen();
+  }
+  function lightDesk(col) {
+    const current=Math.floor(col/columns);
+    if(current!==displayed) paintBar(current);
+    const ch=sheet().notes[col],beat=col%columns;
+    for(const b of $('staff').querySelectorAll('[data-slot]')) {
+      b.classList.toggle('sounding',+b.dataset.slot%columns===beat);
+    }
+    $('staff').querySelectorAll('.pitchTag').forEach((el,i)=>el.classList.toggle('litPitch',ch.some(n=>key(n)===5-i)));
+    for(const i of owned()) selectButton('voice'+i).classList.toggle('litKey',ch.some(n=>voice(n)===i));
+    panel.querySelectorAll('.pegs i').forEach((dot,i)=>dot.classList.toggle('nowStep',i===col));
+    // Keep rapid playhead changes out of screen reader announcements.
+    $('tuneHint').setAttribute('aria-live','off');
+    feedback((current+1)+'마디 · '+(beat+1)+'칸　'+(ch.map(n=>pitches[key(n)]).join(' + ')||'쉼'));
+  }
+  function refreshTransport() {
+    setSound();
+    const b=selectButton('listen');
+    if(!b) return;
+    const stage=modal==='concert',running=playerSong&&!playerSong.paused;
+    const key=running?(stage?'pause':'stop'):'play';
+    const text=running?(stage?'잠시 멈춤':'멈추기'):playerSong?'이어서':stage?'다시 듣기':'들어보기';
+    if(b.dataset.caption!==text) {
+      b.innerHTML=glyph(key)+text;b.dataset.caption=text;
+    }
+    b.dataset.playing=!!running;
+    if(stage) {
+      selectButton('repeatSong').setAttribute('aria-pressed',live().repeat);
+      selectButton('streetSong').setAttribute('aria-pressed',live().street);
+    } else {
+      b.disabled=!hasMusic(sheet());
+      if(!running) $('tuneHint').setAttribute('aria-live','polite');
+    }
+  }
+  function stopDesk(keepPage=false) {
+    if(!playerSong) return;
+    if(keepPage) live().page=displayed;
+    stopMusic();
+    paintBar();refreshTransport();
+  }
+  function part(page,follow=false) {
+    stopDesk();
+    live().page=(page+bars)%bars;
+    paintBar();save();
+    feedback((live().page+1)+'마디 · '+(live().brush<0?'지우개':musician(live().brush)));
+    if(follow) selectButton('dot'+cursor).focus();
+  }
+  function choose(i) {
+    stopDesk(true);
+    if(i>=0&&!ear(i)) return locked(i);
+    live().brush=i;
+    updatePen();save();
+    if(i===-1) {feedback('지울 소인을 누르거나 쓸어 보세요.');return;}
+    audition([2*9+i]);setSound();
+    feedback(musician(i)+' · '+visitors[i].gift+' 소인을 찍어요.');
+  }
+  function finishEdit(message) {
+    paintBar();save();refreshTransport();feedback(message);
+  }
+  function temperSong() {
+    stopDesk(true);remember();
+    sheet().speed=(sheet().speed+1)%msPerStep.length;
+    finishEdit(tempo(sheet())+' · 한 칸에 '+msPerStep[sheet().speed]/1000+'초');
+  }
+  function selectCell(slot,focus=false) {
+    selectButton('dot'+cursor).tabIndex=-1;
+    const b=selectButton('dot'+(cursor=slot));
+    b.tabIndex=0;
+    if(focus) b.focus();
+  }
+  // A drag is one undo step. A second tap on the same stamp lifts it.
+  // No edits are allowed to leak from the score into the village joystick.
+  function put(slot,pen={},hear=true) {
+    if(pen.seen?.has(slot)) return;
+    pen.seen?.add(slot);
+    stopDesk(true);selectCell(slot);
+    const row=staffRow(slot),beat=slot%columns,t=displayed*columns+beat;
+    const ch=sheet().notes[t],before=ch.findIndex(n=>key(n)===row),i=live().brush;
+    const n=row*9+i;
+    if(pen.lift==null) pen.lift=i<0||ch[before]===n;
+    if(pen.lift&&before<0) {feedback('이 칸은 비어 있어요.');return;}
+    if(!pen.lift&&before===-1&&ch.length===3) {feedback('한 세로줄에 세 음까지 찍을 수 있어요.');return;}
+    if(!pen.lift&&ch[before]===n) return;
+    if(!pen.begun) {remember();pen.begun=true;}
+    if(before>=0) ch.splice(before,1);
+    if(!pen.lift) {ch.push(n);ch.sort(byPitch);if(hear) audition(ch);}
+    else silence('carol');
+    markSquare(selectButton('dot'+slot));drawPegs();updatePen();refreshTransport();
+    if(!pen.seen) save();
+    feedback(pen.lift?pitches[row]+' 소인을 뗐어요.':instruments[i]+' · '+pitches[row]+
+      (ch.length>1?'　'+ch.map(v=>pitches[key(v)]).join(' + '):''));
+  }
+  function endStroke() {
+    if(stroke?.begun) save();
+    stroke=null;
+  }
+  function bindStaff() {
+    const pad=$('staff');
+    const tile=target=>target?.closest('button[data-slot]');
+    pad.onpointerdown=e=>{
+      const hit=tile(e.target);
+      if(!hit||!e.isPrimary||e.button!==0) return;
+      e.preventDefault();hit.setPointerCapture(e.pointerId);
+      stroke={id:e.pointerId,seen:new Set(),last:+hit.dataset.slot};
+      lastTouch=performance.now();
+      put(+hit.dataset.slot,stroke);
+      if(e.pointerType==='mouse') hit.focus({preventScroll:true});
+    };
+    function sweep(e) {
+      if(stroke?.id!==e.pointerId) return;
+      const hit=tile(document.elementFromPoint(e.clientX,e.clientY));
+      if(!hit||!pad.contains(hit)) {stroke.last=null;return;}
+      const slot=+hit.dataset.slot,from=stroke.last;
+      if(slot===from) return;
+      // Palm-sized flicks may deliver only their two endpoints. Fill the
+      // missed squares on the line without sounding them simultaneously.
+      if(from!=null) {
+        const x=from%columns,y=Math.floor(from/columns);
+        const dx=slot%columns-x,dy=Math.floor(slot/columns)-y;
+        const steps=Math.max(Math.abs(dx),Math.abs(dy));
+        for(let k=1;k<steps;k++) {
+          const j=Math.round(y+dy*k/steps)*columns+Math.round(x+dx*k/steps);
+          put(j,stroke,false);
+        }
+      }
+      put(slot,stroke);stroke.last=slot;
+    }
+    pad.onpointermove=sweep;
+    pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{
+      if(stroke?.id!==e.pointerId) return;
+      if(e.type==='pointerup') sweep(e);
+      lastTouch=performance.now();endStroke();
+    };
+    pad.addEventListener('touchmove',e=>{
+      if(stroke&&e.touches.length===1&&e.cancelable) e.preventDefault();
+    },{passive:false});
+  }
+
+  // The bakery after dark. Draw the snowy glass, wooden risers and velvet
+  // once. At each beat, relight the actual guests and display today's breads.
+  function backdrop(cx) {
+    const a=paper(1000);a.height=536;
+    const g=a.getContext('2d');
+    const {dot,rect,paint,trace,fade,warm,cream,butter}=brushes(g);
+    const fir='#234f46',cocoa='#562538',gold='#f3a23e';
+    function mirror(draw) {
+      g.save();g.translate(1000,0);g.scale(-1,1);draw();g.restore();draw();
+    }
+    rect(0,0,1000,536,0,fade(0,310,'#24274c','#36668a','#aec9dd'));
+    dot(490,128,67,'#fef5c5');
+    warm(490,128,156,'#fff6a061');
+    for(let i=0;i<150;i++) {
+      const x=(97*i+11*i*i)%997,y=(83*i+i*i)%281;
+      dot(x,y,i%4*.95+.75,i%2?'#fef6dc':'#fffcef94');
+    }
+    function pine(x,y,r) {
+      g.save();g.translate(x,y);g.scale(r,r);
+      for(let k=0;k<3;k++) {
+        g.translate(0,-36);
+        paint('M-41 3L0-64L41 3Q0 23-41 3Z','#375876',null);
+        paint('M-37-1L0-64L37-1Q26 8 14 3Q-3 17-13 4Q-28 10-37-1Z','#dceafa',null);
+        g.scale(.78,.88);
+      }
+      g.restore();
+    }
+    mirror(()=>{
+      for(const [x,y,r] of [[150,273,1.3],[239,278,.65],[297,260,1.1],[374,250,.73],[440,295,.81]]) pine(x,y,r);
+    });
+    paint('M0 234Q180 216 388 258T813 223L1000 250V350H0Z','#edecfb',null);
+    for(const [key,x,y,size] of [['house',340,218,168],['station',677,194,205],['tree',216,231,138],['tree',776,232,134]]) {
+      g.drawImage(art['flat_'+key],x-size/2,y-size/2,size,size);
+      warm(x,y+18,57,'#ffc45649');
+    }
+    for(const x of [179,400,600,821]) {
+      rect(x-7,0,14,320,2,'#633045',cocoa,3);
+      rect(x-5,0,3,320,1,'#b9603d');
+    }
+    rect(0,176,1000,12,4,'#6f3442',cocoa,3);
+    rect(0,178,1000,3,1,'#d6824b');
+    rect(0,264,1000,195,0,fade(264,163,'#a14931','#ca693f','#7e332f'));
+    for(let y=278;y<420;y+=28) trace('M0 '+y+'H1000','#7422366e',2.5);
+    for(let x=0;x<=1000;x+=86) trace('M'+x+' 264L'+(x+(x-500)*.25)+' 419','#75203655',2);
+    rect(55,246,890,49,21,fade(246,55,'#e77d37','#66263d'),cocoa,5);
+    rect(32,235,936,34,18,fade(235,40,'#ffed9d','#bd6233'),cocoa,5);
+    for(let j=0;j<25;j++) dot(65+36*j,251,4,cream);
+    mirror(()=>{
+      const red=fade(10,354,'#ba243f','#dd3646','#951833','#cb2540');
+      paint('M-10-14H316Q282 90 182 145Q125 180 75 181Q146 244 171 392Q112 421-10 405Z',red,cocoa,7);
+      trace('M289 0Q226 107 78 159Q110 105 142 0M76 196Q163 335 117 405M77 188Q45 299 65 416','#861d38',15);
+      trace('M201 0Q173 73 91 142M58 126L93-4M23 238L20 387M89 222Q103 313 99 365','#ff986054',16);
+      trace('M286 19Q225 140 75 174Q155 273 164 390Q67 418-10 398',gold,7);
+      paint('M-5 140Q42 171 88 158L80 194Q36 199-5 182Z',butter,cocoa,4);
+      g.drawImage(sugarTile(8),14,123,111,111);
+      paint('M12 0Q192 130 350 28L493 9L500-21H-20Z',fir,'#51343b',6);
+      for(let i=0;i<25;i++) {
+        const x=i*20+9,y=23+40*Math.sin(x*Math.PI/333);
+        dot(x,y,22,i%2?'#37765a':'#214f49');
+      }
+      const path='M12 9Q225 175 500 10';
+      trace(path,'#58302c',6);
+      for(let i=0;i<13;i++) {
+        const t=(i+.5)/13,x=12+426*t+62*t*t,y=12+338*t-337*t*t;
+        warm(x,y,32,'#ffce38a6');dot(x,y,9,i%3===0?'#ff9e56':'#fff48f','#773625',2);
+        dot(x-2,y-3,3,'#ffffdf');
+      }
+      g.drawImage(sugarTile(5),108,-24,118,118);
+      g.drawImage(sugarTile(8),213,-32,108,108);
+    });
+    warm(500,21,63,'#ffdd64bd');g.drawImage(sugarTile(4),459,-13,82,74);
+    // A raised rostrum with a stitched runner and brass footlights.
+    g.save();g.translate(cx-500,0);
+    dot(500,406,148,cocoa,null,0,34);
+    rect(360,374,280,37,13,'#aa3237',cocoa,6);
+    dot(500,379,140,'#f67556',cocoa,6,27);
+    dot(500,381,133,'#c72d40','#ffc553',3,22);
+    g.restore();
+    rect(-8,413,1016,136,4,fade(411,112,'#ffc474','#8c3c2b'),cocoa,7);
+    rect(-12,427,1024,108,0,'#b92e3b');
+    for(let x=0;x<1000;x+=46) rect(x,426,23,110,0,'#ffd6a52d');
+    for(let y=426;y<536;y+=46) rect(0,y,1000,23,0,'#ffd6a52d');
+    rect(-5,503,1010,44,10,'#6d2830','#572335',4);
+    rect(-5,498,1010,13,5,'#f9a647','#7b3524',4);
+    for(let x=20;x<1000;x+=40) {
+      warm(x,525,23,'#ffbe2b8d');dot(x,525,6,'#ffe688');
+    }
+    mirror(()=>{
+      g.drawImage(sugarTile(5),-4,408,120,94);
+      g.drawImage(sugarTile(8),63,411,96,92);
+      g.drawImage(sugarTile(5),117,429,89,71);
+    });
+    return a;
+  }
+  function buildStage(cast) {
+    const center=cast.length===1?354:500;
+    const view=performanceView={stage:$('recital'),center,back:backdrop(center),seats:[],treats:[],col:-1,next:0};
+    const full=cast.length>4;
+    const front=cast.slice(0,4),rear=cast.slice(4);
+    for(const [row,ids] of [rear,front].entries()) {
+      const back=row===0;
+      const places=back?[[500],[378,622],[317,500,683],[287,427,573,713],[236,368,500,632,764]]:
+        [[702],[292,708],[285,701,867],[137,306,694,863]];
+      ids.forEach((i,j)=>{
+        const size=back?124:front.length<=2?206:170;
+        const x=places[ids.length-1][j];
+        view.seats.push({i,x,y:back?119:full?294:277,size});
+      });
+    }
+    const works=windowWorks().filter(Boolean);
+    works.forEach((card,i)=>{
+      view.treats[i]=pocketPlate(card,image=>{
+        if(view===performanceView) {view.treats[i]=image;drawStage();}
+      });
+    });
+    view.large=!full;
+  }
+  function drawStage(time=0) {
+    const view=performanceView;
+    if(!view) return;
+    const g=view.stage.getContext('2d'),col=view.col;
+    const {dot,rect,warm,trace,cream,ink}=brushes(g);
+    const playing=col>=0,notes=playing?live().pinned.notes[col]:[];
+    const animate=playing&&!reduceMotion.matches;
+    const wave=animate?Math.sin(Math.PI*time):0;
+    g.drawImage(view.back,0,0);
+    const actor=(x,y,size,guest)=>{
+      const img=guest?sugarTile(100+guest.i):art[!playing?'cheer':'hello'+(animate?Math.round(3-3*Math.cos(Math.PI*time/3)):3)];
+      if(!guest) {
+        dot(x,377,size*.26,'#5b1b3859',null,0,12);
+        g.drawImage(img,x-size/2,y-size/2-Math.abs(wave)*5,size,size);
+        return;
+      }
+      const i=guest.i,s=size/170;
+      const lit=notes.some(n=>voice(n)===i);
+      g.save();g.translate(x,y);g.scale(s,s);
+      dot(0,89,85,'#501b273d',null,0,12);
+      if(lit) {
+        warm(0,4,142,'#ffcf68f5');
+        dot(0,-1,84,'#ffe983','#fffdd8',5);
+        g.drawImage(sugarTile(4),-92,-95,43,43);
+      }
+      const dy=lit&&animate?-11*Math.abs(wave):0;
+      const accent=postcards[i].color;
+      rect(-59,16,118,82,25,accent,ink,5);
+      g.translate(0,dy);
+      g.drawImage(img,-83,-83,166,166);
+      g.drawImage(instrument(i),-53,14,109,109);
+      for(const side of [-1,1]) dot(side*41,64,16,furShades[i],ink,4,14);
+      g.restore();
+    };
+    for(const seat of view.seats) actor(seat.x,seat.y,seat.size,seat);
+    const size=view.large?308:199;
+    const cx=view.center;
+    actor(cx,391-size/2,size);
+    if(animate||playing) {
+      // A tiny star baton belonging to the conductor.
+      const endX=cx-size*(.38+.055*wave),endY=371-size*(.6-.11*wave);
+      const path='M'+(cx-size*.22)+' '+(380-size*.4)+'L'+endX+' '+endY;
+      trace(path,ink,9);trace(path,cream,4);
+      warm(endX,endY,38,'#ffcb4dcf');
+      g.drawImage(sugarTile(4),endX-22,endY-22,44,44);
+    }
+    const pieces=view.treats;
+    if(!pieces.length) {
+      for(let j=0;j<3;j++) g.drawImage(sugarTile([10,11,10][j]),315+139*j,409,90,86);
+    }
+    pieces.forEach((img,j)=>{
+      const x=500+(j-(pieces.length-1)/2)*197;
+      dot(x,466,81,'#5521305e',null,0,24);
+      dot(x,453,84,'#fff1bd','#72312b',4,26);
+      dot(x,452,73,'#fff9df','#dd9945',3,20);
+      g.drawImage(img,x-57,385,114,114);
+    });
+  }
+  function lightStage(col) {
+    if(!performanceView) return;
+    const ch=live().pinned.notes[col];
+    $('concertPos').textContent=(1+Math.floor(col/columns))+'마디 · '+(1+col%columns)+'칸';
+    const out=$('voicesNow');
+    out.replaceChildren();
+    for(const n of ch) {
+      const chip=document.createElement('span');
+      chip.style.setProperty('--inkTone',postcards[voice(n)].color);
+      const pitch=document.createElement('b');
+      pitch.textContent=pitches[key(n)];
+      chip.append(instruments[voice(n)]+' ',pitch);
+      out.append(chip);
+    }
+    if(!ch.length) out.textContent='쉼';
+    $('beatRail').querySelectorAll('i').forEach((el,i)=>{
+      el.classList.toggle('played',i<col);el.classList.toggle('head',i===col);
+    });
+    performanceView.col=col;performanceView.next=0;
+    if(reduceMotion.matches) drawStage();
+  }
+  function stageFinish() {
+    if(!performanceView) return;
+    performanceView.col=-1;
+    drawStage();refreshTransport();
+    $('concertPos').textContent='마지막 음까지 연주했어요!';
+    $('voicesNow').textContent='쇼윈도에 걸린 곡은 언제든 다시 들을 수 있어요.';
+    for(const i of $('beatRail').querySelectorAll('i')) i.className='played';
+  }
+  function conduct(time,r) {
+    if(!performanceView||reduceMotion.matches) return;
+    const now=performance.now();
+    if(now>=performanceView.next) {
+      drawStage(time/r.step);performanceView.next=now+1000/24;
+    }
+  }
+  reduceMotion.addEventListener('change',()=>{if(performanceView) drawStage();});
+
+  function kit() {
+    const stamped=owned().length;
+    const learn='<div class="songLesson"><div>'+toolIcon(live().brush<0?owned()[0]:live().brush)+
+      '<p id="songGuide">왼쪽부터 연주해요. 위는 높은 음, 아래는 낮은 음이에요. 빈 세로줄에서는 잠깐 쉬어요.</p></div>'+
+      '<p>한 세로줄에 세 음까지 울려요. 쓸어서 여러 칸을 찍거나 같은 소인을 다시 눌러 지워요.</p>'+
+      '<p>소인은 닳지 않아요. '+(stamped===9?'아홉 손님의 악기를 모두 모았어요!':'새 손님에게 답장을 전하면 악기가 늘어요. 지금은 '+stamped+'종이에요.')+'</p></div>';
+    const presets=button('demo0',toolIcon(0)+'눈길의 발자국','scoreExample')+button('demo1',toolIcon(4)+'방울 왈츠','scoreExample');
+    const pin=live().pinned?button('copySong','완성곡 불러오기','kitKey'):'';
+    page('musicKit','캐럴 연습실',learn+
+      '<div class="pieceChoices">'+presets+'</div>'+
+      '<p class="tuneSmall">연습곡을 불러와도 되돌릴 수 있어요.</p>'+
+      '<div class="pieceChoices">'+pin+button('erasePart','이 마디 비우기','kitKey')+
+        button('eraseSong','전체 비우기','kitKey')+'</div>'+
+      '<p class="tuneSmall keyHelp">방향키로 이동 · Enter로 찍기 · 1~9 악기 · 0 지우개<br>[ ] 마디 이동 · P 연주 · Ctrl/⌘ + Z 되돌리기</p>'+
+      button('scoreBack','악보로','tuneListen'));
+  }
+  function locked(i) {
+    whichTone=i;
+    const who=visitors[i].name,letter=received(i);
+    const first=letter?'받은 엽서에 답장을 써요.':'쇼윈도에서 '+who+'의 엽서를 받아요.';
+    page('toneCard',musician(i),'<div class="neededSeal">'+motif(100+i,'guestFace')+toolIcon(i)+'</div>'+
+      '<p id="songGuide">'+first+'</p><p class="cluePaper">'+(letter?'썰매로 편지를 전하면 '+who+'의 '+visitors[i].gift+' 소인을 받아요.':postcards[i].hint)+'</p>'+
+      '<div class="tuneKeys">'+button('scoreBack','악보로','kitKey')+button('findSeal','소인첩 열기','tuneListen')+'</div>');
+  }
+  function fillScore(cmd) {
+    const m=live();
+    let next,notice,where=0;
+    if(cmd==='copySong') {
+      next=clone(m.pinned);notice='완성곡을 악보에 옮겼어요.';
+    } else if(cmd==='eraseSong'||cmd==='erasePart') {
+      next=clone(sheet());
+      if(cmd==='erasePart') {
+        where=m.page;
+        for(let k=0;k<columns;k++) next.notes[where*columns+k]=[];
+      } else next.notes=emptyNotes();
+      notice='비웠어요. 되돌리기를 누르면 다시 채워져요.';
+    } else {
+      next=example(cmd==='demo1'?1:0);
+      notice='들어 보며 마음에 드는 칸을 바꿔 보세요.';
+    }
+    if(!equals(sheet(),next)) {remember();m.draft=next;}
+    if(!hasMusic(next)&&m.brush<0) m.brush=owned()[0];
+    m.page=where;save();
+    editor(hasMusic(next)?'listen':'dot'+cursor,notice);
+  }
+  function pin() {
+    if(!hasMusic(sheet())) return;
+    const before=live().pinned;
+    const summary=lengthOf(sheet())+'마디 · 악기 '+parts(sheet()).size+'종 · '+countNotes(sheet())+'음';
+    const chorus=Array.from(parts(sheet()),i=>toolIcon(i)).join('');
+    const warning=before?'빵집에 걸린 곡을 이 악보로 바꿔요.':'빵집 쇼윈도에서 이 곡을 다시 들을 수 있어요.';
+    page('pinSong','빵집에 걸 캐럴','<div class="parade">'+chorus+'</div><p id="songGuide">'+summary+'</p>'+
+      '<label class="titleTag" for="nameScore">곡 이름 <small>16자까지</small></label>'+
+      '<input type="text" id="nameScore" maxlength="16" name="song" autocomplete="off" placeholder="'+titleDefault+'" enterkeyhint="done">'+
+      '<p class="cluePaper">'+warning+'<br>이후에 악보를 고쳐도 완성곡은 그대로예요.</p>'+
+      '<div class="tuneKeys">'+button('scoreBack','더 고치기','kitKey')+
+      button('pinIt',before?'교체하고 연주':'걸고 연주','tunePost')+'</div>');
+    $('nameScore').value=before?.title||'';
+  }
+  function saveSong() {
+    const title=validTitle($('nameScore').value)||titleDefault;
+    live().pinned={...clone(sheet()),title};
+    save();concert(true);
+  }
+  let stageFromScore=false;
+  function concert(fromScore=false) {
+    if(!live().pinned) return;
+    const s=live().pinned,barsPlayed=lengthOf(s),cast=Array.from(parts(s));
+    stageFromScore=fromScore;
+    const lights=Array.from({length:barsPlayed},(_,i)=>'<span><b>'+(i+1)+'</b>'+'<i></i>'.repeat(columns)+'</span>').join('');
+    const castNames=cast.map(musician).join(', ');
+    const featured=windowWorks().filter(Boolean).map(p=>getRecipe(p.code).name);
+    const description='지휘자 치즈냥과 '+castNames+(featured.length?' · 오늘의 빵 '+featured.join(', '):'');
+    page('concert','빵집 합주회','<h3 id="scoreTitle" dir="auto"></h3>'+
+      '<p id="songGuide" class="scoreReader">'+description+'</p>'+
+      '<div class="stageRoom"><canvas id="recital" width="1000" height="536" role="img" aria-label="'+description+'"></canvas>'+
+      '<div id="beatRail" aria-hidden="true">'+lights+'</div></div>'+
+      '<div class="performing"><span id="songMode" hidden></span><span id="concertPos"></span></div>'+
+      '<div id="voicesNow" aria-live="off"></div>'+
+      '<div class="tuneKeys concertKeys">'+button('listen','','tuneListen','aria-keyshortcuts="P"')+
+      button('repeatSong',glyph('again')+'반복','kitKey')+
+      button('toDesk','악보로','tuneStage')+'</div>'+
+      '<div class="doorSong">'+button('streetSong','빵집 앞 자동 연주<span aria-hidden="true"></span>','streetKey')+
+      '<p id="ambientRule"></p></div>');
+    buildStage(cast);doorLabel();
+    play('stage',s,live().repeat);
+  }
+  function doorLabel() {
+    $('ambientRule').textContent=!soundDesk.musicOn()?'일시정지 → 소리 조절에서 배경음악을 높여요.':
+      live().street?'쇼윈도 앞에서만 들려요. 멀어지면 마을 음악이 돌아와요.':'켜면 빵집 앞에서 이 곡이 마을 음악을 대신해요.';
+  }
+  function again() {
+    const repeatStage=!live().repeat;
+    live().repeat=repeatStage;save();
+    const p=playerSong;
+    if(p?.where==='stage') {
+      const pos=position(p);
+      if(p.paused) {p.loop=repeatStage;p.buffer=null;}
+      else play('stage',live().pinned,repeatStage,pos%p.duration);
+    } else if(repeatStage) play('stage',live().pinned,true);
+    refreshTransport();
+  }
+  function leave() {
+    endStroke();stopMusic();
+    performanceView=null;
+  }
+  function back() {
+    if(modal==='musicKit') editor('kit');
+    else if(modal==='toneCard') editor('voice'+whichTone);
+    else if(modal==='pinSong') editor('publish');
+    else if(modal==='concert'&&stageFromScore) editor('stage','쇼윈도에서 다시 들을 수 있어요.');
+    else if(entry==='seals') sleighMail.album('carolOpen');
+    else if(entry==='postmark') {sleighMail.souvenir();restoreFocus('carolOpen');}
+    else if(entry==='showcase') openWindow('carolOpen');
+    else {leave();return false;}
+    return true;
+  }
+  function command(cmd,event) {
+    if(cmd==='carolOpen') return enter();
+    if(cmd==='songSound') {$('sound').onclick();setSound();return;}
+    if(cmd==='scoreBack') return back();
+    if(cmd==='listen') return toggleMusic();
+    if(modal==='carol') {
+      if(cmd.startsWith('dot')) {
+        // Pointer input has already committed the stroke. This path also
+        // handles keyboard activation and clicks from assistive technology.
+        if(!event.detail||performance.now()-lastTouch>600) put(+cmd.slice(3));
+      } else if(cmd.startsWith('part')) part(+cmd.slice(4));
+      else if(cmd.startsWith('voice')) choose(+cmd.slice(5));
+      else if(cmd==='rub') choose(-1);
+      else if(cmd==='kit') kit();
+      else if(cmd==='publish') pin();
+      else if(cmd==='stage') concert(true);
+      else if(cmd==='pace') temperSong();
+      else if(cmd==='backNote') {stopDesk();undo();}
+    } else if(modal==='musicKit') fillScore(cmd);
+    else if(modal==='toneCard'&&cmd==='findSeal') {
+      if(entry==='seals'||entry==='postmark') sleighMail.album('seal'+whichTone);
+      else sleighMail.fromMusic(entry,whichTone);
+    } else if(modal==='pinSong'&&cmd==='pinIt') saveSong();
+    else if(modal==='concert') {
+      if(cmd==='repeatSong') again();
+      else if(cmd==='toDesk') editor('stage');
+      else if(cmd==='streetSong') {
+        live().street=!live().street;save();doorLabel();refreshTransport();
+      }
+    }
+  }
+  function shortcut(e) {
+    if(mode!=='walk'||e.altKey||e.isComposing) return false;
+    const code=e.code,mod=e.ctrlKey||e.metaKey;
+    const go=fn=>{e.preventDefault();if(!e.repeat) fn();return true;};
+    if(!mod&&code==='KeyL'&&(!modal||modal==='seals'||modal==='showcase'||modal==='postmark')) {
+      if(!owned().length&&modal==='seals') return false;
+      return go(enter);
+    }
+    if(!activePage()) return false;
+    if(e.target.id==='nameScore'&&['Enter','NumpadEnter'].includes(code)) return go(saveSong);
+    if(modal!=='carol'&&modal!=='concert') return false;
+    if(mod) {
+      if(modal==='carol'&&code==='KeyZ') return go(()=>{stopDesk();undo();});
+      return false;
+    }
+    if(code==='KeyP') return go(toggleMusic);
+    if(modal!=='carol') return false;
+    const num=code.match(/^(?:Digit|Numpad)(\d)$/);
+    if(num) return go(()=>choose(+num[1]-1));
+    const focused=e.target.hasAttribute?.('data-slot');
+    if(code==='BracketLeft'||code==='BracketRight') return go(()=>part(live().page+(code==='BracketRight'?1:-1),focused));
+    if(!focused) return false;
+    const p=+e.target.dataset.slot,x=p%columns,y=Math.floor(p/columns);
+    const shift={ArrowUp:-6,ArrowDown:6,ArrowLeft:-1,ArrowRight:1,Home:-x,End:5-x}[code];
+    if(shift!=null) {
+      e.preventDefault();
+      if(code==='ArrowLeft'&&!x||code==='ArrowRight'&&x===5) {
+        const target=displayed+shift;
+        if(target>=0&&target<bars) {
+          part(target);selectCell(y*columns+(x+shift+columns)%columns,true);
+        }
+      } else if(p+shift>=0&&p+shift<36) selectCell(p+shift,true);
+      return true;
+    }
+    if(code==='Backspace'||code==='Delete') return go(()=>put(p,{lift:true}));
+    return false;
+  }
+  return {clean,invitation,newPlayer,back,shortcut,command,leave,pulse,bakery,focusLost,switchAudio,onStreet,activePage};
 })();
 
 function fresh() {
@@ -7682,6 +9335,7 @@ function fresh() {
   s.icing=cleanIcing(s,null);
   s.exhibit=cleanExhibit(s,null);
   s.sleigh=sleighMail.clean(s,null);
+  s.carol=carol.clean(s,null);
   return s;
 }
 function restore() {
@@ -7715,6 +9369,7 @@ function restore() {
   s.icing=cleanIcing(s,s.icing);
   s.exhibit=cleanExhibit(s,s.exhibit);
   s.sleigh=sleighMail.clean(s,s.sleigh);
+  s.carol=carol.clean(s,s.carol);
   s.scoops=Number.isSafeInteger(s.scoops)?limit(s.scoops,0,scoopLimit):0;
   return s;
 }
@@ -8116,7 +9771,7 @@ const soundDesk=(()=>{
     if(cmd==='tryBell') cue(31,'bellTest');
     update();
   }
-  return {output,open,command};
+  return {output,open,command,musicOn:()=>current.music>0};
 })();
 
 // Music has its own bus. Only the two musical beds and S50 may repeat.
@@ -8323,13 +9978,15 @@ function cue(number,channel='action',delay=0,after=null) {
   return v;
 }
 function villageSound() {
-  bakeryMusic.sync();
+  const front=carol.bakery();
+  bakeryMusic.sync(front||carol.activePage());
+  if(front) return;
   if(!enabled||away||document.hidden||mode!=='walk'||(modal&&modal!=='tuning')) silence('winter',.085);
   else if(!voices.has('winter')) cue(50,'winter');
 }
 function soundFocus(active) {
   away=!active;
-  if(away) {hush();sleighMail.pause();pause();}
+  if(away) {carol.focusLost();hush();sleighMail.pause();pause();}
   else villageSound();
 }
 // The first trusted keyboard, mouse or touch gesture unlocks the shared
@@ -8989,6 +10646,8 @@ function show(name,title,body,closable=true,template='',artwork=null) {
   const previous=modal;
   clearSceneAudio(previous,name);
   if(name!=='practice') rehearsal=null;
+  if(carol.activePage()) carol.leave();
+  panel.toggleAttribute('data-music',musicPages.includes(name));
   modal=name;
   villageSound();
   if(name==='pause') {hush();cue(previous==='tuning'?3:4);}
@@ -9024,7 +10683,7 @@ function show(name,title,body,closable=true,template='',artwork=null) {
   if(!panel.open) panel.showModal();
   // Focus the start of the guest list. On mobile WebKit, focusing a button
   // below the fold can still scroll the dialog after preventScroll.
-  const first=craftCards.includes(name)||shopPage||['picnic','snack','hunt','snow','sprinkle'].includes(name)?$('heading'):panel.querySelector('.primary:not(:disabled)')||$('heading');
+  const first=carol.activePage()||craftCards.includes(name)||shopPage||['picnic','snack','hunt','snow','sprinkle'].includes(name)?$('heading'):panel.querySelector('.primary:not(:disabled)')||$('heading');
   first.focus({preventScroll:true});
   panel.scrollTop=0;
   for(const item of panel.querySelectorAll('canvas[data-food]')) poseViewer(item);
@@ -9033,6 +10692,7 @@ function closePanel(sound=modal==='pause'?5:3) {
   if(modal==='tuning') {
     pause();panel.querySelector('[data-do=soundDesk]').focus({preventScroll:true});return;
   }
+  if(carol.activePage()&&carol.back()) return;
   if(mailCards.includes(modal)&&sleighMail.back()) return;
   if(shopCards.includes(modal)&&returnShelf()) return;
   if(craftCards.includes(modal)&&leaveCraft()) return;
@@ -9236,7 +10896,11 @@ function initHud() {
     try { localStorage.setItem(SAVE+'.sound',enabled?'on':'off'); } catch {}
     soundIcon();
     if(!enabled) hush();
-    else {cue(2);villageSound();}
+    else {
+      if(carol.activePage()) {unlockAudio();carol.switchAudio();}
+      else cue(2);
+    }
+    villageSound();
   };
 }
 function help() {
@@ -9250,6 +10914,7 @@ function help() {
     row('flat_kiosk','가방의 도안첩에서 쇼윈도를 열거나 V를 누르세요. 꾸며서 배달한 빵을 세 자리까지 전시해요. 1~3으로 자리도 고를 수 있어요.')+
     row('flat_mail','오븐 북동쪽 빵집 앞에 서면 손님이 엽서를 두고 가요. 기다리지 않고 맞이하려면 쇼윈도에서 맞이하기를 누르세요. 엽서첩에서 전시 힌트를 보고 좌우 키로 넘겨요.')+
     row('flat_lamp','받은 엽서에서 답장을 쓰고 썰매를 타요. 좌우로 밀거나 ← →로 방울을 모아요. 갈림길에서는 멈추니 천천히 골라도 돼요. R로 소인첩을 열어요.')+
+    row('flat_station','소인첩에서 캐럴 합주회를 열거나 L을 눌러요. 소인을 악보에 찍고 P로 들어 보세요. 완성곡은 빵집 쇼윈도에서 연주할 수 있어요.')+
     row('B17','공방에서는 1~6으로 도구를 고르고 방향키로 움직여요. 스페이스를 누른 채 그리거나 Enter로 찍어요. 한 번 되돌리려면 Ctrl + Z를 눌러요.')+
     row('B06','왼쪽 아래 레시피북에서 빵을 고르면 다음 재료 쪽을 화살표가 가리켜요. 처음에는 근처를 둘러보세요.')+
     row('butter','별빛 버터는 꽝을 막고 히든 빵을 열어요. 획득 후 '+(butterDelay()===1?'한':'두')+' 번 배달하면 다시 나타나요.')+
@@ -9335,7 +11000,7 @@ function pause() {
 }
 function resetPrompt() {
   show('reset','처음부터 다시 할까요?',
-    '<p>배달 기록과 도감, 가방, 주문과 우표, 두 배 담기, 소풍, 간식 퍼즐, 보물찾기, 도안과 작품, 쇼윈도와 엽서, 썰매와 기념 소인이 모두 초기화돼요.</p>'+
+    '<p>배달 기록과 도감, 가방, 주문과 우표, 두 배 담기, 소풍, 간식 퍼즐, 보물찾기, 도안과 작품, 쇼윈도와 엽서, 썰매와 기념 소인, 캐럴 악보와 완성곡이 모두 초기화돼요.</p>'+
     button('close','기록 유지하기')+button('restart','기록을 지우고 다시 시작','textlink'));
 }
 function openMap() {
@@ -9786,6 +11451,7 @@ panel.addEventListener('click',e=>{
   if(!cmd||modal==='baking') return;
   if(cmd==='practice') {openPractice();return;}
   if(cmd==='close') closePanel();
+  else if(cmd==='carolOpen'||carol.activePage()) carol.command(cmd,e);
   else if(cmd==='seals'||cmd==='reply'||mailCards.includes(modal)) sleighMail.command(cmd);
   else if(cmd==='shop') {cue(2);openWindow();}
   else if(cmd==='toShop'&&modal==='map') {if(shopReachable()) visitCounter();else showWay();}
@@ -9970,7 +11636,7 @@ function connectControls(canvas) {
   };
 }
 onkeydown=e=>{
-  if(sleighMail.shortcut(e)||shopShortcut(e)||craftShortcut(e)||e.metaKey||e.altKey||e.ctrlKey) return;
+  if(carol.shortcut(e)||sleighMail.shortcut(e)||shopShortcut(e)||craftShortcut(e)||e.metaKey||e.altKey||e.ctrlKey) return;
   if(modal) {
     // Tab from the last oven button can focus browser chrome, stopping
     // audio and losing the keyboard target. Keep focus in the open dialog.
@@ -9992,7 +11658,7 @@ onkeydown=e=>{
       return;
     }
     // A held key must not activate the freshly focused result action.
-    if(['result','sprinkle','snow','hunt','delivered',...craftCards,...shopCards,...mailCards].includes(modal)&&e.repeat&&['Space','Enter','NumpadEnter'].includes(e.code)) {
+    if(['result','sprinkle','snow','hunt','delivered',...craftCards,...shopCards,...mailCards,...musicPages].includes(modal)&&e.repeat&&['Space','Enter','NumpadEnter'].includes(e.code)) {
       e.preventDefault();return;
     }
     if(hotOven()&&['Space','Enter','NumpadEnter','KeyE'].includes(e.code)&&
@@ -10072,6 +11738,7 @@ function tick(now) {
   if(!modal) clock+=dt;
   if(modal==='baking'||modal==='practice') advanceHeat(performance.now());
   if(modal==='sleigh') sleighMail.frame(dt);
+  carol.pulse();
   if(mode==='home') {
     if(!modal||dirty) {title();dirty=false;}
   }
