@@ -2589,6 +2589,338 @@ dialog .ingredient {color:#663721}
 #panel .pickMenu span {font-size:14px;font-weight:800;color:#73311d}
 #panel .pickMenu button {min-width:50px;height:44px;font-size:14px;padding-inline:10px;margin:0}
 #panel .shelfPick small,#panel .placedWork b,#panel .guestSpot strong {overflow-wrap:anywhere}
+
+/* Christmas sleigh post. Keep all lettering, including the fork and
+   current lane, in controls that reflow independently of the canvas. */
+#panel[data-shop] .shopActions.mailFoot {margin-top:var(--gap)}
+#panel[data-shop] .shopInfo>.windowLink {min-height:45px;font-size:16px}
+#panel[data-shop] .shopInfo>.windowLink svg {width:25px;height:24px}
+#panel[data-card=seals] {width:min(94vw,466px)}
+#panel[data-card=seals] .shopNote {margin:0 auto 6px}
+.sealCount {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px 16px;
+  font-size:15px;color:#754017;font-weight:850;letter-spacing:-.03em}
+.sealCount span {background:#ffdf86;border:1px solid #d39846;border-radius:30px;padding:2px 11px}
+#panel .inkSheet {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:var(--gap) auto calc(var(--gap) + 2px)}
+#panel .inkSlot {min-width:0;height:auto;min-height:66px;flex-direction:column;gap:3px;
+  color:#783920;background:#fbedd6;border:2px dashed #d8ac74;border-radius:15px;box-shadow:none;
+  font-size:14px;padding:6px 4px;line-height:1.3}
+#panel .inkSlot.sent {background:#fffdf0;border:2px solid #d69c52;box-shadow:0 2px #ab5b2a}
+#panel .inkSlot.stamped {background:radial-gradient(#fffef3,#fff7de);border:1px solid #dfbc81;box-shadow:0 2px #c78651}
+#panel .inkSlot b {position:absolute;right:-3px;top:-5px;font-size:11px;line-height:1.5;
+  background:#885338;color:#fff7df;box-shadow:0 1px #6e312a;border:1px solid #fff8eb;border-radius:7px;padding:1px 5px}
+#panel .inkSlot.sent b {background:#b6322e}
+#panel .inkSlot :is(.guestFace,.inkSeal) {width:min(92%,clamp(52px,11dvh,98px));height:auto;aspect-ratio:1;display:block}
+#panel .inkSlot:not(.sent) .guestFace {filter:sepia(.6);opacity:.6}
+#panel .inkSeal,#panel .inkSlot canvas,#panel .stationery canvas,#panel .postReceipt canvas,#panel .sledHud canvas {
+  touch-action:auto;pointer-events:none
+}
+.stationery,.postReceipt {
+  position:relative;min-width:0;padding:10px 12px 12px;background:
+    linear-gradient(#fffef5,#fff6e3) padding-box,
+    repeating-linear-gradient(132deg,#bd3837 0 9px,#fffbeb 10px 18px,#337863 19px 28px,#fffbeb 29px 37px) border-box;
+  border:6px solid transparent;border-radius:14px 12px 17px 15px;box-shadow:0 3px 6px #6b2b113b
+}
+.mailTo,.attach,.attach>div {display:flex;align-items:center;gap:9px;min-width:0}
+.mailTo>div {text-align:left;color:#774429;font-size:13px;line-height:1.35}
+.mailTo b {display:block;font-size:18px}
+.mailTo .guestFace {width:58px;height:auto}
+.mailTo .postalGlyph {width:45px;height:48px;margin-left:auto;border:3px dotted #cb7438;
+  border-radius:4px;background:#ffdfa2;transform:rotate(7deg)}
+.replyRow {display:grid;gap:7px;margin:8px 0 11px}
+#panel .letterChoice {
+  gap:7px;min-height:44px;height:auto;justify-content:flex-start;text-align:left;line-height:1.45;padding:7px 10px;
+  font-size:15px;letter-spacing:-.04em;background:#fffbf1;color:#71442d;border:1.5px dashed #d8a972;
+  border-radius:12px;box-shadow:none
+}
+#panel .letterChoice::before {
+  content:"";width:11px;height:11px;flex:none;border-radius:50%;border:1.7px solid #956442;
+  box-shadow:inset 0 0 0 2px #fff8e3
+}
+#panel .letterChoice[aria-pressed=true] {border:2px solid #32765d;background:#e0efdb;color:#174f3c}
+#panel .letterChoice[aria-pressed=true]::before {border-color:#236c51;background:#216749}
+.attach {border-top:2px dashed #e3b875;justify-content:space-between;color:#7d4026;padding-top:8px;font-size:13px}
+.attach span {word-break:keep-all;flex:none}
+.attach>div {gap:5px}
+#panel .replyPhoto {
+  min-width:0;flex:0 1 65px;padding:0 2px;aspect-ratio:1;height:auto;
+  border:2px solid #e7c79b;background:#fffdf6;border-radius:10px;box-shadow:0 2px #daaa6d
+}
+#panel .replyPhoto[aria-pressed=true] {background:#fff0ae;border-color:#b94722;box-shadow:0 2px #9c311f}
+#panel .replyPhoto[aria-pressed=true]::after {content:"✓";position:absolute;right:-4px;top:-3px;width:17px;
+  height:17px;border-radius:50%;color:#fff9e1;background:#a82d1e;line-height:17px;font-size:12px}
+#panel .replyPhoto .loafThumb {width:100%;height:auto}
+#panel button.paceSwitch {position:relative;display:flex;gap:9px;align-items:center;min-width:0;
+  background:#f9e5c1;border:2px solid #d7a66c;box-shadow:0 2px #c58a59;min-height:44px;height:auto;
+  color:#814227;line-height:1.35;font-size:15px;padding:6px 9px;border-radius:14px}
+#panel .paceSwitch[aria-pressed=true] {background:#e5efdc;color:#175439;box-shadow:0 2px #34705a;border-color:#71a582;opacity:1}
+.paceSwitch i {position:relative;border-radius:17px;width:40px;height:22px;flex:none;background:#946441}
+.paceSwitch i::before {content:"";position:absolute;inset:3px auto auto 3px;width:16px;height:16px;border-radius:50%;background:#fffce7}
+.paceSwitch[aria-pressed=true] i {background:#267153}
+.paceSwitch[aria-pressed=true] i::before {left:21px}
+#panel .postHelp,.mailQuote>p,.postReceipt p {font-size:14px;line-height:1.45;margin:0;color:#79422a;letter-spacing:-.03em;text-wrap:balance}
+#panel .postReceipt {padding:10px 8px 13px}
+#panel .postReceipt b {display:block;font-size:17px;margin:6px auto 1px}
+#panel .postReceipt p {font-size:13px}
+#panel .largeSeal {width:min(70%,215px,29dvh);height:auto;margin:auto;transform:rotate(-8deg)}
+.postPhoto {
+  position:absolute;top:7%;right:5%;width:min(21%,21dvh);padding:3px 3px 6px;transform:rotate(10deg);
+  background:white;border:1px solid #e4b67b;box-shadow:0 3px 5px #75461b42
+}
+.postPhoto::before {content:"";position:absolute;top:-5px;left:20%;width:57%;height:10px;background:#f1cc7bb0}
+#panel .postPhoto .loafThumb {width:100%;height:auto}
+#panel .mailQuote>p {margin:0 auto 9px;font-size:15px}
+#panel .collectGift img {width:30px;height:30px;object-fit:contain}
+#panel .shopNote:empty {display:none}
+@media(prefers-reduced-motion:no-preference) {
+  .delivered .largeSeal {animation:pressSeal .34s cubic-bezier(.16,.75,.26,1)}
+  @keyframes pressSeal {0% {opacity:0;transform:rotate(8deg) scale(1.35)} 68% {transform:rotate(-10deg) scale(.95)}}
+}
+@media(min-width:700px),(min-width:490px) and (max-height:560px) {
+  #panel[data-shop]:is([data-card=reply],[data-card=postmark]) {width:min(94vw,805px)}
+}
+@media(max-width:372px),(max-height:635px) {
+  #panel .inkSheet {gap:7px}
+  #panel .inkSlot {font-size:13px;padding:4px 2px}
+  #panel .mailQuote>p,#panel .postHelp,#panel .letterChoice,#panel .paceSwitch {font-size:13px}
+  .mailTo .guestFace,.mailTo .postalGlyph {width:43px;height:43px}
+  #panel .replyPhoto {max-width:52px}
+  .stationery {padding:8px}
+  .attach {font-size:12px;gap:4px}
+  .sealCount {font-size:14px;gap:8px}
+  #panel .inkSlot :is(.guestFace,.inkSeal) {width:min(85%,max(41px,9.5dvh))}
+  #panel[data-card=postcard] .shopInfo>.windowLink {font-size:14px;min-height:42px}
+}
+@media(min-width:490px) and (max-height:560px) {
+  #panel[data-card=seals] {width:min(95vw,690px)}
+  #panel .inkSheet {grid-template-columns:repeat(5,minmax(0,1fr))}
+  #panel .stationery {padding:4px 7px 7px}
+  #panel .letterChoice {padding:4px 6px;min-height:39px}
+  #panel .replyRow {margin:4px 0 6px;gap:4px}
+  #panel .attach {padding-top:4px}
+  #panel .replyPhoto {max-width:44px}
+  #panel .postReceipt {padding:5px 4px}
+  #panel .mailTo b,#panel .postReceipt b {font-size:15px}
+  #panel .postReceipt p {font-size:12px}
+  #panel .mailQuote>p {margin-bottom:4px}
+  #panel .shopInfo>.collectGift {font-size:14px;padding:4px}
+  #panel .mailTo .postalGlyph {width:34px;height:37px}
+}
+@media(max-width:325px),(min-width:490px) and (max-width:595px) and (max-height:560px) {
+  #panel .attach {font-size:11px;flex-wrap:wrap;justify-content:center}
+  #panel .replyPhoto {max-width:44px}
+  #panel .mailTo b {font-size:15px}
+  #panel .inkSlot b {font-size:10px}
+}
+
+/* The opaque night sky covers the paused village. Skip the full-size GL
+   and backdrop blur passes while only the road changes each frame. */
+main:has(> #panel[open][data-card=sleigh]) > :not(#panel) {visibility:hidden}
+#panel[data-card=sleigh]::backdrop {background:#18243d;-webkit-backdrop-filter:none;backdrop-filter:none}
+#panel[data-card=sleigh] {
+  padding:0;width:min(1110px,97vw);height:min(884px,96dvh);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);
+  background:#fff5da;border:3px solid #77381d;overflow:hidden
+}
+#panel[data-card=sleigh][open] {display:grid;grid-template-rows:minmax(0,1fr) auto}
+#panel[data-card=sleigh] h2 {position:absolute;width:1px;height:1px;margin:0;clip-path:inset(50%);overflow:hidden;padding:0}
+.sledView {position:relative;min-height:0;isolation:isolate;background:#365680}
+#snowRun {position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.sledHud {
+  position:absolute;display:flex;align-items:center;inset:12px 14px auto;gap:9px;pointer-events:none;
+  --cookie:50px
+}
+#panel .sledCookie {width:var(--cookie);height:var(--cookie);box-shadow:none;border:none;background:none;flex:none;padding:1px}
+#panel .sledCookie .sketch {width:96%}
+#panel .sledCookie:disabled {filter:brightness(.89)}
+#panel .sledCookie:focus-visible {outline-color:white;outline-offset:0}
+.addressTag,.chimeTag {
+  color:#793420;border-radius:14px;background:linear-gradient(145deg,#fffef0,#ffe5b4);font-size:16px;line-height:1.18;
+  border:2px solid #a25830;box-shadow:0 2px #833e26,inset 0 0 0 2px #fffaec;
+  display:flex;gap:7px;align-items:center;height:var(--cookie);padding:3px 13px 4px 4px
+}
+.addressTag {margin-right:auto;text-align:left}
+.addressTag span {display:block;font-size:13px;margin-top:2px;letter-spacing:-.035em}
+#panel .addressTag b,.chimeTag b {color:#78291a}
+.sledHud .guestFace {width:42px;height:auto;display:block}
+.chimeTag {border-radius:32px;gap:2px;font-size:18px;letter-spacing:-.045em}
+.chimeTag.gilded {background:linear-gradient(#fff49c,#ffc142)}
+.sledHud .chime {width:36px;height:36px}
+.miles {position:absolute;left:4%;right:4%;top:76px;max-width:620px;margin:auto;display:flex;gap:4px;pointer-events:none}
+.miles::before {content:"";position:absolute;inset:-2px;border-radius:9px;background:#162e53bd}
+.miles i {border-radius:7px;height:6px;flex:1;background:linear-gradient(#fff5ae,#f6b731);transform-origin:left}
+#sledBubble {position:absolute;left:50%;top:calc(18% + 35px);transform:translateX(-50%);white-space:nowrap;
+  padding:6px 12px;color:#6e2915;font-size:16px;font-weight:900;border:2px solid #ac5729;border-radius:45px;
+  background:#fff1a5;box-shadow:0 2px 0 #8e4025;pointer-events:none}
+#sledBubble.powder {color:#294a70;background:#f9fcff;border-color:#446591;box-shadow:0 2px 0 #4b5672}
+#steerPad {
+  padding:7px 10px 14px;background:radial-gradient(ellipse at 50% 10%,#fffef4,#ffe5be);
+  border-top:3px solid #ad6942;box-shadow:0 -3px #fff8ea;z-index:1
+}
+#nextBell {margin:0 0 6px;color:#67311b;font-size:15px;line-height:1.36;letter-spacing:-.04em;text-wrap:balance}
+.sledKeys,.lanes,.pickRoad {display:flex;align-items:stretch;justify-content:center;gap:9px;min-width:0}
+.sledKeys {max-width:620px;margin:auto}
+.lanes,.pickRoad,.sledKeys .shopActions {flex:1 1 0}
+#panel .sledKeys button {
+  margin:0;min-width:0;height:auto;min-height:49px;line-height:1.23;font-size:17px;letter-spacing:-.03em;
+  flex:1;gap:5px;padding:6px 8px;touch-action:manipulation
+}
+#panel .sledKeys button[data-do=glide] {flex:0 0 22%;white-space:normal;word-break:keep-all}
+#panel .skiLane {
+  border-radius:13px;background:#fff9e3;color:#843a1e;border:2px solid #b96c34;
+  box-shadow:0 3px #a0602a,inset 0 0 0 2px #fffef7
+}
+#panel .skiLane span {font-size:.7em}
+#panel .skiLane[data-lane="2"] span {order:1}
+#panel .skiLane[aria-pressed=true] {color:#fff9df;background:#24624c;box-shadow:0 2px #183a31,inset 0 0 0 2px #438960;border-color:#1d4734}
+#panel .skiLane[data-chime]::after {content:"";position:absolute;top:-4px;left:50%;margin-left:-6px;width:12px;height:7px;
+  background:#ffd347;border:1.5px solid #99511e;border-radius:9px 9px 5px 5px}
+#panel .roadSign {
+  background:linear-gradient(#347b62,#215742);color:#fff8d9;border:2px solid #173929;
+  box-shadow:inset 0 0 0 2px #67a686,0 3px #173929;border-radius:50px 14px 14px 50px
+}
+#panel .roadSign.swift {border-color:#34274d;background:linear-gradient(#775f98,#483768);box-shadow:inset 0 0 0 2px #a183c9,0 3px #34274d}
+#panel .roadSign.rightSign {border-radius:14px 50px 50px 14px}
+#panel .roadSign i {font-style:normal;font-weight:900;font-size:1.4em}
+#panel .rightSign i {order:1}
+#panel .roadSign b {display:block;color:white}
+#panel .roadSign small {font-size:.79em;font-weight:700;display:block;margin-top:1px}
+#panel .sledKeys button[data-do=handMail] {max-width:382px}
+#restCard {
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;background:linear-gradient(#122642aa,#152844e8);color:#fffefd;padding:10px;text-shadow:0 1px #1d2546
+}
+#restCard h3 {color:#ffedac;font-size:24px;margin:0}
+#restCard p {max-width:23em;margin:0;text-wrap:balance;font-size:15px}
+#restCard small {font-size:13px}
+#panel .paceSwitch:disabled {cursor:default}
+@media(max-width:585px),(max-height:530px) {
+  #panel[data-card=sleigh] {width:100vw;height:100dvh;
+    max-width:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right));
+    max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 4px);
+    border-width:2px;border-radius:15px}
+  .sledHud {inset:8px 7px auto;gap:5px;--cookie:44px}
+  .sledHud .guestFace {width:35px}
+  .sledHud .chime {width:30px;height:auto}
+  .addressTag {font-size:14px;gap:3px;padding:3px 9px 3px 3px}
+  .addressTag span {font-size:12px}
+  .chimeTag {padding-right:9px;font-size:16px}
+  .miles {top:62px}
+  #nextBell {font-size:13px}
+  .sledKeys,.lanes,.pickRoad {gap:6px}
+  #panel .sledKeys button {font-size:15px;padding:5px 4px}
+  #panel .sledKeys .skiLane {gap:2px}
+  #panel[data-steps] .skiLane span {display:none}
+}
+@media(max-width:350px) {
+  .sledHud {gap:2px;inset:7px 4px auto}
+  .addressTag {font-size:13px;padding-inline:1px 5px}
+  .addressTag span {font-size:11px}
+  .chimeTag {padding-inline:2px 6px;font-size:14px}
+  .sledHud .guestFace {width:28px}
+  .sledHud .chime {width:24px}
+  #steerPad {padding-inline:6px}
+  #panel .sledKeys button {font-size:13px}
+  #panel .sledKeys .roadSign {gap:3px}
+  #nextBell {font-size:12px}
+}
+@media(max-height:520px) {
+  .miles {top:53px;width:41%}
+  .sledHud {top:4px}
+  #panel .sledView .sledHud .addressTag,#panel .sledView .sledHud .chimeTag {height:38px}
+  #steerPad {padding-block:3px 8px}
+  #nextBell {margin-bottom:3px}
+  #panel .sledKeys button {min-height:42px;font-size:14px;line-height:1.18;padding-block:3px}
+  #restCard {gap:7px}
+  #restCard h3 {font-size:19px}
+  #restCard p {font-size:13px;max-width:28em}
+  #restCard small {font-size:12px}
+  #panel #restCard .paceSwitch {min-height:40px;font-size:14px}
+  #sledBubble {font-size:13px;padding:3px 8px}
+}
+@media(max-height:390px) and (min-width:490px) {
+  .miles {top:19px;left:130px;right:186px;width:auto}
+  .miles i {height:5px}
+  #panel .sledKeys {max-width:86vw}
+}
+@media(max-height:340px) {
+  #restCard {gap:4px}
+  #restCard p {line-height:1.3}
+}
+
+/* Give the two bottom actions room even when the gift is still unclaimed. */
+@media(max-width:699px) and (min-height:561px),(max-width:489px) {
+  #panel .postReceipt {
+    display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.1fr);
+    gap:3px 5px;align-items:center;padding:7px
+  }
+  #panel .largeSeal {grid-column:1;grid-row:1/4;width:min(100%,163px);justify-self:center}
+  .postPhoto {position:relative;grid-row:1;grid-column:2;right:auto;top:auto;margin:3px auto;
+    width:clamp(39px,10dvh,75px);padding:2px 3px 5px}
+  #panel .postReceipt b {grid-column:2;align-self:end;margin:0}
+  #panel .postReceipt p {grid-column:2;align-self:start;line-height:1.26;white-space:normal;font-size:12px}
+}
+@media(max-height:680px) and (max-width:699px) and (min-height:561px),(max-width:489px) and (max-height:660px) {
+  #panel[data-card=postmark] {--gap:7px;padding-block:11px 14px}
+  #panel .postReceipt {padding:4px}
+  #panel .postReceipt b {font-size:14px}
+  #panel .mailQuote>p {margin-bottom:5px;font-size:13px}
+  #panel .postPhoto {width:41px}
+  #panel .postReceipt p {font-size:11px}
+  #panel .shopInfo>.collectGift {min-height:42px;padding:4px;font-size:15px}
+}
+@media(min-width:490px) and (max-height:389px) {
+  #panel[data-card=seals] {--gap:6px;padding-block:6px 11px}
+  #panel[data-card=seals] .shopNote {margin-bottom:0;display:inline;font-size:12px}
+  #panel[data-card=seals] .sealCount {display:inline-flex;margin-left:10px;font-size:12px;gap:7px}
+  #panel .inkSlot {min-height:60px}
+  #panel .inkSlot :is(.guestFace,.inkSeal) {width:37px}
+}
+#panel .skiLane span {font-family:system-ui,sans-serif}
+#panel #restCard {pointer-events:none}
+#panel #restCard button {pointer-events:auto}
+#panel #restCard[hidden] {display:none}
+
+@media(min-width:700px) and (min-height:561px) {
+  #panel[data-shop][data-card=postbox] {width:min(94vw,550px,70dvh)}
+}
+@media(min-width:490px) and (max-height:560px) {
+  #panel .noteTile .miniPrint {aspect-ratio:2.2}
+}
+@media(max-width:489px) and (max-height:600px) {
+  #panel[data-card=reply] {--gap:8px}
+  #panel .mailTo .guestFace {width:39px;height:auto}
+  #panel .replyRow {margin:5px 0 8px;gap:5px}
+  #panel .replyPhoto {max-width:45px}
+  #panel .noteTile .miniPrint {aspect-ratio:1.62}
+}
+#panel .noteTile .stampedTag {background:#2c7059;color:white}
+#panel .noteTile .goldTag {background:#ffda79;color:#773319;border:1px solid #af501e}
+
+
+/* Orders and replies share a single slot in every shape of satchel. */
+#panel[open][data-card=bag] .mailLink.postPockets {
+  container-type:inline-size;border:0;padding:0;background:none;box-shadow:none;gap:7px
+}
+#panel[data-card=bag] .postPockets button {
+  min-width:0;flex:1;min-height:46px;height:auto;gap:5px;
+  padding:4px 6px;border:1.5px solid #b97542;border-radius:10px;background:#ffe6b9;
+  color:#753718;box-shadow:0 2px #c98954,inset 0 0 0 2px #fff7dc;line-height:1.24;
+  font-size:14px;letter-spacing:-.04em;word-break:keep-all
+}
+#panel .postPockets button span {flex:0 1 auto;text-align:center}
+#panel .postPockets button small {display:block;margin-top:2px;font-size:12px;letter-spacing:-.035em}
+#panel[data-card=bag] .postPockets .replyPocket {
+  background:#e0efdc;border-color:#428060;box-shadow:0 2px #396449,inset 0 0 0 2px #fffcef;
+  color:#195436
+}
+.postPockets svg {fill:none;stroke:currentColor;stroke-width:2.4;width:25px;flex:none;stroke-linejoin:round}
+@container (max-width:305px) {
+  #panel[data-card=bag] .postPockets button {font-size:13px;padding-inline:3px;gap:3px}
+  #panel[data-card=bag] .postPockets :is(img,svg) {width:22px;height:24px}
+  #panel[data-card=bag] .postPockets button small {font-size:11px}
+}
+@container (max-width:247px) {
+  #panel[data-card=bag] .postPockets :is(img,svg) {display:none}
+}
 </style>
 </head>
 <body>
@@ -2596,7 +2928,7 @@ dialog .ingredient {color:#663721}
   <canvas id="titleScene" aria-hidden="true"></canvas>
   <div id="loading" role="status">치즈냥의 눈 마을을 준비하고 있어요…</div>
   <div id="game" hidden>
-    <canvas id="scene" tabindex="-1" aria-label="눈꽃 마을. 길을 드래그하고 가까이에서 상호작용 버튼을 누르세요. 키보드는 방향키나 WASD로 이동하고 E로 상호작용합니다. 가방 I, 지도 M, 도감 B, 빵집 쇼윈도 V."></canvas>
+    <canvas id="scene" tabindex="-1" aria-label="눈꽃 마을. 길을 드래그하고 가까이에서 상호작용 버튼을 누르세요. 키보드는 방향키나 WASD로 이동하고 E로 상호작용합니다. 가방 I, 지도 M, 도감 B, 빵집 쇼윈도 V, 썰매 우편길 R."></canvas>
     <canvas id="overlay" aria-hidden="true"></canvas>
     <div id="markers"></div><div id="shopLine" aria-hidden="true" hidden></div>
     <div id="hud">
@@ -3773,6 +4105,7 @@ function finishLetter(code) {
 function mailButton() {
   if(!profile.deliveries) return '<p>재료를 고르면 방향을 알려 드려요.</p>';
   const order=accepted();
+  if(profile.exhibit.letters.length) return sleighMail.pockets(order);
   const label=order?'주문 · '+order.flavour:'이웃의 주문 편지';
   return button('mail',pic('flat_mail')+'<span>'+label+'</span><small>우표 '+profile.post.stamps+'장</small><b aria-hidden="true">›</b>','mailLink');
 }
@@ -6196,16 +6529,19 @@ function postbox(focus='') {
   const box=profile.exhibit;
   const tiles=postcards.map((card,i)=>{
     const letter=received(i),chosen=box.aim===i;
-    const badge=letter?letter.open?'': '새 글':chosen?'안내 중':'';
+    const seal=profile.sleigh.seals[i],gold=seal?.best>=sleighMail.goldAt;
+    const badge=letter?!letter.open?'새 글':profile.sleigh.runs[i]?'배달 중':gold?'금테':seal?'소인':'':chosen?'안내 중':'';
+    const tag=letter?.open&&seal?(gold?' class="goldTag"':' class="stampedTag"'):'';
     const title=letter?card.name:visitors[i].name;
     const mark=letter?printMarkup(i):motif(100+i,'guestFace');
-    const status=letter?(letter.open?'엽서 읽기':'새 엽서'):chosen?'안내 중':'힌트 보기';
-    return button('note'+i,mark+'<span>'+title+'</span>'+(badge?'<b>'+badge+'</b>':!letter?'<small>힌트</small>':''),
+    const status=letter?(letter.open?'엽서 읽기'+(badge?', '+badge:''):'새 엽서'):chosen?'안내 중':'힌트 보기';
+    return button('note'+i,mark+'<span>'+title+'</span>'+(badge?'<b'+tag+'>'+badge+'</b>':!letter?'<small>힌트</small>':''),
       'noteTile'+(letter?' signed':'')+(chosen?' wanted':''),'aria-label="'+visitors[i].name+' · '+card.name+' · '+status+'"');
   }).join('');
   shopDialog('postbox','손님 엽서첩',shopNote('<b>'+box.letters.length+' / 9</b>　'+
     (box.letters.length===9?'쇼윈도의 불빛을 모두 켰어요!':'손님을 누르면 전시 힌트를 볼 수 있어요.'))+
-    '<div class="mailRack">'+tiles+'</div>'+button('backShelf','쇼윈도로','secondary'),focus);
+    '<div class="mailRack">'+tiles+'</div><div class="shopActions mailFoot">'+button('backShelf','쇼윈도로','secondary')+
+    sleighMail.bookButton()+'</div>',focus);
 }
 function readLetter(i) {
   if(!indexCard(i)) return;
@@ -6227,7 +6563,8 @@ function readLetter(i) {
     almost?'이 전시라면 손님이 찾아올 거예요!':aim?'쇼윈도에 이 힌트를 표시 중이에요.':'힌트를 켜면 조합이 맞을 때 이 손님부터 와요.';
   const act=show?(same?button('backShelf','쇼윈도 보기'):button('recall','다시 전시')):button('aimFor',aim?'힌트 끄기':'힌트 켜기');
   shopDialog('postcard',card.name,'<div class="shopGrid"><div class="shopHero">'+pic+'</div><div class="shopInfo">'+
-    info+shopNote(guide)+shopPair(button('postbox','엽서첩','secondary')+act)+'</div></div>');
+    info+shopNote(guide)+(show?sleighMail.replyButton(i):'')+
+    shopPair(button('postbox','엽서첩','secondary')+act)+'</div></div>');
 }
 function returnShelf() {
   if(modal==='shopDetail') {chooseWork(choosing,'closer',pickPage);return true;}
@@ -6314,12 +6651,1002 @@ function shopShortcut(e) {
   return false;
 }
 
+// Christmas sleigh mail. A letter is the ticket, and a delivery number
+// points back to the actual iced loaf. No copied designs, canvases, timers
+// or screen coordinates go in the save.
+const mailCards=['seals','reply','sleigh','postmark'];
+const sleighMail=(()=>{
+  const goldAt=5;
+  // Each pair is what Cheese Cat writes and what this particular guest says.
+  const addresses=[
+    ['고양이 빵집',
+      ['집에 갈 때까지 불을 켜 둘게.','저기야! 눈 오는 밤에도 이 창문은 바로 찾을 수 있어.'],
+      ['내일은 같이 발자국을 찍자.','먼저 나와서 기다릴게. 나란히 두 줄로 찍어 보자!']],
+    ['쌍둥이 오두막',
+      ['동생 몫엔 꼬리를 그려 뒀어.','동생이 자기 빵을 한눈에 알아봤어. 꼬리부터 먹더라!'],
+      ['다음엔 코 자국도 남겨 줘!','둘이서 창문에 하트를 그렸어. 우리 코로 말이야.']],
+    ['딸기잼 온실',
+      ['첫 딸기는 너랑 반씩 먹을래.','가장 큰 딸기에 빨간 리본을 묶어 놨어. 우리 거야!'],
+      ['딸기꽃이 피면 보러 갈게.','창가에 의자 두 개를 뒀어. 여기서 봄을 기다리자.']],
+    ['머핀역',
+      ['다음 막차는 나랑 같이 타자.','맨 앞 칸 창가에 두 자리! 승차권도 받아 왔어.'],
+      ['첫눈 오는 날 또 걸으러 가자.','다음 역이 빵집이라면, 매일 막차를 놓쳐도 좋겠다!']],
+    ['별 우체통',
+      ['네 별 우표를 앞치마에 달았어.','일할 때마다 별이 반짝이겠네. 나도 가방에 달래!'],
+      ['편지마다 별을 하나 그려 줄게.','아홉 장이면 별자리 하나가 되겠다. 첫 별은 여기!']],
+    ['치즈 풍차',
+      ['마을 한 바퀴, 나도 데려가 줘.','풍차 날개 그림자가 제일 길어질 때 여기서 만나자.'],
+      ['세 지붕 닮은 빵을 더 구울게.','다음엔 풍차 모양도 어때? 날개는 내가 잘라 줄게!']],
+    ['목도리 벤치',
+      ['목도리 끝에 방울을 달아 볼까?','고개를 돌릴 때마다 딸랑! 겨울 내내 캐럴을 듣겠어.'],
+      ['남은 털실로 장갑도 뜨자.','네 앞발에 맞게 떴어. 발톱이 나올 구멍도 있어!']],
+    ['달빛 관람차',
+      ['다음엔 맨 위에서 별을 세자.','한 바퀴론 다 못 세겠어. 한 번만 더 같이 타자!'],
+      ['초콜릿을 녹여 밤하늘을 그렸어.','여기 작은 초승달은 내가 그릴게. 우유 한 방울이면 돼.']],
+    ['성탄 트리 집',
+      ['화관에 달 리본을 가져왔어.','맨 위에 매달았어. 썰매에서도 보일 만큼 예쁘지?'],
+      ['오늘은 네 썰매도 쉬게 해 줘.','그래, 오늘 밤은 네가 산타야. 메리 크리스마스, 치즈냥!']]
+  ];
+  // One unit is the gap between two rows. Every steered route has at
+  // least nine bells. The fork is one clear gap beyond the final row.
+  const roads=[
+    {name:'첫눈 언덕',rows:3,seconds:1.85},
+    {name:'솔방울 숲',rows:3,seconds:2.1},
+    {name:'얼음 호수',rows:5,seconds:1.25},
+    {name:'등불 마을',rows:3,seconds:2},
+    {name:'별빛 다리',rows:5,seconds:1.2}
+  ];
+  const isFast=k=>k===2||k===4;
+  const section=run=>run.path.at(-1)||0;
+  const segment=run=>roads[section(run)];
+  const sumRows=path=>path.reduce((n,k)=>n+roads[k].rows,roads[0].rows);
+  const stopped=run=>run.at>=segment(run).rows+1;
+  const finished=run=>stopped(run)&&run.path.length===2;
+  const box=()=>profile.sleigh;
+  const tally=()=>box().seals.filter(Boolean).length;
+  const name=i=>visitors[i].name;
+  const triple=n=>Number.isInteger(n)&&n>=0&&n<3;
+  function routes(i,leg) {
+    const slow=leg?3:1;
+    return (i+leg)%2?[slow+1,slow]:[slow,slow+1];
+  }
+  function course(i,k) {
+    // A repeatable slalom. The two tracks beyond each fork differ in
+    // pacing, hazards and scenery. A snowbank never blocks a bell.
+    const first=[[0,1,2],[2,1,0],[1,0,2],[1,2,0],[0,2,1],[2,0,1],[0,2,0],[2,0,2],[1,2,1]];
+    const slalom=first[(i+2*k)%9];
+    return Array.from({length:roads[k].rows},(_,n)=>{
+      const bell=n<3?slalom[n]:(slalom[2]+(n-2)*(i%2?1:2))%3;
+      const drift=k===0?n===2:isFast(k)?n!==0:n===1;
+      return {bell,snow:drift?(bell+1+(i+n+k)%2)%3:-1};
+    });
+  }
+  function clean(s,raw) {
+    const data={drafts:[],runs:[],seals:[],steps:raw?.steps===true,last:-1};
+    for(let i=0;i<postcards.length;i++) {
+      const letter=received(i,s.exhibit),owns=no=>Number.isSafeInteger(no)&&no>0&&letter?.ids.includes(no);
+      const check=(v,complete)=>{
+        if(!owns(v?.no)||(v.word!==0&&v.word!==1)||!Array.isArray(v.path)||
+            v.path.length>2||(complete&&v.path.length!==2)||
+            !v.path.every((k,j)=>routes(i,j).includes(k))) return null;
+        const {no,word,bells}=v,path=v.path.slice();
+        const road=segment(v),at=complete?road.rows+1:v.at;
+        if(!Number.isFinite(at)||at<0||at>road.rows+1) return null;
+        const passed=sumRows(path)-road.rows+Math.min(road.rows,Math.floor(at));
+        if(!Number.isInteger(bells)||bells<0||bells>passed) return null;
+        if(!complete) return {no,word,path,bells,at,lane:triple(v.lane)?v.lane:1};
+        const best=Number.isInteger(v.best)&&v.best>=bells&&v.best<=13?v.best:bells;
+        const gift=best>=goldAt&&owns(v.gift)?v.gift:0;
+        return {no,word,path,bells,best,gift,taken:!!gift&&v.taken===true};
+      };
+      const active=check(raw?.runs?.[i],false),d=raw?.drafts?.[i];
+      data.drafts.push(!active&&owns(d?.no)&&(d.word===0||d.word===1)?{no:d.no,word:d.word}:null);
+      data.runs.push(active);
+      data.seals.push(check(raw?.seals?.[i],true));
+    }
+    data.last=indexCard(raw?.last)&&data.runs[raw.last]?raw.last:data.runs.findIndex(Boolean);
+    return data;
+  }
+  function ingredient(no) {
+    const [p]=windowWorks([no]);
+    return Number(getRecipe(p.code).key.at(-1));
+  }
+  let guest=-1,draft=null,ride=null;
+  const runNow=()=>box().runs[guest];
+  const stepping=()=>reduceMotion.matches||box().steps;
+  function complete() {
+    const run=runNow();
+    if(!run||!finished(run)) return;
+    const {no,word,path,bells}=run,old=box().seals[guest];
+    const best=Math.max(old?.best||0,bells);
+    // Tie the parcel to the loaf on the first gold envelope. A second
+    // journey can't change it, spend it or award it twice.
+    const gift=old?.gift||(bells>=goldAt?no:0);
+    box().seals[guest]={no,word,path,bells,best,gift,taken:old?.taken||false};
+    box().runs[guest]=null;
+    box().last=box().runs.findIndex(Boolean);
+    ride=null;save();
+    const nine=!old&&tally()===9;
+    cue(nine?49:!old?.gift&&gift?47:46,'courier');
+    souvenir(nine?'아홉 소인을 다 모았어요!':!old?'첫 소인을 받았어요!':best>old.best?'방울 최고 기록!':'답장이 도착했어요!');
+  }
+  function claim() {
+    const m=box().seals[guest];
+    if(!m?.gift||m.taken) return;
+    const item=ingredient(m.gift);
+    if(profile.bag[item]>=9) {
+      cue(10);souvenir('가방이 가득 차서 소인첩에 보관했어요.');return;
+    }
+    profile.bag[item]++;profile.visited|=1<<item;m.taken=true;
+    near=nearest();save();refreshHud();cue(18+item,'pickup');
+    souvenir(names[item]+' 한 개를 가방에 담았어요.');
+  }
+  // A scalloped handstamp with the guest's own motif. The ink and foil
+  // are drawn at display time, so an album takes only a few bytes per slot.
+  function sealArt(canvas,i,gold) {
+    const g=canvas.getContext('2d'),color=postcards[i].color;
+    g.translate(canvas.width/2,canvas.height/2);
+    g.scale(canvas.width/200,canvas.height/200);
+    function ring(r,fill,ink='',w=1) {
+      g.beginPath();g.arc(0,0,r,0,Math.PI*2);
+      if(fill) {g.fillStyle=fill;g.fill();}
+      if(ink) {g.strokeStyle=ink;g.lineWidth=w;g.stroke();}
+    }
+    const edge=g.createLinearGradient(-76,-72,56,80);
+    ['#b45614','#ffdb5d','#fff8b3','#f9ad24','#b05718','#ffce39'].forEach((c,j)=>edge.addColorStop(j/5,c));
+    const rim=gold?edge:color;
+    for(let j=0;j<28;j++) {
+      g.rotate(Math.PI/14);g.save();g.translate(0,-86);ring(11,rim);g.restore();
+    }
+    ring(89,rim);ring(84,'#fff9df',gold?'#aa501d':color,2);
+    ring(78,color);ring(59,'#fff8df',rim,5);
+    g.setLineDash([3,4]);ring(53,null,color,1.7);g.setLineDash([]);
+    for(const a of [-1,1]) {
+      g.save();g.translate(a*69,0);g.drawImage(sugarTile(4),-10,-10,20,20);g.restore();
+    }
+    g.fillStyle='#fffbe0';g.textAlign='center';g.textBaseline='middle';
+    g.font='900 14px system-ui,sans-serif';
+    for(const [side,text] of [[-1,addresses[i][0]],[1,name(i)+' 우편소']]) {
+      Array.from(text).forEach((ch,j)=>{
+        g.save();g.rotate(-side*(j-(text.length-1)/2)*.259);
+        g.fillText(ch,0,side*68);g.restore();
+      });
+    }
+    g.drawImage(sugarTile(i+6),-45,-45,90,90);
+  }
+  function impression(i,large=false) {
+    const gold=box().seals[i].best>=goldAt;
+    return '<canvas data-seal="'+i+'" width="320" height="320" class="inkSeal'+(large?' largeSeal':'')+
+      '" role="img" aria-label="'+name(i)+'의 '+visitors[i].gift+(gold?' 금테':'')+' 소인"></canvas>';
+  }
+  function showPage(page,title,html,focus='') {
+    shopDialog(page,title,html,focus);
+    for(const c of panel.querySelectorAll('canvas[data-seal]')) {
+      const i=Number(c.dataset.seal);sealArt(c,i,box().seals[i].best>=goldAt);
+    }
+  }
+  const envelope='<svg aria-hidden="true" viewBox="0 0 32 28"><path d="M3 5H29V24H3ZM3 6L16 16L29 6M4 23L12 14M28 23L20 14"/><circle cx="16" cy="15" r="3.5"/></svg>';
+  const bookButton=()=>button('seals',envelope+'소인첩 '+tally()+'/9','windowLink','aria-keyshortcuts="R"');
+  function replyButton(i) {
+    const title=box().runs[i]?'썰매 이어 타기':box().seals[i]?'기념 소인 보기':'썰매로 답장하기';
+    return button('reply',envelope+title,'windowLink','aria-keyshortcuts="R"');
+  }
+  // Share one row with the order letter once the first postcard arrives.
+  // This keeps a parked ride reachable from the bag while carrying a loaf.
+  function pockets(order) {
+    const gifts=box().seals.filter(m=>m?.gift&&!m.taken).length;
+    const state=box().last>=0?name(box().last)+'에게 이어서':gifts?'받을 선물 '+gifts+'개':'소인 '+tally()+'/9';
+    const orders=order?order.flavour:'주문 편지';
+    const stock=(order?'주문 · ':'')+'우표 '+profile.post.stamps+'장';
+    return '<div class="mailLink postPockets">'+
+      button('mail',pic('flat_mail')+'<span>'+orders+'<small>'+stock+'</small></span>','orderPocket',
+        'aria-label="이웃의 주문 편지, '+orders+', '+stock+'"')+
+      button('seals',envelope+'<span>썰매 우편길<small>'+state+'</small></span>','replyPocket','aria-keyshortcuts="R"')+'</div>';
+  }
+  let returnTo='',fromLetter=false;
+  function album(focus='') {
+    fromLetter=false;
+    const n=tally(),gold=box().seals.filter(m=>m?.best>=goldAt).length;
+    const list=postcards.map((v,i)=>{
+      const mark=box().seals[i],ongoing=box().runs[i],letter=received(i);
+      const parcel=mark?.gift&&!mark.taken;
+      const hint=ongoing?'이어서':parcel?'선물':mark?'':box().drafts[i]?'쓰는 중':letter?letter.open?'답장':'새 엽서':'힌트';
+      const state=ongoing?'답장 배달 이어 타기':parcel?'재료 선물 받기':mark?
+        visitors[i].gift+(mark.best>=goldAt?' 금테':'')+' 소인 보기':hint;
+      const face=mark?impression(i):motif(100+i,'guestFace');
+      return button('seal'+i,face+'<span>'+name(i)+'</span>'+(hint?'<b>'+hint+'</b>':''),
+        'inkSlot'+(letter?' sent':'')+(mark?' stamped':''),'aria-label="'+name(i)+' · '+state+'"');
+    }).join('');
+    const tip=!profile.exhibit.letters.length?'쇼윈도에 전시한 빵을 보고 손님이 엽서를 보내요.':
+      n===9?gold===9?'아홉 손님의 금테 소인을 모두 모았어요!':'아홉 집에 답장 도착! 다시 달려 금테에 도전해요.':
+      '엽서에 답장하면 손님의 소인이 찍혀요.';
+    const j=box().last;
+    const resume=j>=0?button('resumeMail',name(j)+'에게 이어서','primary'):button('counter','쇼윈도','secondary');
+    showPage('seals','썰매 우편길',shopNote(tip)+'<div class="sealCount"><b>기념 소인 '+n+'/9</b><span>금테 '+gold+'/9</span></div>'+
+      '<div class="inkSheet">'+list+'</div>'+shopPair(button('postbox','엽서첩','paperLink')+resume),focus);
+  }
+  function newDraft(i) {
+    const ids=received(i).ids,mark=box().seals[i];
+    guest=i;
+    draft=box().drafts[i]||{no:mark?.no||ids.find(Boolean),word:mark?1-mark.word:0};
+    compose();
+  }
+  function select(i,direct=false) {
+    if(!indexCard(i)) return;
+    guest=i;fromLetter=direct;
+    if(!received(i)?.open) return readLetter(i);
+    if(runNow()) return mount(true);
+    if(box().seals[i]) return souvenir();
+    newDraft(i);
+  }
+  function speedSwitch() {
+    return button('stepMode','<i aria-hidden="true"></i><span>'+
+      (reduceMotion.matches?'동작 줄이기 · 한 칸씩':'한 칸씩 이동')+'</span>','paceSwitch',
+      'aria-pressed="'+stepping()+'"'+(reduceMotion.matches?' disabled':''));
+  }
+  function directionsText() {
+    return stepping()?'방울 쪽으로 옮긴 뒤 ‘한 칸’이나 E를 눌러요.':
+      '좌우로 밀거나 ← →로 방울을 모아요. 눈더미에 닿으면 잠깐 느려져요.';
+  }
+  function compose(focus='') {
+    const i=guest,stamp=box().seals[i],stop=addresses[i];
+    const pics=windowWorks(received(i).ids).filter(Boolean);
+    const pieces=pics.map(p=>button('photo'+p.no,counterCanvas(p.no),'replyPhoto',
+      'aria-pressed="'+(p.no===draft.no)+'" aria-label="'+p.no+'번째 '+pieceName(p)+' 사진 붙이기"')).join('');
+    const options=[0,1].map(j=>button('word'+j,stop[j+1][0],'letterChoice',
+      'aria-pressed="'+(draft.word===j)+'"')).join('');
+    const bonus=stamp?.gift?'최고 기록은 방울 '+stamp.best+'개예요.':
+      '방울 '+goldAt+'개면 금테와 '+names[ingredient(draft.no)]+' 선물!';
+    const card='<section class="stationery"><div class="mailTo">'+motif(100+i,'guestFace')+
+      '<div><b>'+name(i)+'에게</b><span>'+stop[0]+'</span></div>'+motif(6+i,'postalGlyph')+'</div>'+
+      '<div class="replyRow" role="group" aria-label="답장 한 줄 선택">'+options+'</div>'+
+      '<div class="attach"><span>'+(pics.length>1?'사진 고르기':'동봉한 사진')+'</span>'+
+      '<div role="group" aria-label="전시한 빵 사진 한 장">'+pieces+'</div></div></section>';
+    const start=shopPair(button('mailBack','뒤로','paperLink')+button('setOff','썰매 출발','primary'));
+    const guide=shopNote('<b>'+(stamp?'새 답장으로 다시 달려요':'방울을 놓쳐도 소인은 받아요')+'</b><br>'+bonus);
+    showPage('reply','답장 쓰기','<div class="shopGrid"><div class="shopHero">'+card+
+      '</div><div class="shopInfo">'+guide+speedSwitch()+'<p class="postHelp">'+directionsText()+'</p>'+start+'</div></div>',focus);
+  }
+  function souvenir(message='') {
+    const m=box().seals[guest],a=addresses[guest],say=a[m.word+1],gold=m.best>=goldAt;
+    const [picture]=windowWorks([m.no]),item=m.gift?ingredient(m.gift):-1;
+    const header='<div class="postReceipt'+(message?' delivered':'')+'">'+impression(guest,true)+
+      '<div class="postPhoto" aria-label="동봉한 '+pieceName(picture)+' 사진" role="img">'+counterCanvas(m.no)+'</div>'+
+      '<b>'+a[0]+'</b><p>'+m.path.map(k=>roads[k].name).join(' → ')+'</p></div>';
+    const stats='<div class="sealCount"><b>방울 '+m.bells+'개</b><span>최고 '+m.best+'개'+(gold?' · 금테':'')+'</span></div>';
+    const quote='<div class="mailQuote"><p>“'+say[0]+'”</p>'+echoGuest(guest,name(guest)+'의 인사',say[1])+'</div>';
+    const tip=message||(gold?'':('방울 '+goldAt+'개를 모으면 소인에 금테가 생겨요.'));
+    const claimable=item!==-1&&!m.taken;
+    const gift=claimable?button('claimGift',pic(icons[item])+names[item]+' 선물 받기','paperLink collectGift'):'';
+    const end=shopPair(button('retryMail','다시 쓰기','secondary')+button('seals','소인첩 '+tally()+'/9','primary'));
+    const note=shopNote(tip+(m.taken&&!message?names[item]+' 선물을 받았어요.':''));
+    showPage('postmark',name(guest)+'의 기념 소인','<div class="shopGrid"><div class="shopHero">'+header+stats+
+      '</div><div class="shopInfo">'+quote+note+gift+end+'</div></div>');
+  }
+  // A ride lives in the existing dialog. The village clock stays frozen.
+  // No input is required on a timer at a fork or at the recipient's door.
+  const phase=()=>ride.paused?'rest':!stopped(runNow())?'run':finished(runNow())?'door':'fork';
+  const lineKeys=['Digit1','Digit2','Digit3'];
+  function begin() {
+    if(!draft||runNow()) return;
+    box().runs[guest]={...draft,path:[],bells:0,at:0,lane:1};
+    box().drafts[guest]=draft=null;
+    mount(false);
+  }
+  function mount(resuming) {
+    const run=runNow();
+    box().last=guest;
+    const [piece]=windowWorks([run.no]);
+    const tools=button('mailSound',sketch(enabled?'sound':'mute'),'sledCookie','id="mailSound" aria-label="소리" aria-pressed="'+enabled+'"')+
+      button('mailPause',sketch('pause'),'sledCookie','id="mailPause" aria-label="썰매 일시정지" aria-keyshortcuts="P"');
+    show('sleigh','썰매 우편길 · '+name(guest)+'에게',
+      '<div class="sledView"><canvas id="snowRun" role="img" aria-label="눈길을 달리는 치즈냥의 썰매" aria-describedby="nextBell"></canvas>'+
+      '<div class="sledHud"><div class="addressTag">'+motif(100+guest,'guestFace')+
+      '<div><b>'+name(guest)+'에게</b><span id="sledWhere"></span></div></div>'+
+      '<div class="chimeTag">'+motif(10,'chime')+'<b id="chimes"></b></div>'+tools+'</div>'+
+      '<div class="miles" aria-hidden="true"><i></i><i></i><i></i></div>'+
+      '<div id="sledBubble" hidden></div><div id="restCard" hidden></div></div>'+
+      '<div id="steerPad"></div><span role="status" aria-live="polite" aria-atomic="true" class="spoken" id="sledVoice"></span>',false);
+    const canvas=$('snowRun');
+    ride={canvas,ctx:canvas.getContext('2d'),x:run.lane,rows:course(guest,section(run)),paused:resuming&&!stopped(run),
+      t:0,slow:0,pop:0,lean:0,ignore:true,paint:true,drag:null,photo:pocketPlate(piece,img=>{
+        if(ride?.canvas===canvas) {ride.photo=img;ride.paint=true;}
+      })};
+    hookSwipe(canvas);
+    save();stage();
+    if(!ride.paused) cue(9,'courier');
+  }
+  function tracking() {
+    const run=runNow(),n=run.path.length;
+    const amount=run.at/(segment(run).rows+1);
+    ride.miles.forEach((v,j)=>v.style.transform='scaleX('+(j<n?1:j>n?0:amount)+')');
+  }
+  function nextHint() {
+    const run=runNow(),row=ride.rows[Math.floor(run.at)];
+    if(!row) return run.path.length===2?'곧 '+name(guest)+'의 집이에요.':'곧 갈림길이에요.';
+    return '다음 방울은 '+positions[row.bell]+(row.snow<0?'':' · 눈더미는 '+positions[row.snow]);
+  }
+  function announce(message='') {
+    const run=runNow(),pad=$('steerPad'),k=phase(),turn=stepping();
+    const goal=run.bells>=goldAt;
+    $('chimes').textContent=run.bells+(goal?'':'/'+goldAt);
+    $('chimes').parentElement.classList.toggle('gilded',goal);
+    $('sledWhere').textContent=k==='door'?addresses[guest][0]:segment(run).name;
+    const spoken=$('sledVoice');
+    if(k==='run') {
+      const row=ride.rows[Math.floor(run.at)];
+      for(const b of pad.querySelectorAll('[data-lane]')) {
+        const j=Number(b.dataset.lane);
+        b.setAttribute('aria-pressed',j===run.lane);
+        b.toggleAttribute('data-chime',row?.bell===j);
+      }
+      const how=turn?nextHint():'좌우로 밀기 · ← →';
+      $('nextBell').textContent=message&&turn?message+' · '+how:how;
+      spoken.textContent=message+' 방울 '+run.bells+'개. 현재 '+positions[run.lane]+'. '+nextHint();
+    } else {
+      spoken.textContent=k==='rest'?'썰매가 쉬고 있어요.':$('nextBell').textContent;
+    }
+    ride.paint=true;
+  }
+  function stage() {
+    // Some mobile Back gestures cannot be cancelled. Restore the paused
+    // page even if the platform has already closed the native dialog.
+    if(!panel.open) panel.showModal();
+    const k=phase(),run=runNow(),turn=stepping(),pad=$('steerPad'),rest=$('restCard');
+    const road=segment(run);
+    panel.dataset.sled=k;
+    panel.toggleAttribute('data-steps',turn);
+    ride.drag=null;ride.ignore=true;ride.paint=true;
+    ride.pop=ride.lean=0;ride.x=run.lane;
+    $('sledBubble').hidden=true;
+    $('snowRun').setAttribute('aria-label',road.name+'에서 '+addresses[guest][0]+'까지, '+(run.path.length+1)+'번째 구간');
+    $('mailPause').disabled=k==='rest';
+    $('mailSound').disabled=k==='rest';
+    rest.hidden=k!=='rest';
+    rest.innerHTML='';
+    let tip='',buttons='';
+    if(k==='rest') {
+      tip='이어서 달리거나 소인첩에 남길 수 있어요.';
+      rest.innerHTML='<h3>눈길에서 잠깐 쉬어요</h3><p>'+directionsText()+'</p>'+speedSwitch()+
+        '<small>'+(autosave?'여기까지 저장했어요.':'저장이 꺼져 있어 이 창에서만 이어 갈 수 있어요.')+'</small>';
+      buttons=shopPair(button('park','소인첩','secondary')+button('roll','계속하기','primary'));
+    } else if(k==='fork') {
+      tip=(run.path.length?'두 번째':'첫 번째')+' 갈림길 · 좌우로 밀거나 길을 고르세요';
+      buttons='<div class="pickRoad">'+routes(guest,run.path.length).map((id,dir)=>{
+        const r=roads[id],pace=turn?(isFast(id)?'다섯 칸':'세 칸'):(isFast(id)?'빠르게':'천천히');
+        const arrow=dir?'→':'←';
+        return button('road'+dir,'<i aria-hidden="true">'+arrow+'</i><span><b>'+r.name+'</b><small>'+pace+' · 방울 '+r.rows+'개</small></span>',
+          'roadSign'+(dir?' rightSign':'')+(isFast(id)?' swift':''),'aria-keyshortcuts="Arrow'+(dir?'Right':'Left')+'"');
+      }).join('')+'</div>';
+    } else if(k==='door') {
+      tip=addresses[guest][0]+' 도착 · 방울 '+run.bells+'개';
+      buttons=button('handMail',name(guest)+'에게 답장 건네기','primary','aria-keyshortcuts="E"');
+    } else {
+      buttons='<div class="lanes" role="group" aria-label="썰매 위치">'+positions.map((label,j)=>
+        button('lane'+j,'<span>'+['◀︎','●','▶︎'][j]+'</span>'+label,'skiLane','data-lane="'+j+'" aria-label="'+label+'" aria-keyshortcuts="'+(j+1)+'"')).join('')+'</div>'+
+        (turn?button('glide','한 칸','primary','aria-label="한 칸 이동" aria-keyshortcuts="E"'):'');
+    }
+    pad.innerHTML='<p id="nextBell">'+tip+'</p><div class="sledKeys">'+buttons+'</div>';
+    ride.miles=Array.from(panel.querySelectorAll('.miles i'));
+    tracking();announce();redraw();
+    $('heading').focus({preventScroll:true});
+  }
+  function switchPace() {
+    if(reduceMotion.matches) return;
+    box().steps=!box().steps;save();
+    if(modal==='reply') compose('stepMode');
+    else if(phase()==='rest') {
+      stage();restFocus();
+    }
+  }
+  function restFocus() {
+    panel.querySelector('[data-do=stepMode]:enabled')?.focus({preventScroll:true});
+  }
+  function pauseMail() {
+    if(!ride||ride.paused) return;
+    ride.paused=true;save();stage();
+  }
+  function resumeRide() {
+    if(!ride?.paused) return;
+    ride.paused=false;stage();cue(5);
+  }
+  function park() {
+    ride=null;save();album('seal'+guest);
+  }
+  function chooseRoad(dir) {
+    if(phase()!=='fork') return;
+    const run=runNow();
+    run.path.push(routes(guest,run.path.length)[dir]);
+    run.lane=1;run.at=0;
+    ride.rows=course(guest,section(run));ride.slow=0;
+    save();stage();cue(9,'courier');
+  }
+  function steer(lane) {
+    const run=runNow();
+    if(phase()!=='run'||!triple(lane)||run.lane===lane) return;
+    run.lane=lane;
+    if(stepping()) ride.x=lane;
+    announce();
+  }
+  function hookSwipe(c) {
+    c.onpointerdown=e=>{
+      if(!ride||!['run','fork'].includes(phase())||!e.isPrimary||e.button!==0) return;
+      c.setPointerCapture(e.pointerId);
+      ride.drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+    };
+    c.onpointermove=e=>{
+      const drag=ride?.drag;
+      if(!drag||drag.id!==e.pointerId) return;
+      const delta=e.clientX-drag.x,step=limit(c.clientWidth*.135,34,80);
+      if(phase()==='fork') {
+        // Stage changes clear drag, so a gesture used to catch a last bell
+        // cannot select a road. Only a fresh horizontal sweep can do that.
+        if(Math.abs(delta)>step&&Math.abs(delta)>Math.abs(e.clientY-drag.y)*1.35)
+          chooseRoad(delta<0?0:1);
+        return;
+      }
+      const shift=Math.trunc(delta/step);
+      if(shift) {
+        const lane=limit(runNow().lane+shift,0,2);
+        steer(lane);
+        drag.x=lane===1?drag.x+shift*step:e.clientX;
+      }
+    };
+    c.onpointercancel=c.onlostpointercapture=c.onpointerup=e=>{
+      if(ride?.drag?.id===e.pointerId) ride.drag=null;
+    };
+    // A gesture belongs to the snow until touchend, even if the fork
+    // changed the stage mid-swipe. Don't let the browser start a fling.
+    for(const type of ['touchstart','touchmove']) c.addEventListener(type,e=>{
+      if(e.touches.length===1&&e.cancelable) e.preventDefault();
+    },{passive:false});
+  }
+  function cross(row) {
+    // Judge the lane requested before crossing, not the trailing visual
+    // suspension. Late taps and a dropped frame still get the same chance.
+    const run=runNow(),hit=run.lane===row.bell,snow=run.lane===row.snow;
+    let result='';
+    if(hit) {
+      run.bells++;
+      result=run.bells===goldAt?'금테 달성!':'방울 +1';
+      cue(run.bells===goldAt?23:28,'chime');
+    } else if(snow) {
+      ride.slow=stepping()?0:.78;
+      result=stepping()?'눈 털기!':'폭신! 잠깐 천천히';
+      cue(11,'courier');
+    }
+    if(result&&!stepping()) {
+      ride.pop=.77;ride.hit=hit;
+      const tip=$('sledBubble');
+      tip.textContent=result;tip.className=hit?'ring':'powder';tip.hidden=false;
+    }
+    return result;
+  }
+  function advance(amount) {
+    const run=runNow(),idx=Math.floor(run.at),end=segment(run).rows+1;
+    run.at=Math.min(run.at+amount,end);
+    if(Math.floor(run.at)>idx) {
+      const msg=ride.rows[idx]?cross(ride.rows[idx]):'';
+      if(stepping()&&run.at>=end-1) run.at=end;
+      save();
+      if(stopped(run)) {
+        stage();
+        if(!msg) cue(finished(run)?16:6,'courier');
+        return;
+      }
+      announce(msg);
+    }
+    tracking();ride.paint=true;
+  }
+  function oneStep() {
+    if(stepping()&&phase()==='run') advance(Math.floor(runNow().at)+1-runNow().at);
+  }
+  function frame(dt) {
+    if(!ride||modal!=='sleigh'||document.hidden) return;
+    if(ride.ignore) {ride.ignore=false;dt=0;}
+    if(!stepping()&&phase()==='run'&&dt>0) {
+      const r=ride,run=runNow(),delta=run.lane-r.x;
+      r.x+=limit(delta,-dt*6.8,dt*6.8);
+      r.lean+=(limit(delta,-1,1)-r.lean)*(1-Math.exp(-13*dt));
+      r.t+=dt;r.slow=Math.max(0,r.slow-dt);
+      if(r.pop>0&&(r.pop-=dt)<=0) $('sledBubble').hidden=true;
+      advance(dt*(r.slow>0?.45:1)/segment(run).seconds);
+    }
+    if(ride.paint) redraw();
+  }
+  // Perspective snow road. The four banks and each junction are sampled
+  // from the same centre line as the collision rows and the ski tracks.
+  // The sky and illuminated roadside props are rasterised once per scene.
+  function oval(g,x,y,a,b,color) {
+    g.fillStyle=color;g.beginPath();g.ellipse(x,y,a,b,0,0,Math.PI*2);g.fill();
+  }
+  function paint(g,d,color,stroke,width=2) {
+    const shape=typeof d==='string'?new Path2D(d):d;
+    if(color) {g.fillStyle=color;g.fill(shape);}
+    if(stroke) {g.strokeStyle=stroke;g.lineWidth=width;g.stroke(shape);}
+  }
+  function fade(g,y,h,...colors) {
+    const l=g.createLinearGradient(0,y,0,y+h);
+    colors.forEach((col,j)=>l.addColorStop(j/(colors.length-1),col));return l;
+  }
+  function glow(g,x,y,r,color) {
+    const l=g.createRadialGradient(x,y,0,x,y,r);
+    l.addColorStop(0,color);l.addColorStop(1,color.slice(0,7)+'00');
+    oval(g,x,y,r,r,l);
+  }
+  function flake(g,x,y,size,col) {
+    g.save();g.translate(x,y);g.scale(size,size);
+    paint(g,'M0-1Q.08-.09 1 0Q.08.09 0 1Q-.08.09-1 0Q-.08-.09 0-1Z',col);
+    g.restore();
+  }
+  function hills(g,w,h,k) {
+    const rand=randomSequence(6524+guest*97+k),sky=skies[guest];
+    const t=h*.20;
+    g.fillStyle=fade(g,0,h,'#122644',sky[0],k===4?'#8867b6':sky[1],sky[2]);
+    g.fillRect(0,0,w,h+1);
+    const moonX=w*(guest%2?.255:.73),moonY=h*.71;
+    glow(g,moonX,moonY,t*2.3,'#ffe4aca6');
+    oval(g,moonX,moonY,t*.62,t*.62,'#fffcce');
+    if(guest===7) oval(g,moonX+t*.25,moonY-t*.14,t*.52,t*.52,'#574d91');
+    for(let n=0;n<Math.min(144,w*.19);n++) {
+      const x=w*rand(),y=h*rand()*.9;
+      if(Math.hypot(moonX-x,moonY-y)<t*.66) continue;
+      if(n%8===3) flake(g,x,y,3+rand()*5,'#fffacf');
+      else oval(g,x,y,1,.9,'#fffaffc7');
+    }
+    // The coloured light bounces off the far ridges.
+    for(let j=0;j<3;j++) {
+      const y=h*(.93+j*.055);
+      const path=new Path2D();path.moveTo(-2,h*1.4);
+      for(let x=-2;x<=w+8;x+=6)
+        path.lineTo(x,y+h*(.041*Math.sin(x*5/h+j*1.5)+.023*Math.sin(x*14/h)-.066*Math.cos(x*3/h+j)));
+      path.lineTo(w+8,h*1.4);
+      paint(g,path,['#cbd7f3','#94b8db','#6692bc'][j],'#f8f3ed',2);
+    }
+    const village=(x,y,u)=>{
+      g.save();g.translate(x,y);g.scale(u,u);
+      paint(g,'M-15 0V-16L0-30L15-16V0Z',rand()<.5?'#7e5872':'#5b678a');
+      paint(g,'M-21-14L-1-33Q0-34 3-31L21-14L17-9L0-23L-17-9Z','#fff6e4');
+      for(const a of [-9,5]) {
+        g.fillStyle='#ffce68';g.fillRect(a,-12,5,8);glow(g,a+2,-8,11,'#ffee86a0');
+      }
+      g.restore();
+    };
+    g.fillStyle=fade(g,h*.96,h*1.35,'#95b6df','#d2e5fa','#bdd7f1');
+    g.fillRect(0,h*1.13,w,g.canvas.height);
+    for(let x=-2;x<w+t;x+=t*(.66+rand()*1.18)) {
+      const y=h*(1.11+rand()*.044);
+      if(rand()>.47) village(x,y,t/31*(.5+rand()*.57));
+      else {
+        const size=t*(.87+rand()*.65);
+        g.drawImage(sprite('spruce'),x-size/2,y-size*.94,size,size);
+      }
+    }
+    for(let i=0;i<3;i++) {
+      const y=h*(1.16+i*.065),s=new Path2D();
+      s.moveTo(-3,h*2);
+      for(let x=-3;x<w+6;x+=4) s.lineTo(x,y+Math.sin(x/h*4+i*3)*t*.14);
+      s.lineTo(w+7,h*2);
+      paint(g,s,fade(g,y,t*1.35,'#f5fbff','#d3e6fb','#bfd5f3'));
+    }
+    const water=k===2||k===4;
+    if(water) {
+      g.fillStyle=fade(g,h*1.25,h*1.35,'#a1e0f2','#699bd0','#98dce7');
+      g.fillRect(0,h*1.25,w,g.canvas.height);
+    }
+    for(let j=0;j<205;j++) {
+      const x=w*rand(),y=h*(1.22+rand()*3.28);
+      oval(g,x,y,(water?10:2)*rand()+1,rand()+.3,'#f4fcffd4');
+    }
+    if(k===2) {
+      for(let j=0;j<14;j++) {
+        const x=rand()*w,y=h*(1.36+rand()*1.6),size=rand()*t;
+        oval(g,x,y,size*1.34,size*.3,'#88bddd');oval(g,x,y-3,size*1.34,size*.3,'#e1f5fb');
+        flake(g,x+size*.18,y-size*.43,size*.25,'#fffade');
+      }
+    }
+    // Winter lights frame the stops but leave the lane centre open.
+    if(k===1||k===3) for(const dir of [1,-1]) {
+      g.save();g.translate(dir<0?w:0,h*.55);g.scale(dir,1);
+      const length=w*.305;
+      for(let j=0;j<12;j++) {
+        const x=length*(j/11),y=t*(1.4*Math.sin(Math.PI*j/11)+.85*j/11);
+        if(!j) {g.beginPath();g.moveTo(x,y);} else g.lineTo(x,y);
+      }
+      g.strokeStyle='#294546';g.lineWidth=1.7;g.stroke();
+      for(let j=0;j<11;j++) {
+        const x=length*(j/11),y=t*(1.4*Math.sin(Math.PI*j/11)+.85*j/11)+3;
+        glow(g,x,y,t*.49,'#fff0916b');
+        oval(g,x,y,Math.min(4,t*.12),Math.min(6,t*.16),['#ffc957','#fe5c4e','#a0e7a1','#ffebac'][j%4]);
+      }
+      g.restore();
+    }
+  }
+  // Porcelain pines, a station lantern, a snowdrift and a brass bell.
+  const scenery={};
+  function sprite(key) {
+    if(scenery[key]) return scenery[key];
+    const tile=paper(320),g=tile.getContext('2d');
+    g.scale(3.2,3.2);g.lineCap=g.lineJoin='round';
+    if(key==='pine'||key==='spruce') {
+      oval(g,50,94,32,5,'#29447730');
+      g.fillStyle='#955531';g.fillRect(45,74,10,19);
+      for(let j=0;j<3;j++) {
+        g.save();g.translate(50,80-j*21);g.scale(1-j*.17,1-j*.113);
+        paint(g,'M-37-1Q-13-26-6-39Q0-51 6-39Q13-26 37-1Q43 7 29 9Q0 16-29 9Q-43 7-37-1Z',
+          fade(g,-38,49,'#60b5a7','#196f6a','#14525d'));
+        paint(g,'M-36-6Q-17-24-6-42Q0-52 6-42Q17-24 36-6Q41 2 26 2Q20 0 13 1Q0 11-12 1Q-19-1-27 3Q-41 3-36-6Z',
+          fade(g,-28,35,'#fffefa','#e2f0ff','#aac8ef'));
+        if(key==='pine') for(const x of [-25,-9,11,27]) {
+          const y=5.2-1*Math.cos(x*.24);
+          glow(g,x,y,11,'#ffe663cc');oval(g,x,y,2.5,2.6,x===11?'#ff6050':'#ffef81');
+        }
+        g.restore();
+      }
+      if(key==='pine') g.drawImage(sugarTile(4),40,0,20,20);
+    } else if(key==='lamp') {
+      oval(g,50,94,19,3,'#2c387934');
+      paint(g,'M42 94L46 86V41H54V86L58 94Z','#4c3a47','#492d2d',2);
+      paint(g,'M50 44V89',null,'#ad7856',2);
+      glow(g,50,30,51,'#ffe27bd1');
+      paint(g,'M33 21H67L62 46H38Z',fade(g,22,20,'#ffdf55','#fffbc9','#ffaf41'),'#673736',4);
+      paint(g,'M32 22L43 12L48 10L50 7L53 10L58 12L68 22Z','#ca3535','#66272e',2);
+      paint(g,'M31 16Q50 0 69 16Q72 19 66 20Q51 17 38 20Q28 22 31 16Z','#fffafa');
+      g.drawImage(sugarTile(8),30,35,40,40);glow(g,50,33,22,'#fff6a96e');
+    } else if(key==='drift') {
+      oval(g,50,90,48,8,'#5577ac4a');
+      paint(g,'M68 74L71 14',null,'#955131',5);
+      paint(g,'M71 15Q84 11 98 20L71 36Z','#e8383b','#ae2926',2.2);
+      for(const [x,y,size] of [[46,64,33],[22,76,18],[74,71,22],[52,81,17]]) {
+        oval(g,x,y,size,size*.88,fade(g,y-size*.62,size*1.55,'#fffefe','#e1edff','#85afde'));
+      }
+      paint(g,'M25 57Q31 42 45 42',null,'#fff',6);
+      paint(g,'M38 63L47 70L55 62',null,'#6092c9',5);
+    } else {
+      glow(g,50,50,50,'#fff386ed');
+      g.drawImage(sugarTile(10),11,10,78,78);
+      flake(g,11,44,10,'#fff');flake(g,85,22,12,'#fffade');
+    }
+    return scenery[key]=tile;
+  }
+
+  let rearPose=null;
+  function driver() {
+    // One view from the resident cat mesh, never a GPU read per frame.
+    // The facing sprite is also the fallback after a lost GL context.
+    if(!renderWorld.portrait) return art.idle;
+    if(!rearPose) {
+      const frame=paper();
+      rearPose=renderWorld.portrait(frame,Math.PI)?frame:art.idle;
+    }
+    return rearPose;
+  }
+  function drawSled(g,x,y,size,moving) {
+    const r=ride,t=moving?r.t:0,celebrate=phase()==='door';
+    const bob=Math.sin(t*8)*1.3+Math.sin(t*46)*r.slow*2;
+    g.save();g.translate(x,y);g.scale(size/120,size/120);
+    oval(g,0,42,55,10,'#3e528451');
+    if(moving) for(let j=0;j<24;j++) {
+      const s=(t*2+.613*j)%1,dx=(33+s*(j%7)*4)*(j%2?1:-1);
+      oval(g,dx,31+s*48,1+s*3.7,2+s*1.7,'#ffffffbc');
+    }
+    g.lineCap=g.lineJoin='round';
+    g.rotate(r.lean*.074);
+    for(const dir of [1,-1]) {
+      g.save();g.scale(dir,1);
+      paint(g,'M38 42L53-7Q58-20 50-16',null,'#874324',11);
+      paint(g,'M38 42L53-7Q58-20 50-16',null,'#ffd34c',7);
+      paint(g,'M38 42L44 22',null,'#ffef92',3);
+      g.restore();
+    }
+    g.translate(0,bob);
+    paint(g,'M-49-12Q0-32 49-12L40 33H-40Z',fade(g,-13,39,'#712533','#962233'),'#742c20',3);
+    g.save();g.translate(0,-4);g.rotate(.10*r.lean);
+    const cat=celebrate?art.cheer:phase()==='fork'?art.idle:driver();
+    g.drawImage(cat,-63,-89,126,126);g.restore();
+    paint(g,'M-46-11Q0 4 46-11L40 30Q0 41-40 30Z',
+      fade(g,0,36,'#ee5142','#b51930','#7c1f31'),'#852021',3);
+    paint(g,'M-46-11Q0 4 46-11M-39 28Q0 39 39 28',null,'#ffcd47',5);
+    for(const side of [-1,1]) {
+      g.drawImage(sugarTile(4),side*35-7,3,14,14);
+      oval(g,side*46,-13,5,6,'#ffdf67');
+    }
+    // The little envelope has the same iced loaf as the photo chosen in the shop.
+    g.save();g.rotate(-.082);
+    paint(g,'M-25-8H25V26H-25Z','#fff7da','#923d22',2);
+    paint(g,'M-25 26L0 5L25 26M-25-7L0 15L25-7',null,'#d99156',1.7);
+    oval(g,0,9,12,12,'#d44132');g.drawImage(r.photo,-17,-9,34,34);
+    g.restore();
+    if(moving&&r.pop>0&&r.hit) for(let j=0;j<8;j++) {
+      const angle=Math.PI*(j+.5)/8,dist=49+(.78-r.pop)*61;
+      flake(g,Math.cos(angle)*dist,-26-Math.sin(angle)*dist,Math.sin(r.pop*4)*11,'#ffbd1d');
+    }
+    g.restore();
+  }
+  function track(g,w,h,top,half) {
+    const run=runNow(),k=section(run),end=segment(run).rows+1,remain=end-run.at;
+    const exit=run.path.length===2,ice=isFast(k),splitAt=remain+.17;
+    const fork=!exit&&remain<2.8,span=h*.762-top;
+    const appear=limit((2.8-remain)/1.05,0,1);
+    const aim=limit(1.6-remain,0,1),bends=.22*(1-aim);
+    const swing=Math.sin((run.at*.82)+guest*1.5+k*1.1)*bends;
+    const turn=k?(routes(guest,run.path.length-1)[0]===k?-1:1)*Math.max(0,1-run.at)*.43:0;
+    function point(d,side=0) {
+      const q=1/(1+.87*d),f=Math.max(0,1-q);
+      const x=w*.5+half*f*(turn+swing+Math.sin(d*.74)*.23*(1-aim));
+      // Each arm starts on its own half of the strip. The inner edges
+      // meet on the centre line, even while the camera approaches.
+      const bend=side?1-Math.exp(-.69*(d-splitAt)**2):0;
+      const a=half*q;
+      return {x:x+side*(a*.5+bend*half*.62),y:top+q*span,a:side?a*(.5+bend*.13):a,q};
+    }
+    const samples=(from,to,side)=>{
+      const n=Math.max(2,Math.ceil((to-from)*7));
+      return Array.from({length:n+1},(_,j)=>point(from+(to-from)*j/n,side));
+    };
+    const strip=(points,a,b,fill)=>{
+      const p=new Path2D();
+      for(const v of points) p.lineTo(v.x+a*v.a,v.y);
+      for(let j=points.length-1;j>=0;j--) {const v=points[j];p.lineTo(v.x+b*v.a,v.y);}
+      p.closePath();paint(g,p,fill);
+    };
+    const skyPath=fade(g,top,span,'#8ab3e7','#d9f2ff','#fff9ee');
+    const icePath=k===4?fade(g,top,span,'#888acf','#b5bdff','#d4e6ff'):
+      fade(g,top,span,'#acd7fe','#7dccf4','#cefbfd');
+    const parts=fork?[-1,1].map(sign=>({points:samples(splitAt,6,sign),
+      side:sign,quick:isFast(routes(guest,run.path.length)[Number(sign>0)])})):[];
+    parts.push({points:samples(-.7,fork?splitAt:6,0),quick:ice});
+    for(const layer of [0,1,2]) for(const {points,quick,side} of parts) {
+      if(!layer) strip(points,-1.12,1.12,'#89acd9');
+      else if(layer===1) strip(points,-1.09,1.09,'#f9fcff');
+      else {
+        strip(points,-1,1,quick?icePath:skyPath);
+        if(side&&quick!==ice) {
+          // A soft change of snow colour at the entrance to the ice.
+          const y=points[0].y;
+          const wash=fade(g,y-span*.18,span*.18,'#edf9ff00',ice?'#c1f6fb':'#f8f8f6');
+          strip(points,-1,1,wash);
+        }
+        for(const a of side?[0]:[-2/3,0,2/3]) for(const j of [-.108,.108]) {
+          strip(points,a+j-.008,a+j+.008,quick?'#e9fbff82':'#a2ccec61');
+        }
+      }
+    }
+    for(let n=0;n<10;n++) for(const a of [-1/3,1/3]) {
+      const d=n*.55-(run.at%.55);
+      if(fork&&d>splitAt-.25) continue;
+      strip([point(d),point(d+.205)],a-.009,a+.009,ice?'#fff9ee':'#679ace6d');
+    }
+    // Small gleams glide past the runners, between rather than on the bells.
+    for(let n=0;n<29;n++) {
+      const d=4.7*(n*.618%1)-run.at%4.7;
+      const z=d<-.4?d+4.7:d;
+      if(fork&&z>splitAt) continue;
+      const p=point(z);
+      const x=p.x+p.a*(n%2?-1:1)*(.19+.77*(n*.287%1));
+      if(k===2&&n%4===0) flake(g,x,p.y,10*p.q,'#ffffffdb');
+      else oval(g,x,p.y,p.q*(ice?6:3),p.q*1.5,'#ffffffbc');
+    }
+    const prop=Math.min(h*.406,half*.93);
+    const haze=fade(g,top+span*.14,span*.135,'#e0effffe','#e9f3ff99','#e9f4ff00');
+    g.fillStyle=haze;g.fillRect(0,top+span*.122,w,span*.16);
+    const sideOfRoad=(d,dir,j)=>{
+      const p=point(d),b=routes(guest,run.path.length)[Number(dir>0)];
+      const type=fork&&d>splitAt?b:k;
+      const kind=j%4===0?'lamp':type===3&&j%3!==1?'cottage':j%3?'spruce':'pine';
+      const small=kind==='lamp'?.91:kind==='spruce'?1.21:1.02;
+      const size=prop*p.q*small;
+      const sign=fork&&d>splitAt?Math.abs(point(d,dir).x-p.x)+p.a*.69:p.a*1.18;
+      const x=p.x+dir*(sign+size*.25);
+      const img=kind==='cottage'?art[j%2?'flat_house':'flat_honeyhouse']:sprite(kind);
+      if(x+size*.5<0||x-size*.5>w) return;
+      if(kind==='cottage') oval(g,x,p.y,size*.36,size*.065,'#6275ad40');
+      g.drawImage(img,x-size/2,p.y-size*(kind==='cottage'?.84:.94),size,size);
+      if(kind==='cottage') glow(g,x,p.y-size*.28,size*.25,'#ffd4618a');
+    };
+    for(let j=12;j>=0;j--) {
+      const d=j*.56-(run.at%.56),index=j+Math.floor(run.at/.56);
+      if(d>5.95) continue;
+      if(k===4) {
+        const p=point(d),v=point(d+.56);
+        for(const side of [-1,1]) {
+          const x=p.x+p.a*1.06*side,xx=v.x+v.a*1.06*side;
+          const size=prop*p.q*.36,near=p.y-size*.6,far=v.y-v.q*prop*.216;
+          const sag=.43*size;
+          const rail=new Path2D();
+          rail.moveTo(x,near);rail.quadraticCurveTo((x+xx)/2,(near+far)/2+sag,xx,far);
+          paint(g,rail,null,'#583c70',size*.091);
+          paint(g,rail,null,'#ffde84',size*.047);
+          g.fillStyle='#7f4671';g.fillRect(x-size*.066,near,size*.132,p.y-near);
+          glow(g,x,near,size*.6,'#ffe4848c');
+          g.drawImage(sugarTile(4),x-size*.245,near-size*.245,size*.49,size*.49);
+        }
+      } else if(k!==2||j%3===0||fork) {
+        sideOfRoad(d,1,index);sideOfRoad(d,-1,index+1);
+      }
+    }
+    if(fork) {
+      g.save();g.globalAlpha=appear;
+      for(const side of [-1,1]) {
+        const p=point(splitAt+1,side),s=prop*p.q*.68;
+        const way=routes(guest,run.path.length)[Number(side>0)],swift=isFast(way);
+        g.save();g.translate(p.x,p.y);g.scale(side*s/76,s/76);
+        paint(g,'M-5 2V-36H5V2Z','#ae632b','#702f1c',3);
+        paint(g,'M-36-47H12V-56L39-31L12-6V-15H-36Z',swift?'#5d4a9b':'#23765a','#fff5c8',4);
+        paint(g,'M-28-31H17M8-41L19-31 8-21',null,'#fffbd8',6);
+        g.restore();
+      }
+      const p=point(splitAt+1.5),size=prop*p.q*1.48;
+      oval(g,p.x,p.y,size*.22,size*.04,'#6175a334');
+      g.drawImage(art.flat_mail,p.x-size/2,p.y-size*.82,size,size);
+      g.restore();
+    }
+    if(exit) {
+      const p=point(remain+.98),s=Math.min(h*.39,w*.63)*p.q*1.76;
+      oval(g,p.x,p.y,s*.55,s*.08,'#5c7bb145');
+      g.drawImage(art['flat_'+postcards[guest].icon],p.x-s*.667,p.y-s*.84,s,s);
+      const v=point(remain+.72);
+      spritePatron(g,{i:guest,pose:0,step:0},v.x+s*.316,v.y,s*.343);
+      if(aim>0) {
+        g.save();g.globalAlpha=aim;
+        g.translate(v.x+s*.349,v.y-s*.59);g.scale(s*.003,s*.003);g.rotate(.16);
+        paint(g,'M0 20C-60-14-18-37 0-16C18-37 60-14 0 20Z','#eb4643','#fffbe8',4);
+        g.restore();
+      }
+    }
+    const moving=!stepping()&&phase()==='run';
+    for(let n=ride.rows.length-1;n>=Math.floor(run.at);n--) {
+      const row=ride.rows[n],p=point(n+1-run.at),width=Math.min(h*.212,half*.46)*p.q;
+      const x=p.x+p.a*(row.bell-1)*2/3;
+      if(row.snow>=0) {
+        const sx=p.x+p.a*(row.snow-1)*2/3;
+        g.drawImage(sprite('drift'),sx-width*.5,p.y-.81*width,width,width);
+      }
+      oval(g,x,p.y,width*.32,width*.082,'#6b699853');
+      const dy=moving?.038*Math.sin(ride.t*5+n):0;
+      g.drawImage(sprite('bell'),x-width*.5,p.y-width*(1+dy),width,width);
+    }
+    const bias=1-limit(1-remain,0,1);
+    const x=w*.5+half*(ride.x-1)*2/3*bias;
+    drawSled(g,x,h*.774,Math.min(h*.23,half*.569),moving);
+  }
+  const flakes=(()=>{
+    const rand=randomSequence(735);
+    return Array.from({length:75},()=>[rand(),rand(),rand()]);
+  })();
+  function redraw() {
+    const r=ride,{canvas,ctx:g}=r,run=runNow(),k=section(run);
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    if(!w||!h) return;
+    const dpi=Math.min(2,devicePixelRatio,Math.sqrt(1280000/(w*h)));
+    const top=Math.min(h*.40,Math.max(82,h*.26));
+    const tag=[w,h,dpi,k].join('/');
+    if(r.layout!==tag) {
+      r.layout=tag;
+      canvas.width=Math.round(w*dpi);canvas.height=Math.round(h*dpi);
+      g.setTransform(dpi,0,0,dpi,0,0);g.lineCap=g.lineJoin='round';
+      const backing=r.sky=paper(canvas.width);backing.height=canvas.height;
+      const bg=backing.getContext('2d');
+      bg.scale(dpi,dpi);hills(bg,w,top,k);
+    }
+    g.drawImage(r.sky,0,0,w,h);
+    track(g,w,h,top,Math.min(w*.46,Math.max(h*.77,w*.24)));
+    for(const [a,b,c] of flakes) {
+      const t=stepping()?0:r.t*c;
+      const x=a*w+Math.sin(t+b*320)*10,y=((b+t*.06)%1)*h;
+      oval(g,x,y,c*2+.45,c*2+.45,'#fffdf0c4');
+    }
+    r.paint=false;
+  }
+  function command(cmd) {
+    if(cmd==='seals') {
+      if(modal!=='postmark') returnTo=modal;
+      cue(8);album(modal==='postmark'?'seal'+guest:'');return;
+    }
+    if(cmd==='reply'&&modal==='postcard') {
+      returnTo='postbox';cue(8);select(reading,true);return;
+    }
+    if(modal==='seals') {
+      cue(8);
+      if(cmd==='counter') openWindow('postbox');
+      else if(cmd==='postbox') postbox('seals');
+      else if(cmd==='resumeMail') select(box().last);
+      else if(cmd.startsWith('seal')) select(Number(cmd.slice(4)));
+    } else if(cmd==='mailBack') closePanel();
+    else if(cmd==='stepMode') switchPace();
+    else if(modal==='postmark') {
+      if(cmd==='claimGift') claim();
+      else if(cmd==='retryMail') {cue(8);newDraft(guest);}
+    } else if(modal==='reply') {
+      if(cmd==='setOff') {begin();return;}
+      if(cmd.startsWith('word')) draft.word=Number(cmd.slice(4));
+      else if(cmd.startsWith('photo')) draft.no=Number(cmd.slice(5));
+      box().drafts[guest]=draft;
+      save();cue(26);compose(cmd);
+    } else if(modal==='sleigh') {
+      if(cmd==='mailSound') {
+        $('sound').onclick();
+        $('mailSound').innerHTML=sketch(enabled?'sound':'mute');
+        $('mailSound').setAttribute('aria-pressed',enabled);
+      }
+      else if(cmd==='mailPause') {cue(4);pauseMail();}
+      else if(cmd==='roll') resumeRide();
+      else if(cmd==='park') park();
+      else if(cmd==='glide') oneStep();
+      else if(cmd==='handMail'&&phase()==='door') complete();
+      else if(cmd.startsWith('road')) chooseRoad(Number(cmd.slice(4)));
+      else if(cmd.startsWith('lane')) steer(Number(cmd.slice(4)));
+    }
+  }
+  function back() {
+    if(modal==='sleigh') {
+      if(ride.paused) park();else pauseMail();
+    } else if(modal==='seals') {
+      if(!returnTo) return false;
+      if(returnTo==='bag') {
+        openBag();
+        panel.querySelector('[data-do=seals]')?.focus({preventScroll:true});
+      } else if(returnTo==='showcase') openWindow('postbox');
+      else postbox('seals');
+    } else if(modal==='reply'&&box().seals[guest]) souvenir();
+    else if(fromLetter) readLetter(guest);
+    else album('seal'+guest);
+    return true;
+  }
+  function shortcut(e) {
+    if(mode!=='walk'||e.altKey||e.ctrlKey||e.metaKey||e.isComposing) return false;
+    const code=e.code;
+    if(code==='KeyR'&&(!modal||['showcase','postbox','postcard'].includes(modal)||
+        (modal==='bag'&&profile.exhibit.letters.length))) {
+      e.preventDefault();
+      if(!e.repeat) {
+        if(modal==='postcard'&&received(reading)) command('reply');
+        else command('seals');
+      }
+      return true;
+    }
+    if(modal!=='sleigh'||!ride) return false;
+    const k=phase(),digit=lineKeys.indexOf(code);
+    const dir=['ArrowLeft','KeyA'].includes(code)?-1:['ArrowRight','KeyD'].includes(code)?1:0;
+    const action=code==='KeyE'||(['Enter','NumpadEnter','Space'].includes(code)&&document.activeElement===$('heading'));
+    const key=code==='KeyP'||dir||digit>=0||action;
+    if(!key) return false;
+    e.preventDefault();
+    if(e.repeat) return true;
+    if(code==='KeyP') command(k==='rest'?'roll':'mailPause');
+    else if(k==='rest'&&action) resumeRide();
+    else if(k==='fork'&&dir) chooseRoad(dir<0?0:1);
+    else if(k==='door'&&action) complete();
+    else if(k==='run') {
+      if(action) oneStep();
+      else {
+        steer(dir?runNow().lane+dir:digit);
+        $('heading').focus({preventScroll:true});
+      }
+    }
+    return true;
+  }
+  function resize() {
+    if(ride) {
+      ride.paint=true;ride.drag=null;
+      if(!renderWorld.portrait) ride.photo=pocketPlate(windowWorks([runNow().no])[0]);
+    }
+  }
+  reduceMotion.addEventListener('change',()=>{
+    if(ride) {
+      if(!ride.paused) pauseMail();else stage();
+    } else if(modal==='reply') compose();
+  });
+  return {goldAt,clean,bookButton,replyButton,pockets,frame,shortcut,command,back,pause:pauseMail,resize};
+})();
+
 function fresh() {
   const s={picnic:cleanPicnic(null,0),scoops:0,post:cleanPost(null,0),bag:[0,0,0,0,0,0],found:[],deliveries:0,stars:0,carry:null,nextButter:0,spot:0,visited:1,starSeen:false,x:0,z:3.26};
   s.snacks=cleanSnacks(s,null);
   s.hunt=cleanHunt(null);
   s.icing=cleanIcing(s,null);
   s.exhibit=cleanExhibit(s,null);
+  s.sleigh=sleighMail.clean(s,null);
   return s;
 }
 function restore() {
@@ -6352,6 +7679,7 @@ function restore() {
   s.hunt=cleanHunt(s.hunt);
   s.icing=cleanIcing(s,s.icing);
   s.exhibit=cleanExhibit(s,s.exhibit);
+  s.sleigh=sleighMail.clean(s,s.sleigh);
   s.scoops=Number.isSafeInteger(s.scoops)?limit(s.scoops,0,scoopLimit):0;
   return s;
 }
@@ -6647,7 +7975,7 @@ function villageSound() {
 }
 function soundFocus(active) {
   away=!active;
-  if(away) {hush();pause();}
+  if(away) {hush();sleighMail.pause();pause();}
   else villageSound();
 }
 // Resume interrupted audio on a real gesture, including iOS after a call.
@@ -7298,8 +8626,10 @@ function show(name,title,body,closable=true,template='',artwork=null) {
   else if(name==='oven') {cue(25);warmSound(29);warmSound(30);}
   else if(['bag','help','reset','carry'].includes(name)) cue(2);
   panel.dataset.card=name;
-  panel.toggleAttribute('data-craft',craftCards.includes(name)||shopCards.includes(name));
-  panel.toggleAttribute('data-shop',shopCards.includes(name));
+  const shopPage=shopCards.includes(name)||(mailCards.includes(name)&&name!=='sleigh');
+  if(name!=='sleigh') {delete panel.dataset.sled;delete panel.dataset.steps;}
+  panel.toggleAttribute('data-craft',craftCards.includes(name)||shopPage);
+  panel.toggleAttribute('data-shop',shopPage);
   if(name!=='hunt') delete panel.dataset.phase;
   if(template) {
     panel.dataset.template=template;
@@ -7312,22 +8642,23 @@ function show(name,title,body,closable=true,template='',artwork=null) {
   const description={hunt:'clueText',snow:'sweepHow',sprinkle:'dustText',
     icing:'penHelp',finished:'foreword',patterns:'collectionHint',memory:'reply',thanks:'reply'}[name];
   if(description) panel.setAttribute('aria-describedby',description);
-  if(shopCards.includes(name)) panel.setAttribute('aria-describedby','shopGuide');
+  if(shopPage) panel.setAttribute('aria-describedby','shopGuide');
   panel.innerHTML=(closable?button('close',sketch('cross'),'close','aria-label="닫기"'):'')+
     '<h2 id="heading" tabindex="-1">'+title+'</h2>'+body;
   hydrate(panel);
   fillMotifs(panel);
-  if(shopCards.includes(name)) fillCounter();
+  if(shopPage) fillCounter();
   bindDesign(panel,artwork||(['bag','carry','sprinkle'].includes(name)?currentDesign():null));
   if(!panel.open) panel.showModal();
   // Focus the start of the guest list. On mobile WebKit, focusing a button
   // below the fold can still scroll the dialog after preventScroll.
-  const first=craftCards.includes(name)||shopCards.includes(name)||['picnic','snack','hunt','snow','sprinkle'].includes(name)?$('heading'):panel.querySelector('.primary:not(:disabled)')||$('heading');
+  const first=craftCards.includes(name)||shopPage||['picnic','snack','hunt','snow','sprinkle'].includes(name)?$('heading'):panel.querySelector('.primary:not(:disabled)')||$('heading');
   first.focus({preventScroll:true});
   panel.scrollTop=0;
   for(const item of panel.querySelectorAll('canvas[data-food]')) poseViewer(item);
 }
 function closePanel(sound=modal==='pause'?5:3) {
+  if(mailCards.includes(modal)&&sleighMail.back()) return;
   if(shopCards.includes(modal)&&returnShelf()) return;
   if(craftCards.includes(modal)&&leaveCraft()) return;
   if(modal==='snow') save();
@@ -7465,7 +8796,7 @@ function celebratePickup(i) {
   $('satchel').animate?.([{transform:'rotate(0)'},{transform:'rotate(-9deg) translateY(-4px)'},{transform:'rotate(6deg)'},{transform:'none'}],{duration:410,easing:'ease-out'});
 }
 function openBag() {
-  if(mode!=='walk'||modal) return;
+  if(mode!=='walk'||(modal&&modal!=='seals')) return;
   const carried=profile.carry;
   const cargo=carried?button('go7',pic(carried.code)+'<span>'+getRecipe(carried.code).name+'<small>배달 길 안내 · 별 '+carried.reward+'개</small></span><b>›</b>','parcel','id="cargo"'):'';
   const list=icons.map((id,i)=>{
@@ -7542,6 +8873,7 @@ function help() {
     row('B02','완성한 빵은 가방 속 공방이나 C로 꾸며요. 크림을 그리거나 장식을 찍고 트리 집에 전하면 손님에게 도안을 받아요. 가방에서 도안첩과 작품집도 열 수 있어요.')+
     row('flat_kiosk','가방의 도안첩에서 쇼윈도를 열거나 V를 누르세요. 꾸며서 배달한 빵을 세 자리까지 전시해요. 1~3으로 자리도 고를 수 있어요.')+
     row('flat_mail','오븐 북동쪽 빵집 앞에 서면 손님이 엽서를 두고 가요. 기다리지 않고 맞이하려면 쇼윈도에서 맞이하기를 누르세요. 엽서첩에서 전시 힌트를 보고 좌우 키로 넘겨요.')+
+    row('flat_lamp','받은 엽서에서 답장을 쓰고 썰매를 타요. 좌우로 밀거나 ← →로 방울을 모아요. 갈림길에서는 멈추니 천천히 골라도 돼요. R로 소인첩을 열어요.')+
     row('B17','공방에서는 1~6으로 도구를 고르고 방향키로 움직여요. 스페이스를 누른 채 그리거나 Enter로 찍어요. 한 번 되돌리려면 Ctrl + Z를 눌러요.')+
     row('B06','왼쪽 아래 레시피북에서 빵을 고르면 다음 재료 쪽을 화살표가 가리켜요. 처음에는 근처를 둘러보세요.')+
     row('butter','별빛 버터는 꽝을 막고 히든 빵을 열어요. 획득 후 '+(butterDelay()===1?'한':'두')+' 번 배달하면 다시 나타나요.')+
@@ -7626,7 +8958,7 @@ function pause() {
 }
 function resetPrompt() {
   show('reset','처음부터 다시 할까요?',
-    '<p>배달 기록과 도감, 가방, 주문과 우표, 두 배 담기, 소풍, 간식 퍼즐, 보물찾기, 도안과 작품, 쇼윈도와 엽서가 모두 초기화돼요.</p>'+
+    '<p>배달 기록과 도감, 가방, 주문과 우표, 두 배 담기, 소풍, 간식 퍼즐, 보물찾기, 도안과 작품, 쇼윈도와 엽서, 썰매와 기념 소인이 모두 초기화돼요.</p>'+
     button('close','기록 유지하기')+button('restart','기록을 지우고 다시 시작','textlink'));
 }
 function openMap() {
@@ -8068,6 +9400,7 @@ panel.addEventListener('click',e=>{
   if(!cmd||modal==='baking') return;
   if(cmd==='practice') {openPractice();return;}
   if(cmd==='close') closePanel();
+  else if(cmd==='seals'||cmd==='reply'||mailCards.includes(modal)) sleighMail.command(cmd);
   else if(cmd==='shop') {cue(2);openWindow();}
   else if(cmd==='toShop'&&modal==='map') {if(shopReachable()) visitCounter();else showWay();}
   else if(cmd.startsWith('hang')&&modal==='memory') {cue(2);placeWork(Number(cmd.slice(4)));}
@@ -8174,6 +9507,7 @@ function resizeAll() {
   else {anchor();lastThumb=null;measureHud();follow(0,true);drag=null;}
   if(modal==='map') paintMap();
   if(modal==='book') updateBook();
+  sleighMail.resize();
 }
 function saveFresh() {
   selected=-1;watch=null;mix=[];golden=false;
@@ -8209,6 +9543,7 @@ function start() {
 
   last=performance.now();
   hush();winterOffset=0;cue(1,'entrance');villageSound();
+  if(profile.sleigh.last>=0) say('쉬고 있던 썰매는 가방의 우편길이나 R로 이어 타요.',4);
 }
 function petCat(x,y) {
   const [cx,cy]=project(player.x,player.z),height=camera.unit*petTargetSize();
@@ -8247,7 +9582,7 @@ function connectControls(canvas) {
   };
 }
 onkeydown=e=>{
-  if(shopShortcut(e)||craftShortcut(e)||e.metaKey||e.altKey||e.ctrlKey) return;
+  if(sleighMail.shortcut(e)||shopShortcut(e)||craftShortcut(e)||e.metaKey||e.altKey||e.ctrlKey) return;
   if(modal) {
     // Handle Escape once per press. Repeated native cancel events may
     // forcibly dismiss the dialog after we have drawn its parent page.
@@ -8257,7 +9592,7 @@ onkeydown=e=>{
       return;
     }
     // A held key must not activate the freshly focused result action.
-    if(['result','sprinkle','snow','hunt','delivered',...craftCards,...shopCards].includes(modal)&&e.repeat&&['Space','Enter','NumpadEnter'].includes(e.code)) {
+    if(['result','sprinkle','snow','hunt','delivered',...craftCards,...shopCards,...mailCards].includes(modal)&&e.repeat&&['Space','Enter','NumpadEnter'].includes(e.code)) {
       e.preventDefault();return;
     }
     if(hotOven()&&['Space','Enter','NumpadEnter','KeyE'].includes(e.code)&&
@@ -8336,6 +9671,7 @@ function tick(now) {
   last=now;adaptScene(dt);
   if(!modal) clock+=dt;
   if(modal==='baking'||modal==='practice') advanceHeat(now);
+  if(modal==='sleigh') sleighMail.frame(dt);
   if(mode==='home') {
     if(!modal||dirty) {title();dirty=false;}
   }
@@ -8365,7 +9701,8 @@ function fallback() {
   connectControls(copy);
   renderWorld=flatRenderer(copy,terrain);
   displayFrame=null;routeGuest=null;
-  if(shopCards.includes(modal)) fillCounter();
+  if(shopCards.includes(modal)||mailCards.includes(modal)) fillCounter();
+  sleighMail.resize();
   if(panel.open) hydrate(panel);
   sizeVillage();dirty=true;
 }
