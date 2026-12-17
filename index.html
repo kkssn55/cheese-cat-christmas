@@ -1484,6 +1484,225 @@ dialog .ingredient {color:#663721}
 @media(max-width:355px) and (max-height:430px) {
   #toast {max-width:calc(100vw - 86px);text-wrap:balance}
 }
+/* The snack game stays inside the bag. Same postcards and pastry drawings
+   as the three other kitchen screens, with room for two rows of choices. */
+#panel .snackLink {
+  display:flex;align-items:center;justify-content:space-between;gap:7px;width:100%;height:42px;
+  margin-top:8px;padding:3px 11px 3px 8px;background:#fff4d1;border:2px solid #af643b;
+  box-shadow:inset 0 0 0 2px #fffbe8,0 2px #ce8853;border-radius:10px 9px 12px;
+  color:#77351b;font-size:clamp(13px,3.8vw,15px);letter-spacing:-.03em
+}
+#panel .snackLink img {width:31px;height:29px;object-fit:contain}
+.snackLink strong {margin-left:auto;display:flex;align-items:center;font-size:13px;color:#813925}
+.snackLink small {font-size:.95em;color:#195738;margin-right:auto}
+.snackLink b {font-size:24px;line-height:1}
+#panel[data-card=snack] {
+  --sample-size:clamp(56px,min(9.7dvh,19vw),86px);
+  padding:17px 16px 19px;width:min(96vw,470px);overflow-x:hidden;
+  background:
+    linear-gradient(#ffedcc,#fff4dd 14%,#fffaf0 52%,#fff1d5);
+}
+#panel[data-card=snack] h2 {
+  font-size:clamp(20px,5.4vw,26px);margin:0 0 9px;letter-spacing:-.04em;
+}
+.snackNav {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:4px 6px;border:2px solid #bc7c48;border-radius:17px 15px 16px 14px;
+  background:linear-gradient(90deg,#ffe6b9, #fff7e4 24% 76%,#ffe6b9);
+  box-shadow:inset 0 0 0 2px #fff6dc;
+}
+.snackNav div {display:flex;align-items:center;justify-content:center;gap:8px;color:#842f20;line-height:1.25;font-size:17px}
+.snackNav small {display:block;font-size:13px;letter-spacing:-.04em;font-weight:750;color:#406243}
+.snackNav img {width:49px;height:46px;object-fit:contain}
+#panel .turnMenu {
+  flex:none;width:42px;height:41px;display:grid;place-items:center;padding:0 0 2px;
+  font-size:27px;line-height:1;color:#873f22;font-family:Georgia,serif;
+  background:#fff7e1;border:2px solid #ae7144;box-shadow:0 2px #b67c49;
+}
+#panel .snackNote,#snackTip {
+  font-size:clamp(12.5px,3.38vw,14px);line-height:1.4;font-weight:700;color:#6a412a;
+  letter-spacing:-.045em;margin:8px 0;white-space:normal;word-break:keep-all
+}
+#panel .snackNote:last-child {margin-bottom:0}
+#panel .snackOrder {
+  background:#f6ead0;border:1.5px solid #daa968;border-radius:14px 12px 14px 16px;
+  box-shadow:inset 0 2px 3px #b86f3724;padding:6px 4px 0;
+}
+#snackCounts {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#snackCounts span {
+  display:flex;align-items:center;justify-content:center;gap:1px;flex-direction:column;
+  line-height:1.1;border-radius:12px;background:#fffdf3;color:#74371a;
+  font-size:15px;padding:2px 0 4px;box-shadow:0 1px 2px #642d1d2b;
+}
+#snackCounts .tooMany {color:#a50d0c;background:#ffe1dc;outline:2px solid #c66a57}
+#snackCounts .enough {color:#205532;background:#ddf0d3;box-shadow:inset 0 0 0 1.5px #759d63}
+#snackCounts b {color:inherit}
+#snackCounts img {width:31px;height:31px;object-fit:contain}
+#snackTip {margin:0;display:grid;place-items:center;min-height:31px;font-weight:800;color:#78371c}
+#snackGrid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px 0 0}
+#panel .sampleBread {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  padding:4px 2px;height:auto;color:#6f341e;
+  font-size:clamp(11.5px,3.36vw,14px);letter-spacing:-.055em;line-height:1.15;
+  white-space:normal;min-width:0;
+  background:#fffdf4;box-shadow:0 3px #e3b888;border:2px solid #dcaf81;
+  border-radius:14px 15px 12px 14px;
+}
+.sampleBread span {
+  display:grid;place-items:center;min-height:2.45em;max-width:100%;line-height:1.22;padding-block:2px 1px;
+  word-break:keep-all;overflow-wrap:anywhere
+}
+.sampleBread .sample {display:block;height:var(--sample-size);max-width:96%;object-fit:contain;filter:drop-shadow(0 2px 2px #5a291b2e)}
+.sampleBread small {
+  display:flex;justify-content:center;align-items:center;width:82%;gap:2px;
+  height:28px;border-top:1px dashed #dec29b;margin-top:3px;padding:2px 0 0;
+}
+.sampleBread small img {height:24px;width:24px;min-width:0;object-fit:contain}
+#panel .sampleBread[aria-pressed=true] {
+  border-color:#38694b;box-shadow:inset 0 0 0 2px #fefff3,0 3px #49704c;background:#e1efd5;
+}
+#panel .sampleBread[aria-pressed=true]::after {
+  content:"✓";position:absolute;right:-3px;top:-4px;
+  display:grid;place-items:center;height:22px;width:22px;border-radius:50%;
+  font-size:14px;line-height:1;background:#285d39;color:white;
+  border:2px solid #fffdf1;box-shadow:0 1px 2px #6836114a
+}
+#panel .sampleBread:disabled {opacity:.62;filter:saturate(.75);cursor:default}
+#panel[data-card=snack] button:focus-visible {outline:3px solid #205e99;outline-offset:1px}
+.snackActions {display:grid;grid-template-columns:1fr 2fr;gap:9px;align-items:center;margin:13px 0 0}
+#panel .snackActions button {
+  width:100%;min-width:0;max-width:100%;padding:0 4px;line-height:1.1;
+  height:46px;margin:0;font-size:clamp(14px,4.1vw,17px)
+}
+#panel .snackActions .primary:disabled {opacity:1;background:#e3d6c1;border-color:#ae8867;color:#71543e;text-shadow:none;box-shadow:0 3px #b28a64}
+#panel .takeButter {
+  display:flex;justify-content:center;align-items:center;gap:5px;width:100%;min-height:43px;
+  height:auto;margin-top:12px;padding:4px 7px;border-radius:16px 14px 15px;
+  color:#6e3614;white-space:normal;word-break:keep-all;font-size:clamp(12px,3.6vw,15px);
+  border:2px solid #b57024;background:#ffe69a;box-shadow:inset 0 0 0 2px #fff3cb,0 3px #d49a4c
+}
+#panel .takeButter:disabled {background:#ede0c3;opacity:1;filter:none;cursor:default}
+#panel .takeButter small {font-size:.87em;margin-left:auto;white-space:nowrap}
+#panel .takeButter img {width:34px;height:34px;object-fit:contain}
+#panel .snackReply {font-size:clamp(14px,4vw,17px);line-height:1.45;color:#215236;margin:12px 4px}
+#panel .giftPaid {color:#225532}
+#panel .snackLook {margin:4px auto}
+#panel .snackLook :is(.poster,canvas) {
+  display:block;width:clamp(107px,min(36vw,23dvh),173px);height:auto;object-fit:contain;
+  aspect-ratio:1;margin:auto;filter:drop-shadow(0 6px 4px #7f401c31)
+}
+#bakedName {color:#823828;font-size:16px;margin:5px auto;line-height:1.25}
+.snackTrio {display:flex;gap:10px;justify-content:center}
+#panel .taste {
+  min-width:0;width:25%;height:clamp(52px,9dvh,75px);padding:3px 6px;
+  background:#fffdf4;border-radius:14px;border:2px solid #ca9d73;box-shadow:0 2px #c99364
+}
+#panel .taste img {height:100%;width:100%;object-fit:contain}
+#panel .taste[aria-pressed=true] {background:#f0f7e2;border-color:#386344;box-shadow:0 2px #3b6748}
+@media (max-width:366px), (max-height:738px) {
+  #panel[data-card=snack] {padding:11px 10px 14px;--sample-size:clamp(36px,8dvh,52px)}
+  #panel[data-card=snack] .close {top:1px;right:3px}
+  #panel[data-card=snack] h2 {margin:3px auto 7px;font-size:19px}
+  .snackNav {padding:3px}
+  .snackNav div {font-size:15px;gap:5px}
+  .snackNav img {height:35px;width:34px}
+  .snackNav small {font-size:11.5px}
+  #panel .turnMenu {width:39px;height:38px;font-size:25px}
+  #panel .snackNote {font-size:12px;margin:7px 0}
+  #snackTip {min-height:27px;font-size:12px}
+  #snackGrid {gap:7px;margin-top:8px}
+  #snackCounts span {font-size:13px}
+  #snackCounts img {height:24px;width:24px}
+  .sampleBread small {height:22px;width:92%;margin-top:1px}
+  .sampleBread small img {height:19px;width:19px}
+  .snackActions {margin-top:10px}
+  #panel .snackActions button {height:42px}
+  #panel .takeButter {padding:2px 4px;min-height:41px}
+  #panel .snackReply {margin:7px 0}
+}
+/* A gold keyline identifies the hint, with the name also read in the status. */
+#panel .sampleBread[data-suggest] {
+  border-color:#9d5012;box-shadow:inset 0 0 0 2.5px #ffbf31,0 3px #b07724;
+}
+#panel .sampleBread[data-suggest=remove] {
+  border-color:#9d372e;box-shadow:inset 0 0 0 2.5px #ff9475,0 3px #ad4829;
+}
+#panel .snackFinish {
+  display:flex;gap:9px;justify-content:center;align-items:center;margin:10px auto 2px
+}
+#panel .snackFinish button {
+  height:45px;font-size:clamp(14px,3.96vw,16px);padding:0 4px;
+  flex:1;max-width:220px;min-width:0;line-height:1.15;letter-spacing:-.055em;margin:0
+}
+#panel .snackPrize .takeButter {margin-bottom:3px}
+#panel .snackPrize .snackNote {margin:10px 0 0}
+@media (max-width:366px), (max-height:738px) {
+  #panel .snackPrize .snackNote {margin:7px 0 0}
+  #panel .snackPrize .takeButter {margin:7px 0 0}
+  #panel .snackNote {letter-spacing:-.055em}
+  .snackNav div {min-width:0}
+  .snackNav span {text-wrap:balance}
+}
+@media (max-width:340px) and (max-height:600px) {
+  #panel[data-card=snack] {--sample-size:clamp(33px,6.65dvh,40px);padding-bottom:10px}
+  #snackCounts span {flex-direction:row;font-size:12.5px;gap:0}
+  #snackCounts img {width:21px;height:23px}
+  #panel .takeButter {font-size:12px;line-height:1.17}
+  #panel[data-card=bag]:has(.snackLink) {padding-block:9px 11px}
+  #panel .snackReply {font-size:13.5px}
+  #panel .snackLink {gap:4px;padding-inline:5px}
+  #panel .snackLink img {width:24px;height:25px}
+}
+@media (min-width:540px) and (max-height:520px) {
+  #panel[data-card=snack] {width:min(96vw,790px);padding-block:7px 10px}
+  #panel[data-card=bag]:has(.snackLink) {width:min(96vw,710px)}
+  #panel[data-card=bag]:has(.snackLink) :is(.snackLink,.mailLink) {display:inline-flex;vertical-align:middle;width:49%;margin:6px 0 0;min-height:44px}
+  #panel[data-card=bag]:has(.snackLink) .snackLink {margin-left:2%;padding-inline:4px;gap:4px}
+  #panel[data-card=bag]:has(.snackLink) .snackLink img {width:24px;height:24px}
+  #panel[data-card=snack] h2 {font-size:18px;margin:0 auto 5px}
+  #panel[data-card=snack] .snackNav {max-width:min(75vw,450px);margin:auto}
+  #panel .snackPuzzle {
+    display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.35fr);
+    grid-template-rows:auto auto auto auto;gap:6px 12px;align-items:center;margin-top:8px;
+  }
+  #snackGrid {grid-area:1/2/5/3;margin:0}
+  #panel .sampleBread {padding-block:3px;font-size:12px}
+  #panel .snackNote,#panel .snackPrize .snackNote {margin:0}
+  #panel .snackActions {margin:0;gap:6px}
+  #panel .snackActions button {font-size:14px}
+  #panel .takeButter {font-size:12px;line-height:1.17;padding:2px 4px;margin:0;gap:2px}
+  #panel .takeButter img {width:26px;height:26px}
+  #panel .takeButter small {font-size:11px}
+  #panel .snackReceipt {
+    display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+    gap:5px 15px;margin-top:7px;align-items:center;
+  }
+  #panel .snackDisplay {grid-area:1/1/3/2}
+  #panel .snackReply {align-self:end;margin:0 0 4px}
+  #panel .snackThanks {align-self:start}
+  #panel .snackThanks .snackNote {margin:6px auto}
+  #panel .snackLook :is(.poster,canvas) {width:clamp(88px,28dvh,134px)}
+  #panel .snackFinish {margin:7px auto 0}
+  #panel .snackFinish button {font-size:14px;height:43px}
+  #panel .snackLook {margin:0}
+  #bakedName {font-size:14px}
+}
+@media (min-width:540px) and (max-height:354px) {
+  #panel[data-card=snack] {--sample-size:28px}
+  #panel .sampleBread {padding-block:1px}
+  #panel .sampleBread span {padding-block:2px 0}
+  .snackNav {padding:2px}
+  #panel .snackPuzzle {margin-top:4px;gap:4px 8px}
+  #panel .snackPuzzle .snackOrder {padding-block:2px 0}
+  #panel .snackPuzzle #snackCounts img {height:18px}
+  #panel .snackPrize .takeButter {margin:0;min-height:38px}
+  #panel .snackReply {font-size:13px;line-height:1.3}
+  #panel .snackLook :is(.poster,canvas) {width:82px}
+  .sampleBread small {height:20px}
+  #panel .snackThanks .snackNote {margin:4px auto}
+  #panel .snackTrio .taste {height:49px}
+}
+
 </style>
 </head>
 <body>
@@ -2816,14 +3035,198 @@ function openPicnic() {
   const headline=done?'이제 빵을 한 번만 배달해도 별빛 버터가 돌아와요.':
     party.group.length===2?'두 친구와 빵을 배달하면 별을 세 개 더 받아요.':
     '하트가 뜬 눈냥이 곁에서 이름을 눌러요. 배달할 때 한 마리는 별 +1, 둘은 +3!';
-  const tip='모두 도착하면 별빛 버터가 더 빨리 돌아와요.';
+  const tip=friendsHome()?'돌아온 친구마다 가방에 간식 퍼즐이 하나씩 열려요.':'모두 도착하면 별빛 버터가 더 빨리 돌아와요.';
   show('picnic',title,'<div class="outingCount">'+pic('flat_snowcat')+'<b>도착 '+friendsHome()+'/7</b>'+
     '<span>동행 '+party.group.length+'/2</span></div><p class="outingHint">'+headline+'</p>'+
     '<ul class="rollcall">'+lines+'</ul>'+(done?'':'<p class="note">'+tip+'</p>')+
     '<div class="picnicActions">'+button('map','지도 보기','secondary')+button('close','마을로 가기')+'</div>');
 }
+// Each puzzle uses six ordinary breads. Match the ingredient counts of
+// three distinct recipes, with no inventory cost and no changes to a delivery.
+// The first three are for neighbours. The others use the picnic's stable IDs.
+const snackMenus=[
+  [[1,4,2,8,3,5],          '012',      '세 가지 맛을 한입씩! 내일도 아침 일찍 문을 열게.'],
+  [[7,11,16,10,17,6],      '001234',   '딸기랑 사과를 한 바구니에 담으니 봄 냄새가 나.'],
+  [[8,13,9,12,14,19],      '011234',   '편지를 다 돌렸어. 이제 따뜻한 우유에 빵을 찍어 먹을래!'],
+  [[21,6,33,23,15,24],     '000111224','기차 안에서 꺼내 먹기 딱 좋은 간식이야.'],
+  [[7,22,25,9,18,10],      '0011334',  '달콤한 꿀이 묻은 수염은 나중에 핥아야지.'],
+  [[26,12,30,28,20,14],    '0122244',  '이렇게 예쁜 도시락엔 답장을 써야 해!'],
+  [[31,27,34,35,37,29],    '011223444','사과가 꼭 트리에 매달린 방울 같아.'],
+  [[21,33,39,40,42,41],    '002223344','딸기를 세 번이나 찾았어. 치즈냥도 하나 먹어!'],
+  [[32,43,36,34,44,37],    '111333444','치즈도 꿀도 사과도 셋씩! 우리 사이좋게 나눠 먹자.'],
+  [[38,35,28,42,29,44],    '012233444','관람차 맨 위에서 눈꽃 마을을 보며 먹을 거야.']
+].map(([items,goal,reply],i)=>{
+  const guest=i<3?[partyOrders[1],neighbours[1],neighbours[4]][i]:friendHints[i-3];
+  return {items:items.map(n=>'B'+String(n).padStart(2,'0')),goal,reply,name:guest[0],art:guest[1]};
+});
+const snackStart=3;
+function snackKey(codes) {
+  return codes.map(code=>getRecipe(code).key).join('').split('').sort().join('');
+}
+function openMenus(s=profile) {
+  if(s.deliveries<snackStart) return [];
+  return snackMenus.map((_,i)=>i).filter(i=>i<3 || (s.picnic.home&(1<<(i-3))));
+}
+function cleanSnacks(s,data) {
+  const available=openMenus(s);
+  // A full matching box is a receipt. Ignore unknown recipes, locked guests
+  // and duplicate picks, including in a save from an older set of puzzles.
+  const boxes=snackMenus.map((m,i)=>{
+    const picks=data?.boxes?.[i];
+    if(!available.includes(i)||!Array.isArray(picks)) return [];
+    return [...new Set(picks.filter(c=>m.items.includes(c)))].slice(0,3);
+  });
+  const served=boxes.map((box,i)=>data?.served?.[i]===true&&box.length===3&&snackKey(box)===snackMenus[i].goal);
+  const taken=Number.isSafeInteger(data?.taken)?limit(data.taken,0,served.filter(Boolean).length):0;
+  const page=available.includes(data?.page)?data.page:0;
+  return {boxes,served,taken,page};
+}
+function pantryCount() {return profile.snacks.served.filter(Boolean).length-profile.snacks.taken;}
+function snackLink() {
+  const pages=openMenus();
+  if(!pages.length) return '';
+  const {served}=profile.snacks,gifts=pantryCount();
+  return button('snacks',pic('gift')+'<span>간식 퍼즐</span><small>'+served.filter(Boolean).length+'/'+pages.length+'</small>'+
+    (gifts?'<strong>'+pic('butter','', '선물 버터')+' ×'+gifts+'</strong>':'')+'<b aria-hidden="true">›</b>','snackLink');
+}
+function snackHint(menu,picks) {
+  // Pick a legal solution that keeps the most choices the player already made.
+  // Multiple solutions are allowed. A hint never chooses or removes a loaf.
+  let best=[],score=-1;
+  const list=menu.items;
+  for(let a=0;a<4;a++) for(let b=a+1;b<5;b++) for(let c=b+1;c<6;c++) {
+    const set=[list[a],list[b],list[c]];
+    if(snackKey(set)!==menu.goal) continue;
+    const keep=set.filter(x=>picks.includes(x)).length;
+    if(keep>score) {score=keep;best=set;}
+  }
+  const remove=picks.find(x=>!best.includes(x)),next=remove||best.find(x=>!picks.includes(x));
+  return next;
+}
+function showSnack(index=profile.snacks.page,focus='',paid=false,view='') {
+  const pages=openMenus();
+  if(!pages.includes(index)||mode!=='walk') return;
+  const state=profile.snacks,menu=snackMenus[index];
+  if(index!==state.page) {state.page=index;save();}
+  const pos=pages.indexOf(index);
+  const turn=(step,cmd,glyph,label)=>{
+    const next=pages[(pos+step+pages.length)%pages.length];
+    return button(cmd,glyph,'turnMenu','aria-label="'+label+' 손님, '+snackMenus[next].name+'"');
+  };
+  const nav='<div class="snackNav">'+turn(-1,'snackPrev','‹','이전')+
+    '<div aria-live="polite" aria-atomic="true">'+pic(menu.art)+'<span>'+menu.name+'<small>도시락 '+(pos+1)+' / '+pages.length+
+    (state.served[index]?' · 전달 완료':'')+'</small></span></div>'+turn(1,'snackNext','›','다음')+'</div>';
+  const gifts=pantryCount();
+  const claim=paid?'<p class="snackNote giftPaid" role="status">가방에 별빛 버터 한 개를 담았어요.</p>':gifts?button('snackTake',pic('butter')+
+    (profile.bag[BUTTER]?'가방의 버터를 먼저 써요':'별빛 버터 1개 받기')+
+    '<small>남은 선물 '+gifts+'</small>','takeButter',profile.bag[BUTTER]?'disabled':''):'';
+  let body;
+  if(state.served[index]) {
+    const done=pages.every(i=>state.served[i]);
+    const picks=state.boxes[index];
+    const current=picks.includes(view)?view:picks[0];
+    const treats=picks.map(c=>button('taste'+c,pic(c,'',getRecipe(c).name),'taste','aria-pressed="'+(c===current)+'"')).join('');
+    body='<div class="snackReceipt"><p class="snackReply">'+menu.reply+'</p>'+
+      '<div class="snackDisplay"><div class="snackLook">'+foodPortrait(current)+'</div><p id="bakedName" aria-live="polite">'+getRecipe(current).name+'</p>'+
+      '<div class="snackTrio" role="group" aria-label="건넨 빵 살펴보기">'+treats+'</div></div><div class="snackThanks">'+claim+
+      '<p class="snackNote">'+(done?(pages.length===snackMenus.length?'열 손님의 도시락 완성!':'소풍에서 돌아온 눈냥이마다 새 퍼즐이 열려요.'):'다른 손님의 도시락도 만들어 보세요.')+'</p>'+
+      '<div class="snackFinish">'+(profile.carry?'':button('snackBake','이 빵 만들기','secondary','aria-describedby="bakedName"'))+
+      button(done?'close':'snackMore',done?'마을로 가기':'다음 퍼즐')+'</div></div></div>';
+  } else {
+    const options=menu.items.map(c=>{
+      const r=getRecipe(c);
+      return button('pick'+c,pic(c,'sample')+'<span>'+r.name+'</span>'+
+        '<small>'+Array.from(r.key,k=>pic(icons[k],'',names[k])).join('')+'</small>','sampleBread','aria-pressed="false"');
+    }).join('');
+    const totals=icons.slice(0,5).map(id=>'<span role="img">'+pic(id)+'<b></b></span>').join('');
+    body='<div class="snackPuzzle"><p class="snackNote">빵 세 개로 재료 수를 맞춰요. 가방 재료는 그대로!</p>'+
+      '<div class="snackOrder">'+
+      '<div id="snackCounts" role="group" aria-label="담은 수와 필요한 수">'+totals+'</div>'+
+      '<p id="snackTip" role="status" aria-atomic="true"></p></div>'+
+      '<div id="snackGrid" role="group" aria-label="도시락에 담거나 뺄 빵">'+options+'</div>'+
+      '<div class="snackActions">'+button('snackHint','힌트','secondary')+button('snackGive','도시락 건네기','primary','disabled')+
+      '</div><div class="snackPrize">'+(claim||'<p class="snackNote">손님마다 한 번씩 별빛 버터를 받아요.</p>')+'</div></div>';
+  }
+  show('snack','간식 퍼즐',nav+body);
+  if(!state.served[index]) refreshSnack();
+  if(focus) panel.querySelector('[data-do="'+focus+'"]:enabled')?.focus({preventScroll:true});
+}
+function refreshSnack() {
+  const {boxes,page}=profile.snacks,picks=boxes[page],menu=snackMenus[page];
+  const have=snackKey(picks);
+  panel.querySelector('[data-suggest]')?.removeAttribute('data-suggest');
+  let extra='';
+  for(const [i,cell] of [...$('snackCounts').children].entries()) {
+    const count=have.split(String(i)).length-1,goal=menu.goal.split(String(i)).length-1;
+    cell.className=count>goal?'tooMany':count===goal&&goal?'enough':'';
+    cell.querySelector('b').textContent=count+'/'+goal;
+    cell.setAttribute('aria-label',names[i]+' '+goal+'개 중 '+count+'개');
+    if(count>goal&&!extra) extra=names[i]+' '+(count-goal)+'개 초과';
+  }
+  for(const [i,b] of [...$('snackGrid').children].entries()) {
+    const picked=picks.includes(menu.items[i]);
+    b.setAttribute('aria-pressed',picked);
+    b.disabled=!picked&&picks.length===3;
+  }
+  const ready=picks.length===3&&have===menu.goal;
+  panel.querySelector('[data-do=snackGive]').disabled=!ready;
+  $('snackTip').textContent=ready?'딱 맞아요! 도시락을 건네 보세요.':
+    extra?extra+' · 담은 빵을 눌러 빼요.':
+    (picks.length===3?'재료가 부족해요. 빵을 바꿔 봐요.':'담은 빵 '+picks.length+'/3 · 같은 빵을 누르면 빠져요.');
+}
+function snackAction(cmd) {
+  if(modal!=='snack') return;
+  const state=profile.snacks,i=state.page,menu=snackMenus[i],pages=openMenus(),picks=state.boxes[i];
+  const current=panel.querySelector('.taste[aria-pressed=true]')?.dataset.do.slice(5);
+  if(cmd==='snackNext'||cmd==='snackPrev'||cmd==='snackMore') {
+    const j=pages.indexOf(i),n=pages.length;
+    let index=pages[(j+(cmd==='snackPrev'?-1:1)+n)%n];
+    if(cmd==='snackMore') index=pages.slice(j+1).concat(pages.slice(0,j)).find(x=>!state.served[x])??index;
+    cue(8);showSnack(index,cmd==='snackMore'?'':cmd);
+  } else if(cmd==='snackTake') {
+    if(!pantryCount()||profile.bag[BUTTER]) return;
+    // A gift neither moves the star nor discloses a spot yet to be found.
+    state.taken++;profile.bag[BUTTER]=1;silence('butter');
+    if(selected===BUTTER) selected=-1;
+    save();near=nearest();refreshHud();cue(23,'pickup');showSnack(i,'',true,current);
+  } else if(state.served[i]) {
+    if(cmd==='snackBake'&&!profile.carry&&picks.includes(current)) {
+      plan(current);
+      return;
+    }
+    const code=cmd.slice(5);
+    if(!cmd.startsWith('taste')||!picks.includes(code)) return;
+    const box=panel.querySelector('.snackLook');
+    box.innerHTML=foodPortrait(code);hydrate(box);
+    const viewer=box.querySelector('canvas');
+    if(viewer) poseViewer(viewer);
+    $('bakedName').textContent=getRecipe(code).name;
+    for(const b of panel.querySelectorAll('.taste')) b.setAttribute('aria-pressed',b.dataset.do===cmd);
+    cue(8);
+  } else if(cmd==='snackGive') {
+    if(picks.length!==3||snackKey(picks)!==menu.goal) return;
+    state.served[i]=true;save();cue(47);showSnack(i);
+  } else if(cmd==='snackHint') {
+    const next=snackHint(menu,picks);
+    if(next) {
+      const add=!picks.includes(next);
+      panel.querySelector('[data-do=pick'+next+']').dataset.suggest=add?'add':'remove';
+      $('snackTip').textContent=getRecipe(next).name+(add?' 담아 볼까요?':' 빼 볼까요?');
+    }
+    cue(2);
+  } else if(cmd.startsWith('pick')) {
+    const code=cmd.slice(4),at=picks.indexOf(code);
+    if(!menu.items.includes(code)) return;
+    if(at>=0) {picks.splice(at,1);cue(27);}
+    else if(picks.length<3) {picks.push(code);cue(26);}
+    save();refreshSnack();
+  }
+}
+
 function fresh() {
-  return {picnic:cleanPicnic(null,0),scoops:0,post:cleanPost(null,0),bag:[0,0,0,0,0,0],found:[],deliveries:0,stars:0,carry:null,nextButter:0,spot:0,visited:1,starSeen:false,x:0,z:3.26};
+  const s={picnic:cleanPicnic(null,0),scoops:0,post:cleanPost(null,0),bag:[0,0,0,0,0,0],found:[],deliveries:0,stars:0,carry:null,nextButter:0,spot:0,visited:1,starSeen:false,x:0,z:3.26};
+  s.snacks=cleanSnacks(s,null);
+  return s;
 }
 function restore() {
   let s;
@@ -2851,6 +3254,7 @@ function restore() {
   if(s.picnic.group.length&&Array.isArray(feet)) s.picnic.feet=feet.slice(0,2);
   s.nextButter=Math.min(s.nextButter,s.deliveries+(s.picnic.home===allFriends?1:2));
   s.post=cleanPost(s.post,s.deliveries);
+  s.snacks=cleanSnacks(s,s.snacks);
   s.scoops=Number.isSafeInteger(s.scoops)?limit(s.scoops,0,scoopLimit):0;
   return s;
 }
@@ -3784,7 +4188,7 @@ function show(name,title,body,closable=true,template='') {
   if(!panel.open) panel.showModal();
   // Focus the start of the guest list. On mobile WebKit, focusing a button
   // below the fold can still scroll the dialog after preventScroll.
-  const first=name==='picnic'?$('heading'):panel.querySelector('.primary:not(:disabled)')||$('heading');
+  const first=(name==='picnic'||name==='snack')?$('heading'):panel.querySelector('.primary:not(:disabled)')||$('heading');
   first.focus({preventScroll:true});
   panel.scrollTop=0;
   for(const item of panel.querySelectorAll('canvas[data-food]')) poseViewer(item);
@@ -3921,7 +4325,7 @@ function openBag() {
   const note=profile.bag[BUTTER]?'별빛 버터를 넣으면 꽝을 피할 수 있어요.':hasButter()?
     '금빛 별을 찾으면 별빛 버터를 얻어요.':'빵을 '+(profile.nextButter-profile.deliveries)+'번 더 배달하면 별빛 버터가 나타나요.';
   const extra=profile.scoops?'<p class="scoopNote">두 배 담기 '+profile.scoops+'회 · 7개 이하인 일반 재료만</p>':'';
-  show('bag','재료 가방',cargo+mailButton()+extra+
+  show('bag','재료 가방',cargo+mailButton()+snackLink()+extra+
     '<div id="bag">'+list+'</div><p class="note">'+note+'</p>'+
     (total()&&!carried?button('go6','오븐 길 안내'):''));
 }
@@ -3981,8 +4385,9 @@ function help() {
     row('butter','별빛 버터는 꽝을 막고 히든 빵을 열어요. 획득 후 '+(butterDelay()===1?'한':'두')+' 번 배달하면 다시 나타나요.')+
     row('tree','빵을 다섯 번 배달해 트리 집에 불을 밝혀요. 이후에도 계속 만들 수 있어요.')+
     row('flat_mail','첫 배달 뒤 가방에서 주문 편지를 골라요. 요청한 재료가 든 빵을 전하면 우표를 받아요. 두 장으로 이미 찾은 일반 재료 한 개를 받아요.')+
+    row('gift','배달 세 번 뒤 가방에서 간식 퍼즐을 열어요. 재료 수에 맞춰 빵 세 개를 담으면 선물로 별빛 버터를 받아요. 소풍에서 친구가 돌아오면 새 퍼즐이 열려요.')+
     row('flat_snowcat','다섯 번째 배달 뒤 지도 왼쪽에서 소풍 단서를 봐요. 눈냥이 옆에서 이름이 뜨면 눌러 주세요. 다음 빵 배달까지 함께 걸어요.')+
-    '<p class="note">I 가방 · M 지도 · B 도감 · J 주문 · N 소풍 · P 또는 Esc 일시정지</p>'+button('close','알겠어요')+button('practice','불 조절 연습','secondary')+
+    '<p class="note">I 가방 · M 지도 · B 도감 · J 주문 · G 간식 · N 소풍 · P 또는 Esc 일시정지</p>'+button('close','알겠어요')+button('practice','불 조절 연습','secondary')+
     (mode==='walk'?button('replay','첫 배달 안내 다시 보기','textlink'):''));
 }
 function foodPortrait(code,extra=false) {
@@ -4050,7 +4455,7 @@ function pause() {
 }
 function resetPrompt() {
   show('reset','처음부터 다시 할까요?',
-    '<p>배달 기록과 도감, 가방, 주문과 우표, 두 배 담기, 소풍이 모두 초기화돼요.</p>'+
+    '<p>배달 기록과 도감, 가방, 주문과 우표, 두 배 담기, 소풍과 간식 퍼즐이 모두 초기화돼요.</p>'+
     button('close','기록 유지하기')+button('restart','기록을 지우고 다시 시작','textlink'));
 }
 function openMap() {
@@ -4445,9 +4850,11 @@ function deliveryPanel(code,reward,completedIntro=false,payment=0,bonus=0) {
     completedIntro&&n===1?'첫 배달 성공!':'배달 완료!';
   const message=bonus?
     (bonus===3?'눈냥이 둘':'눈냥이 한 마리')+' · 별 +'+bonus+(payment?' · 우표 +'+payment:' · '+friendsHome()+'/7 도착'):
+    n===snackStart&&payment?'간식 퍼즐 열림 · 우표 +'+payment+'장':
     payment?(festival?'축제 날 주문 성공':'주문 성공!')+' · 우표 +'+payment+'장':
     festival?'다섯 번의 배달로 마을이 환해졌어요!':
     n===1?'이웃에게서 편지가 도착했어요!':
+    n===snackStart?'가방에 간식 퍼즐이 열렸어요!':
     accepted()?'주문은 다음에 전해도 돼요.':
     n<GOAL?'축제까지 '+(GOAL-n)+'번 남았어요.':n+'번째 빵을 전했어요!';
   const parcel=festival?'':'<span class="paperBag">'+pic(code)+'<i>'+sketch('star')+'</i></span>';
@@ -4464,7 +4871,7 @@ function deliveryPanel(code,reward,completedIntro=false,payment=0,bonus=0) {
     festival||bonus?button('picnic','눈냥이 소풍','textlink'):
     button('mail','주문 편지','textlink');
   show('delivered',title,scene+info+
-    cardActions(button('celebrate','계속하기'),next),true,festival?'U09':'U08');
+    cardActions(button('celebrate','계속하기','primary',bonus?'data-hosted':''),next),true,festival?'U09':'U08');
 }
 panel.oncancel=e=>{e.preventDefault();closePanel();};
 panel.addEventListener('click',e=>{
@@ -4487,6 +4894,8 @@ panel.addEventListener('click',e=>{
   else if(cmd==='restart') {profile=fresh();saveFresh();closePanel(0);start();}
   else if(cmd==='map') openMap();
   else if(cmd==='picnic') {cue(2);openPicnic();}
+  else if(cmd==='snacks'&&modal==='bag') {cue(2);showSnack();}
+  else if(modal==='snack') snackAction(cmd);
   else if(cmd==='mail') {cue(2);openLetters();}
   else if(cmd==='accept0'||cmd==='accept1') chooseLetter(Number(cmd.at(-1)));
   else if(cmd==='decline') declineLetter();
@@ -4517,9 +4926,11 @@ panel.addEventListener('click',e=>{
   else if(cmd==='bake') bake();
   else if(cmd==='retry') openOven();
   else if(cmd==='celebrate') {
-    const picnicWon=!!panel.querySelector('[data-do=picnic]')&&friendsHome()===7;
+    const invited=control.hasAttribute('data-hosted');
     closePanel(2);burst();
-    if(picnicWon) say('소풍 완료! 이제 빵 한 번에 별빛 버터가 돌아와요.',3.6);
+    if(profile.deliveries===snackStart) say('가방에서 간식 퍼즐을 열어 보세요.',3);
+    else if(invited&&friendsHome()===7) say('소풍 완료! 이제 빵 한 번에 별빛 버터가 돌아와요.',3.6);
+    else if(invited) say('가방에 눈냥이의 간식 퍼즐이 열렸어요!',3);
     else if(picnicOpen()&&!profile.picnic.seen) say('지도 왼쪽에 눈냥이 소풍 단서가 생겼어요!',3);
   }
 });
@@ -4663,6 +5074,10 @@ onkeydown=e=>{
   else if(e.code==='KeyJ') {
     if(profile.deliveries) openLetters();
     else say('트리 집에 첫 빵을 배달하면 주문 편지가 와요.');
+  }
+  else if(e.code==='KeyG') {
+    if(profile.deliveries>=snackStart) {cue(2);showSnack();}
+    else say('빵을 세 번 배달하면 간식 퍼즐이 열려요.');
   }
   else if(e.code==='KeyM') openMap();
   else if(e.code==='KeyN') {
