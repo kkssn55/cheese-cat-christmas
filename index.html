@@ -2070,6 +2070,314 @@ dialog .ingredient {color:#663721}
   #panel[open][data-card=bag]:has(.sugarLink) #bag button {padding-block:3px 4px}
 }
 
+/* The piping counter unfolds within the same cream stationery as the bag.
+   Nothing is added to the walking surface or the lower thumb area. */
+#panel .mould,#panel .tinyLoaf {pointer-events:none;touch-action:auto}
+#panel .bagCraft {
+  position:absolute;top:5px;left:8px;gap:3px;min-height:39px;height:auto;padding:3px 8px 4px 5px;
+  font-size:14px;border:1.5px solid #9f612d;background:#ffecb4;color:#733813;
+  border-radius:14px 11px 15px 12px;box-shadow:0 2px #bd7b3d
+}
+.bagCraft .mould {width:26px;height:26px}
+#panel[data-card=bag] h2 {font-size:22px;line-height:30px;margin:0 0 16px;padding:0 41px 0 66px}
+#panel[data-card=bag] {padding-top:16px}
+#panel[open][data-card=bag]:has(.bagCraft) h2 {min-height:36px}
+#panel[data-craft] {
+  --pad:16px;--rackGap:11px;--d:min(360px,78vw,max(172px,calc(92dvh - 369px)));
+  --front:#fffefa;--join:#e9b580;--berry:#af312c;
+  width:min(94vw,438px);padding:var(--pad) var(--pad) calc(var(--pad) + 4px);
+  border-color:#844526;background:linear-gradient(170deg,#fffae9 20%,#fff1ce 110%);
+  box-shadow:inset 0 0 0 3px #fffdf7,inset 0 0 0 5px #ecc395,0 5px 0 #b56a3c,0 14px 32px #30182775
+}
+#panel[data-craft] h2 {
+  padding-inline:36px;margin:0 0 12px;line-height:1.28;
+  font-size:clamp(19px,5.5vw,25px);color:#833519;word-break:keep-all
+}
+#panel[data-craft] button:not(.close):focus-visible {outline-offset:1px;outline:3px solid #116088;z-index:2}
+.workbench {display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:var(--rackGap)}
+.boardSide,.toolSide {min-width:0;display:grid;gap:var(--rackGap)}
+.boardSide {gap:4px}
+.gingham {
+  display:grid;place-items:center;isolation:isolate;height:var(--d);position:relative;
+  border-radius:21px 15px 20px 16px;box-shadow:inset 0 0 0 2px #b56439ab,0 2px #f9cf98;
+  --gingham:linear-gradient(#db3c3700 50%,#e7473e4f 50%);
+  background:var(--gingham),linear-gradient(90deg,#db3c3700 50%,#e7473e4f 50%),#ffeed5;
+  background-size:32px 32px
+}
+.gingham::after {
+  content:"";position:absolute;inset:6px;border:1.6px dashed #fffbebd9;
+  border-radius:16px 11px 16px 10px;pointer-events:none;z-index:-2
+}
+.gingham::before {
+  content:"";position:absolute;z-index:-1;height:91%;aspect-ratio:1/1;max-width:96%;
+  border-radius:50%;box-shadow:0 3px 0 #bd8755,0 6px 11px #6b2e1e45;
+  background:radial-gradient(ellipse closest-side,#fffbef 66%,#fff3da 77%,#efd7b3 82%,#fffdf6 84%,#fffdf5 92%,#dca864 93%,#fff9db 94%,#fffef9 97%,#ca8748 99%)
+}
+#sugarBoard,.gingham.tray .foodPortrait,.gingham.tray>.poster {
+  height:auto;width:var(--d);max-width:100%;aspect-ratio:1;min-width:0;margin:0
+}
+#sugarBoard,.gingham.tray>.poster,.gingham.tray .foodPortrait :is(.poster,canvas) {
+  filter:drop-shadow(0 6px 4px #813b2547);border-radius:12px
+}
+#sugarBoard {cursor:crosshair;touch-action:none}
+#sugarBoard:focus-visible {outline:3px solid #145576;outline-offset:-3px}
+.benchHelp {
+  display:flex;align-items:center;justify-content:space-between;gap:3px;
+  font-size:14px;line-height:1.42;color:#70401f;min-height:22px;word-break:keep-all;text-align:left;padding:2px 3px 0
+}
+#lineTally {flex:none;font-size:12px;color:#925235;letter-spacing:0;font-variant-numeric:tabular-nums}
+#taste,.giftSlip,.kindWords,.giftParcel {
+  display:flex;align-items:center;gap:8px;text-align:left;border-radius:16px 13px 15px 13px;
+  padding:4px 10px 4px 7px;background:#fffaf0;border:1.5px solid #dfac75;color:#753c24
+}
+#taste,.giftSlip {min-height:62px}
+#taste>span,.giftSlip>span {display:block;flex:1;min-width:0}
+#taste strong,.giftSlip strong,.kindWords strong,.giftParcel strong {display:block;line-height:1.35;font-size:16px;color:#88401f;word-break:keep-all}
+#taste small,.giftSlip small,.giftParcel small {display:block;line-height:1.45;font-size:13px;color:#225b42;word-break:keep-all}
+.guestFace {width:52px;height:52px;flex:none}
+.giftPin {width:42px;height:42px;flex:none;rotate:8deg}
+.toolRack {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.toolRack .pipeTool,.penEdit button,.widths {
+  border:1.5px solid var(--join);box-shadow:0 2px #d6955a;background:#fffef8;
+  color:#68341f;gap:0;padding:0;min-width:0;border-radius:13px 11px 12px 10px
+}
+.toolRack .pipeTool {
+  height:68px;flex-direction:column;justify-content:center;
+  font-size:13.5px;letter-spacing:-.055em;line-height:1.34
+}
+.pipeTool .mould {width:40px;max-width:96%;height:auto;aspect-ratio:1;margin-bottom:2px}
+#panel .pipeTool[aria-pressed=true],#panel .quiltTile.chosen {
+  border-color:var(--berry);box-shadow:0 2px var(--berry),inset 0 0 0 1.5px var(--berry);background:#ffdfa0;color:#83231f
+}
+.penEdit,.penEdit>div {
+  display:flex;justify-content:space-between;align-items:center;gap:6px;min-width:0
+}
+.penEdit>div {flex:0 0 48.5%}
+.penEdit .widths {overflow:visible;gap:1px}
+.penEdit button {height:43px;flex:1;min-width:0}
+.penEdit button svg {width:22px;height:22px}
+.penEdit button[data-do=penClear] {color:#a33129}
+.penEdit .widthTool {height:41px;border:none;background:none;box-shadow:none}
+.penEdit .widthTool i {width:8px;height:8px;border-radius:50%;background:currentColor}
+.penEdit .widthTool:nth-child(2) i {width:13px;height:13px}
+.penEdit .widthTool:nth-child(3) i {width:19px;height:19px}
+.penEdit .widthTool[aria-pressed=true] {background:#2c7055;color:#fff7e3;box-shadow:inset 0 0 0 2px #195034}
+.craftActions {display:flex;gap:10px;align-items:center}
+#panel .craftActions button {
+  flex:1 1 45%;min-width:0;gap:6px;padding:0 5px;margin:0;
+  height:49px;font-size:16px;letter-spacing:-.05em;line-height:1.3;word-break:keep-all
+}
+#panel .craftActions .primary {flex-basis:54%;font-size:18px}
+#panel .craftActions .pineBook {font-size:15px}
+#panel .craftActions .pineBook svg {width:22px;height:22px;flex:none}
+.pineBook.usingGift .mould {width:36px;height:36px}
+#panel .craftActions:has(.primary:only-child) {justify-content:center}
+#panel .craftActions .primary:only-child {max-width:280px}
+#panel[data-card=carry] .craftActions {margin-top:14px}
+#panel[data-card=carry] .craftActions button {padding-inline:3px}
+#panel .gingham.tray .foodPortrait :is(.poster,canvas) {width:100%;height:auto;aspect-ratio:1}
+#panel .gingham.tray .turnTip {
+  position:absolute;background:#fffae8ee;color:#784129;bottom:7px;left:50%;translate:-50% 0;
+  padding:3px 8px;margin:0;border-radius:8px;white-space:nowrap;font-size:12px;
+  box-shadow:0 1px 3px #5d251e35;pointer-events:none
+}
+#panel .glazedName {font-size:19px;margin:2px auto 0;line-height:1.3;color:#70321e}
+#panel .craftNote {margin:0 auto;font-size:15px;line-height:1.52}
+.kindWords {
+  background:#fffefa;gap:12px;padding:9px;min-height:88px;
+  border:2px solid var(--join);box-shadow:0 2px #e2b889
+}
+.kindWords .mould {width:72px;height:72px}
+#panel .kindWords p {margin:1px 0 0;font-size:17px;line-height:1.4}
+.giftParcel {
+  background:#fff1ba;gap:13px;min-height:80px;justify-content:center;padding:7px 10px;
+  border:2px dashed #c58042;outline:1px solid #ffedc6;outline-offset:2px
+}
+.giftParcel strong {font-size:21px}
+.giftParcel .mould {width:60px;height:60px;filter:drop-shadow(0 3px 1px #84452d42)}
+@media(prefers-reduced-motion:no-preference) {
+  .giftParcel.justOpened .mould {animation:unpackMould .5s ease-out both}
+  @keyframes unpackMould {
+    0% {transform:scale(.55) rotate(-20deg)}
+    67% {transform:scale(1.13) rotate(7deg)}
+    100% {transform:none}
+  }
+}
+/* A page is three rows of three regardless of how many recipes repeat. */
+#panel[data-card=patterns] {width:min(95vw,440px)}
+.leafTabs {display:flex;gap:7px}
+#panel .leafTab {
+  flex:1;height:42px;background:#fff6d8;color:#783317;padding-inline:2px;
+  border:1.5px solid var(--join);box-shadow:0 2px #d6955a
+}
+#panel .leafTab[aria-pressed=true] {background:#2a7157;color:#fff8e6;box-shadow:0 2px #154332;border-color:#154332}
+#panel .bookCaption {font-size:14px;line-height:1.42;color:#784023;margin:12px auto 9px;text-wrap:balance}
+.quilt {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.quilt .quiltTile {
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  height:auto;padding:4px 0 6px;line-height:1.35;font-size:14px;font-weight:800;
+  border:1.5px solid #daa36a;border-radius:16px 13px 14px 12px;background:#fffdf2;
+  color:#743620;box-shadow:0 2px #d3985e;min-width:0
+}
+.quiltTile small {font-size:12px;letter-spacing:-.05em;color:#245d42;line-height:1.48}
+.quiltTile.mine {background:linear-gradient(145deg,#fff9cc,#ffe28c);border-color:#c27c38}
+.quiltTile i {
+  display:grid;place-items:center;position:absolute;left:4px;top:4px;width:20px;height:20px;
+  color:#fff8dd;background:#895743;border-radius:50%;z-index:1
+}
+.quiltTile.mine i {background:#24654c}
+.quiltTile i svg {width:14px;height:14px}
+.quiltTile .mould,.tinyLoaf {
+  width:clamp(43px,10dvh,76px);max-width:85%;height:auto;aspect-ratio:1;
+  filter:drop-shadow(0 3px 1px #84452d32)
+}
+.quiltTile.toEarn .mould {filter:saturate(.57)}
+.quiltTile .tinyLoaf {max-width:94%;width:clamp(46px,10dvh,76px)}
+.emptyPlates {grid-column:1/-1;margin:20px auto 10px}
+.emptyPlates .mould {width:85px;height:85px;margin:auto}
+#panel[data-card=patterns] .secondary {height:44px;margin:14px auto 0;padding-inline:26px}
+
+
+@media(max-width:379px),(max-height:644px) {
+  #panel[data-craft] {--pad:12px;--rackGap:8px;--d:min(82vw,max(140px,calc(92dvh - 319px)))}
+  #panel[data-craft] h2 {line-height:25px;margin-bottom:10px;font-size:19px}
+  #panel[data-card=bag] h2 {font-size:19px;padding-inline:60px 39px}
+  #panel .bagCraft {font-size:13px;padding-inline:4px 6px;left:6px}
+  .bagCraft .mould {width:22px;height:22px}
+  .toolRack {gap:3px}
+  .toolRack .pipeTool {height:57px;font-size:12px}
+  .pipeTool .mould {width:32px}
+  #taste,.giftSlip {gap:5px;padding:3px 5px;min-height:53px}
+  #taste .guestFace,.giftSlip .guestFace {width:42px;height:42px}
+  .giftPin {width:33px;height:33px}
+  #taste strong,.giftSlip strong {font-size:14px}
+  #taste small,.giftSlip small,.giftParcel small {font-size:12px}
+  #panel .benchHelp {font-size:12px;padding:0 2px;min-height:18px}
+  #panel .craftActions {gap:7px}
+  #panel .craftActions button,#panel .craftActions .pineBook {height:43px;gap:4px;padding-inline:3px;font-size:14px}
+  #panel .craftActions .primary {font-size:16px}
+  .penEdit button {height:40px}
+  .penEdit .widthTool {height:38px}
+  .penEdit>div {gap:4px}
+  .kindWords {min-height:64px;gap:7px;padding:5px 9px}
+  .kindWords .guestFace {width:54px;height:54px}
+  #panel .kindWords p {font-size:14px}
+  .giftParcel {padding:4px 7px;min-height:58px}
+  .giftParcel .mould {height:48px;width:48px}
+  .giftParcel strong {font-size:17px}
+  #panel .glazedName {font-size:16px}
+  #panel .craftNote {font-size:13px}
+  #panel .bookCaption {font-size:13px;margin:9px auto 6px}
+  .quilt {gap:6px}
+  .quilt .quiltTile {font-size:13px}
+  .quiltTile small {font-size:11.5px;letter-spacing:-.06em}
+  .quiltTile i {width:15px;height:15px;left:3px;top:3px}
+  .quiltTile i svg {width:11px;height:11px}
+  .quiltTile .mould,.quiltTile .tinyLoaf {width:clamp(39px,8dvh,50px)}
+}
+@media(max-width:335px) {
+  #panel[data-card=bag] h2 {font-size:17px;padding-inline:62px 34px}
+  #panel .bagCraft {font-size:12px}
+  #panel[data-craft] {--pad:10px;width:96vw}
+  #panel[data-craft] h2 {font-size:18px}
+  #panel .craftActions .primary {font-size:15px}
+  #panel .craftActions .pineBook {font-size:13px}
+  .quilt {gap:4px}
+  .quiltTile small {font-size:11px}
+  #taste strong,.giftSlip strong {font-size:13px}
+}
+@media(min-width:720px),(min-width:455px) and (max-height:600px) {
+  #panel[data-craft]:not([data-card=patterns]) {
+    --d:min(43vw,375px,max(170px,calc(92dvh - 125px)));--rackGap:15px;
+    width:min(95vw,804px);padding-inline:20px;padding-top:15px
+  }
+  #panel[data-craft] .workbench {grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:19px}
+  #panel[data-craft] h2 {font-size:24px}
+  .toolRack .pipeTool {height:76px}
+  .pipeTool .mould {width:44px}
+  #taste,.giftSlip {min-height:76px}
+  .guestFace {width:58px;height:58px}
+  .giftPin {width:49px;height:49px}
+  .kindWords {min-height:105px}
+  .giftParcel {min-height:98px}
+  #panel .craftNote {margin:10px auto}
+}
+@media(min-width:455px) and (max-height:600px) {
+  #panel[data-craft]:not([data-card=patterns]) {
+    --d:min(39vw,300px,calc(92dvh - 90px));--rackGap:8px;
+    width:min(96vw,680px);padding:9px 13px 13px
+  }
+  #panel[data-craft] .workbench {grid-template-columns:minmax(0,1fr) minmax(274px,1.17fr);gap:12px}
+  #panel[data-craft] h2 {font-size:18px;margin-bottom:8px}
+  #panel[data-craft] .close {top:0;right:3px}
+  .toolRack .pipeTool {height:58px}
+  .pipeTool .mould {width:31px}
+  #taste,.giftSlip {min-height:48px;gap:4px}
+  #taste .guestFace,.giftSlip .guestFace {width:40px;height:40px}
+  .giftPin {width:36px;height:36px}
+  .kindWords {min-height:67px}
+  .giftParcel {min-height:62px}
+  #panel .benchHelp {font-size:12px;line-height:1.25;display:block;text-align:center}
+  #lineTally {display:none}
+  #panel .gingham.tray .turnTip {font-size:10px;bottom:5px}
+  #panel .glazedName {font-size:14px;line-height:1.3}
+  #panel .craftNote {margin:3px auto}
+  #panel[data-card=patterns] {width:min(95vw,786px);padding:9px 12px 14px}
+  #panel[data-card=patterns] .leafTabs {max-width:350px;margin:auto}
+  #panel .leafTab {height:36px;font-size:14px}
+  #panel .bookCaption {font-size:12px;line-height:1.3;margin:9px auto}
+  .quilt {grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .quilt .quiltTile {padding:3px 1px}
+  #panel[data-card=patterns] .secondary {height:38px;margin-top:9px}
+}
+@media(max-height:390px) and (min-width:455px) {
+  #panel[data-craft]:not([data-card=patterns]) {--rackGap:7px}
+  #panel[data-card=patterns] h2 {position:absolute;top:14px;left:14px;padding:0;font-size:16px}
+  #panel[data-card=patterns] .leafTabs {max-width:218px}
+  #panel .bookCaption {margin:6px auto}
+  .quiltTile .mould,.quiltTile .tinyLoaf {width:36px}
+  #panel[data-card=patterns] .secondary {height:34px}
+}
+
+#panel[data-craft] svg {fill:none}
+#panel .gingham.tray .turnTip {bottom:auto;top:100%;margin-top:6px;background:none;box-shadow:none;padding:0;font-size:12px}
+#panel .gingham.tray:has(.turnTip:not([hidden])) {margin-bottom:21px}
+#panel[data-card=thanks],#panel[data-card=memory] {--d:min(345px,76vw,max(154px,calc(92dvh - 405px)))}
+@media(max-width:379px),(max-height:644px) {
+  #panel[data-card=thanks],#panel[data-card=memory] {--d:min(304px,80vw,max(150px,calc(92dvh - 337px)))}
+  #panel .gingham.tray:has(.turnTip:not([hidden])) {margin-bottom:18px}
+  #panel .gingham.tray .turnTip {margin-top:4px;font-size:11px}
+}
+@media(min-width:720px),(min-width:455px) and (max-height:600px) {
+  #panel[data-craft]:not([data-card=patterns],[data-card=icing]) .gingham {--d:min(43vw,375px,max(146px,calc(92dvh - 137px)))}
+}
+@media(min-width:455px) and (max-height:600px) {
+  #panel[data-craft]:not([data-card=patterns],[data-card=icing]) .gingham {--d:min(39vw,300px,max(132px,calc(92dvh - 112px)))}
+}
+
+#panel[data-craft] .close {right:4px;top:1px}
+@media(max-width:454px) and (max-height:540px) {
+  #panel[data-craft] {--rackGap:6px}
+  #panel .leafTab {height:36px;font-size:14px}
+  #panel[data-card=patterns] .secondary {height:38px;margin-top:10px}
+  #panel .bookCaption {margin:7px auto 6px;font-size:12px}
+  .quiltTile .mould,.quiltTile .tinyLoaf {width:34px}
+  .quilt .quiltTile {padding:2px 0 4px}
+  .toolRack .pipeTool {height:53px}
+}
+@media(min-width:455px) and (max-width:560px) and (max-height:600px) {
+  #panel[data-craft]:not([data-card=patterns]) {--d:min(33vw,calc(92dvh - 90px));padding-inline:10px}
+  #panel[data-craft] .workbench {grid-template-columns:minmax(0,1fr) 254px;gap:7px}
+  .toolRack .pipeTool {font-size:11px}
+  #taste strong,.giftSlip strong {font-size:13px}
+  #taste .guestFace,.giftSlip .guestFace {width:36px;height:36px}
+  .giftPin {width:29px;height:29px}
+  #panel .craftActions .primary {font-size:15px}
+  #panel .craftActions .pineBook {font-size:13px}
+  #panel .gingham.tray .turnTip {font-size:10px}
+  #panel[data-craft]:not([data-card=patterns],[data-card=icing]) .gingham {--d:min(33vw,calc(92dvh - 111px))}
+  .quiltTile small {font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -2528,6 +2836,11 @@ function makeRenderer(canvas,objects,terrain) {
     flat in int tag;
     uniform vec2 tilt;
     uniform sampler2D albedo;
+    uniform bool piped;
+    uniform sampler2D drizzle;
+    uniform highp sampler2D frontDepth;
+    uniform vec4 homeAngle;
+    uniform vec2 plateScale;
     uniform bool actor;
     uniform int effect;
     out vec4 outColor;
@@ -2608,10 +2921,20 @@ function makeRenderer(canvas,objects,terrain) {
         result=base*mix(vec3(.66,.62,.68),vec3(1.10,1.06,1.01),wrap)
           +vec3(.114,.098,.082)*reflection+vec3(.22,.17,.09)*back+vec3(.053,.043,.03)*edge;
         result*=mix(.934,1.,smoothstep(-.45,-.10,localPos.y));
+        if(piped) {
+          vec2 xz=mat2(homeAngle.x,-homeAngle.y,homeAngle.y,homeAngle.x)*localPos.xz;
+          vec2 st=vec2(xz.x,xz.y*homeAngle.z-localPos.y*homeAngle.w-plateScale.x)*(.5*plateScale.y)+.5;
+          float z=.5-dot(vec2(localPos.y,xz.y),homeAngle.zw)/64.;
+          float gap=abs(texture(frontDepth,st).r-z)*64.;
+          float visible=1.-smoothstep(.009,.023,gap);
+          vec4 cream=texture(drizzle,st);
+          vec3 glaze=cream.rgb*mix(.76,1.06,wrap)+.09*cream.a*reflection;
+          result+=visible*(glaze-cream.a*result);
+        }
       }
       outColor=vec4(result,1.);
     }`);
-  const m=uniforms(mesh,'objectPos view angle tilt actor bones effect albedo sway blink');
+  const m=uniforms(mesh,'objectPos view angle tilt actor bones effect albedo sway blink piped drizzle frontDepth homeAngle plateScale');
   const quad=`
     out vec2 uv;
     void main(){
@@ -2923,11 +3246,79 @@ function makeRenderer(canvas,objects,terrain) {
   };
   // Baking, carrying and delivery often show the same loaf in succession.
   // Keep a single unrotated frame so a new card doesn't force a GPU readback.
+  // Project icing from the same camera used by the worktop. The front
+  // depth test keeps a stripe off the back and out of hidden creases. One
+  // reusable depth texture and one transfer serve the entire collection.
+  let projection,projectionCode='',transfer;
+  function projectIcing(food,tile) {
+    const side=512;
+    if(projection===null) return false;
+    if(!projection) {
+      const frame=gl.createFramebuffer(),map=gl.createTexture(),paint=gl.createTexture();
+      gl.bindFramebuffer(gl.FRAMEBUFFER,frame);
+      for(const t of [map,paint]) {
+        gl.bindTexture(gl.TEXTURE_2D,t);
+        const n=t===map?side:tile.width;
+        gl.texStorage2D(gl.TEXTURE_2D,1,t===map?gl.DEPTH_COMPONENT24:gl.RGBA8,n,n);
+        for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])
+          gl.texParameteri(gl.TEXTURE_2D,k,t===map?gl.NEAREST:gl.LINEAR);
+        for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])
+          gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
+      }
+      gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,map,0);
+      gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
+      const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      if(!ok||gl.getError()!==gl.NO_ERROR) {
+        gl.deleteFramebuffer(frame);gl.deleteTexture(map);gl.deleteTexture(paint);
+        projection=null;return false;
+      }
+      projection={frame,map,paint};
+    }
+    const [yaw,tilt,zoom,lift=0]=foodViews[food];
+    const {frame,map,paint}=projection;
+    gl.useProgram(mesh);
+    gl.activeTexture(gl.TEXTURE0);
+    if(projectionCode!==food) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER,frame);
+      gl.viewport(0,0,side,side);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.uniform1i(m.actor,0);
+      gl.uniform2f(m.tilt,Math.sin(tilt),Math.cos(tilt));
+      gl.uniform4f(m.view,0,lift,zoom,zoom);
+      draw('food_'+food,0,0,0,1,yaw);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      projectionCode=food;
+    }
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D,paint);
+    if(transfer!==tile) {
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+      gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,tile);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+      transfer=tile;
+    }
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D,map);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.uniform1i(m.drizzle,2);gl.uniform1i(m.frontDepth,3);
+    gl.uniform4f(m.homeAngle,Math.cos(yaw),Math.sin(yaw),Math.sin(tilt),Math.cos(tilt));
+    gl.uniform2f(m.plateScale,lift,zoom);
+    gl.uniform1i(m.piped,1);
+    return true;
+  }
+  function clearIcing() {
+    gl.uniform1i(m.piped,0);
+    gl.uniform1i(m.drizzle,0);gl.uniform1i(m.frontDepth,0);
+    gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,null);
+    gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,null);
+    gl.activeTexture(gl.TEXTURE0);
+  }
   let cover=null,coverCode='';
-  render.portrait=(output,angle,food='')=>{
+  render.portrait=(output,angle,food='',tile=null)=>{
     if(food&&(!foodViews[food]||!models['food_'+food])) return false;
     const n=output.width;
-    const front=angle===0&&recentLoaves.has('food_'+food);
+    const front=!tile&&angle===0&&recentLoaves.has('food_'+food);
     if(front&&coverCode===food&&cover?.width===n) {
       output.getContext('2d').putImageData(cover,0,0);
       return true;
@@ -2942,6 +3333,7 @@ function makeRenderer(canvas,objects,terrain) {
       frame=new ImageData(n,n);
       pixels=new Uint8Array(frame.data.buffer);
     }
+    if(tile&&!projectIcing(food,tile)) return false;
     gl.bindFramebuffer(gl.FRAMEBUFFER,portrait);
     gl.viewport(0,0,n,n);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -2953,6 +3345,7 @@ function makeRenderer(canvas,objects,terrain) {
       gl.uniform2f(m.tilt,Math.sin(tilt),Math.cos(tilt));
       gl.uniform4f(m.view,0,lift,zoom,zoom);
       draw('food_'+food,0,0,0,1,yaw+angle);
+      if(tile) clearIcing();
     } else {
       gl.uniform1i(m.actor,1);
       gl.uniform2f(m.tilt,.427,.9042);
@@ -4064,10 +4457,844 @@ function openSnow(i) {
   };
 }
 
+// Christmas piping workshop. A mark contains the tool, size and a string of
+// packed positions in the loaf's own front view. No bitmaps go in a save.
+const pipingTools=['바닐라','초코','딸기','눈꽃','별','홀리'];
+const visitors=[
+  {name:'포슬',gift:'눈사람',tools:[0],line:'새하얀 크림이 폭신한 눈길 같아!',again:'크림 위에 내 발자국도 남기고 싶어.'},
+  {name:'카카오',gift:'진저냥',tools:[1],line:'코코아 한 잔에 딱 맞는 초코 무늬야!',again:'초콜릿 향을 따라 여기까지 왔어.'},
+  {name:'앵두',gift:'리본',tools:[2],line:'딸기빛을 보니 내 볼도 발그레해져!',again:'한입 베어 물면 봄이 올 것 같아.'},
+  {name:'유키',gift:'트리',tools:[3],line:'따끈한 빵 위에 안 녹는 눈이 내렸어!',again:'눈꽃 한 송이, 내 몫으로 남겨 줬네.'},
+  {name:'초롱',gift:'방울',tools:[4],line:'오늘 밤엔 이 별을 창가에 둘래!',again:'반짝이는 별부터 조금씩 먹을래.'},
+  {name:'푸름',gift:'리스',tools:[5],line:'빨간 열매가 쏙! 겨울 숲을 담아 왔네.',again:'겨울 잎사귀 모양이 참 사랑스러워.'},
+  {name:'메리',gift:'사탕 지팡이',tools:[0,2],line:'두 빛깔 크림이 사탕처럼 어울려!',again:'오늘도 새하얀 눈과 딸기빛이 만났네.'},
+  {name:'루나',gift:'초승달',tools:[1,4],line:'초콜릿 밤하늘에 내 별이 떴어!',again:'별이 빛나는 달콤한 밤이 왔구나.'},
+  {name:'니콜',gift:'선물 상자',tools:[3,5],line:'눈 덮인 홀리라니, 내 썰매에 태울래!',again:'이 작은 겨울 숲을 친구들과 나눌래.'}
+];
+const markNames=pipingTools.concat(visitors.map(v=>v.gift));
+const markLimit=40,pointLimit=84,savedPlates=9;
+const canPipe=i=>Number.isInteger(i)&&i>=0&&i<3;
+const knowsPattern=(n,i)=>!!(n&(1<<i));
+const patternCount=n=>visitors.reduce((a,v,i)=>a+Number(knowsPattern(n,i)),0);
+function cleanMarks(raw,known) {
+  const lines=[];
+  if(!Array.isArray(raw)) return lines;
+  for(const s of raw.slice(0,markLimit)) {
+    if(!Array.isArray(s)||s.length<3||s.length>pointLimit+2) continue;
+    const tool=s[0],size=s[1];
+    if(!Number.isInteger(tool)||tool<0||tool>=markNames.length||
+       (tool>=6&&!knowsPattern(known,tool-6))||(!canPipe(tool)&&s.length!==3)) continue;
+    if(!Number.isInteger(size)||size<0||size>2||
+        !s.slice(2).every(v=>Number.isInteger(v)&&v>=0&&v<512*512)) continue;
+    lines.push(s.slice());
+  }
+  return lines;
+}
+function cleanIcing(save,data) {
+  const count=Number.isSafeInteger(data?.count)?limit(data.count,0,save.deliveries):0;
+  const earned=Number.isInteger(data?.earned)&&data.earned>=0&&data.earned<512&&
+    patternCount(data.earned)<=count?data.earned:0;
+  const pages=[];
+  if(Array.isArray(data?.pages)) {
+    for(const page of data.pages.slice(0,Math.min(count,savedPlates))) {
+      if(!page||!Number.isInteger(page.no)||page.no<=0||page.no>save.deliveries||
+         (pages.length&&page.no>=pages[pages.length-1].no)) continue;
+      if(!getRecipe(page.code)||page.code[0]==='F'||!save.found.includes(page.code)) continue;
+      if(!Number.isInteger(page.guest)||!visitors[page.guest]||!knowsPattern(earned,page.guest)) continue;
+      const lines=cleanMarks(page.lines,earned);
+      if(lines.length) pages.push({no:page.no,code:page.code,guest:page.guest,first:page.first===true,lines});
+    }
+  }
+  let draft=null;
+  if(save.carry&&data?.draft?.code===save.carry.code) {
+    const lines=cleanMarks(data.draft.lines,earned);
+    const aim=freshPattern(data.draft.aim,earned);
+    if(lines.length||aim>=0) draft={code:save.carry.code,lines,aim};
+  }
+  return {earned,count,pages,draft};
+}
+function freshPattern(i,earned) {
+  return Number.isInteger(i)&&visitors[i]&&!knowsPattern(earned,i)?i:-1;
+}
+function stillNeed(i,lines) {
+  return visitors[i].tools.filter(j=>!lines.some(s=>s[0]===j));
+}
+function currentDesign() {
+  const work=profile.icing.draft;
+  return work?.lines.length&&work.code===profile.carry?.code?work:null;
+}
+// All requirements are visible in the pattern book. A new combination
+// wins over a single tool. Ties go to the most recent qualifying mark.
+function matchGuest(lines,aim=-1,earned=profile.icing.earned) {
+  if(freshPattern(aim,earned)>=0&&!stillNeed(aim,lines).length) return aim;
+  const last=Array(markNames.length).fill(-1);
+  lines.forEach((s,i)=>{last[s[0]]=i;});
+  const recent=lines[lines.length-1][0];
+  let winner=recent>=6?recent-6:recent,rank=-1;
+  visitors.forEach((v,i)=>{
+    if(knowsPattern(earned,i)||!v.tools.every(t=>last[t]>=0)) return;
+    const score=v.tools.length*markLimit+Math.max(...v.tools.map(t=>last[t]));
+    if(score>rank) {winner=i;rank=score;}
+  });
+  return winner;
+}
+function signDelivery() {
+  const work=currentDesign(),book=profile.icing;
+  book.draft=null;
+  if(!work) return null;
+  const guest=matchGuest(work.lines,work.aim),first=!knowsPattern(book.earned,guest);
+  const card={no:profile.deliveries+1,code:work.code,guest,first,lines:work.lines};
+  book.earned|=1<<guest;book.count++;
+  book.pages.unshift(card);
+  book.pages.length=Math.min(savedPlates,book.pages.length);
+  return card;
+}
+function guestWords(card) {
+  const friend=visitors[card.guest];
+  if(card.first) return friend.line;
+  if(card.lines.some(s=>s[0]===card.guest+6)) return '내가 준 '+friend.gift+' 도안을 써 줬구나!';
+  return card.lines.length>5?'장식 하나하나에 네 마음이 담겼어!':friend.again;
+}
+
+// Tiny sugar transfers. Paint each mould only when it is used. The same
+// outlines appear on the piping tray, the actual loaf and the gift slip.
+function paper(n=400) {
+  const c=document.createElement('canvas');
+  c.width=c.height=n;
+  return c;
+}
+const sugarTiles=new Map();
+const creams=[
+  ['#92552e','#ebbb88','#fff9de','#ffffff'],
+  ['#45191a','#541e1d','#843e2d','#c07552'],
+  ['#972442','#d34058','#ff7482','#ffccd0']
+];
+function sugarTile(key) {
+  if(sugarTiles.has(key)) return sugarTiles.get(key);
+  const tile=paper(180),c=tile.getContext('2d');
+  c.scale(1.8,1.8);
+  c.lineCap=c.lineJoin='round';
+  const ink='#7a381f',gold='#ffc632',berry='#e23847',ice='#fffcef',pine='#37835c';
+  function path(d,fill,stroke=ink,w=4) {
+    const p=typeof d==='string'?new Path2D(d):d;
+    if(fill) {c.fillStyle=fill;c.fill(p);}
+    if(stroke) {c.lineWidth=w;c.strokeStyle=stroke;c.stroke(p);}
+  }
+  const line=(d,col,w=4)=>path(d,null,col,w);
+  function oval(x,y,r,col,out=null,w=3,h=r) {
+    const p=new Path2D();p.ellipse(x,y,r,h,0,0,Math.PI*2);
+    path(p,col,out,w);
+  }
+  function jewel(x,y,r=10,col=berry) {
+    oval(x,y,r,col,'#902a29',3);
+    oval(x-r*.28,y-r*.33,r*.28,'#fff6e9');
+  }
+  function mirror(fn) {
+    c.save();c.translate(100,0);c.scale(-1,1);fn();c.restore();fn();
+  }
+  function ribbon(s) {
+    path('M42 49 L20 83 L34 81 L40 92 L55 57',s);
+    path('M56 45 Q88 17 91 34 Q99 72 75 65 L50 55 Q17 74 11 59 Q-1 17 28 30 L53 45Z',s);
+    mirror(()=>{line('M24 36 Q20 34 17 40','#fff4d7',4);line('M30 48L43 51','#9e202c',4);});
+    oval(51,50,12,gold,ink,4);oval(47,46,4,ice);
+  }
+  function face(i) {
+    const fur=['#fff9e8','#ad7359','#ffca77','#edf3ff','#ffdaa6','#79737d','#fff9ee','#79708f','#eba461'][i];
+    const accent=['#7cc0cd','#f59670','#db3245','#408daf','#e9901e','#2d9d83','#df4551','#9473c1','#3d9363'][i];
+    const edge='#6a3929',dark=i===5||i===7;
+    // A tiny scarf, furry chest, ear tufts, cheeks and whiskers.
+    path('M21 95Q23 66 50 66Q77 66 80 95Z',fur,edge,3.3);
+    path('M58 78L66 96L79 93L70 71Z',accent,edge,3);
+    path('M22 66Q48 75 79 64L81 76Q49 90 19 76Z',accent,edge,3);
+    line('M30 72L28 77M41 75L40 79M54 76L55 80','#fff5ce',3);
+    path('M13 39Q8 18 15 10Q20 6 36 19Q50 15 64 19Q80 7 85 10Q91 18 87 39C102 65 77 77 50 77C23 77-2 65 13 39Z',fur,edge,3.6);
+    mirror(()=>{
+      path('M18 31Q16 17 20 18L29 24Q23 27 18 31Z','#ffaaa0',null);
+      line('M6 49L15 51M4 59L15 57',edge,2.6);
+    });
+    if(i===2||i===8||i===3||dark) {
+      const stripe=dark?'#524051':i===3?'#bdcbe3':'#db7935';
+      line('M39 22L40 28M50 21L50 31M61 22L60 28',stripe,5);
+    }
+    if(i===1||dark) path('M50 34 Q47 52 25 58 Q23 70 50 74 Q77 70 75 58 Q54 52 50 34','#fff2d8',null);
+    mirror(()=>{
+      oval(24,57,8,'#ff9e95',null,0,5.5);
+      line('M23 55L21 59M28 55L26 59','#dd635c',1.6);
+    });
+    if(i%3===0||i===7) mirror(()=>line('M25 47Q30 38 35 47','#592e22',4));
+    else mirror(()=>{oval(31,46,4,'#48231b',null,0,4.7);oval(30,44,1.35,ice);});
+    if(i===0||i===4||i===8) path('M44 54Q45 71 51 68Q58 67 56 54','#ff8585',edge,2);
+    line('M41 52Q46 58 50 51Q54 58 59 52',edge,2.8);
+    oval(50,50,2.7,'#6e3824',null,0,2);
+    if(i%3===1) {
+      mirror(()=>oval(31,46,10,null,edge,2.4));line('M41 44Q50 42 59 44',edge,2);
+    }
+    if(i===8) {
+      path('M29 22Q43 -1 60 5L83 22Q66 13 67 25Z',berry,ink,3);
+      path('M27 19Q48 12 70 21L67 30Q46 21 28 29Q22 25 27 19Z',ice,ink,3);
+      oval(81,19,8,ice,ink,3);
+    } else {
+      c.save();c.translate(i%2?6:59,0);c.rotate(i%2?-.11:.11);
+      c.drawImage(sugarTile([3,4,8,3,10,5,12,13][i]),0,0,35,35);c.restore();
+    }
+  }
+  if(key>=100) face(key-100);
+  else if(canPipe(key)) {
+    // A folded icing bag with a small curl of freshly piped cream.
+    const [,low,fill,shine]=creams[key];
+    line('M23 76C20 93 53 91 68 85Q81 81 86 87',ink,12);
+    line('M23 76C20 93 53 91 68 85Q81 81 86 87',fill,7);
+    path('M55 28L58 7L70 12L81 8L85 21L94 29L72 38Z',fill);
+    path('M16 80L25 56L40 69L21 82Z','#c7d8d9',ink,4);
+    path('M21 60C25 44 36 21 59 24L73 36Q84 61 37 74Z',fill);
+    path('M37 70Q63 58 69 41Q76 59 37 70Z',low,null);
+    path('M25 51Q35 54 46 69L55 64Q38 46 30 42Z','#ffcf5b',ink,2.7);
+    line('M38 41Q45 31 56 31',shine,6);
+    line('M58 19L78 38',ink,10);line('M58 19L78 38',berry,5.5);
+  } else if(key===3) {
+    c.save();c.translate(50,50);
+    for(const [col,w] of [['#215b80',12],['#90e3f4',8],[ice,5]]) {
+      for(let k=0;k<6;k++) {
+        line('M0 0L0 -39M-10 -30L0 -20L10 -30',col,w);
+        c.rotate(Math.PI/3);
+      }
+    }
+    c.restore();
+    oval(50,50,10,ice,'#317ba0',3);oval(50,50,5,gold);
+  } else if(key===4) {
+    path('M43 13Q50 0 57 13L67 33L85 35Q102 37 88 51L74 63L77 81Q79 97 64 88L50 80L30 91Q18 95 22 80L26 62L10 49Q0 36 16 34L34 32Z',gold);
+    path('M25 82L50 69L70 79L67 59L86 44L73 62L74 84L50 76Z','#f29423',null);
+    line('M19 42L39 39L48 20','#fff6a4',6);
+    oval(48,48,6,ice);
+  } else if(key===5) {
+    path('M47 62Q34 45 39 32Q19 34 13 16Q19 37 6 43Q21 47 15 64Q35 60 44 76Z','#83b34c');
+    path('M49 61Q40 39 56 25Q66 31 88 9Q80 31 94 37Q79 43 84 55Q66 49 54 69Z',pine);
+    line('M25 44L44 64M51 60L74 32','#ceec7d',5);
+    jewel(37,72,14);jewel(65,75,13);jewel(54,57,13);
+  } else if(key===6) {
+    oval(50,69,30,ice,ink,4,24);oval(50,40,25,ice,ink,4,23);
+    path('M32 24L36 6L65 7L70 24Z','#28624d');
+    line('M23 25L76 25',ink,9);line('M23 25L76 25',berry,4);
+    line('M30 58Q50 65 69 57M55 64L69 78',ink,13);
+    line('M30 58Q50 65 69 57M55 64L69 78',berry,9);
+    oval(41,38,3.6,ink);oval(60,38,3.6,ink);
+    path('M47 43L59 47L47 49Z','#fd8415','#a95016',2);
+    oval(45,73,3,ink);oval(45,83,3,ink);
+  } else if(key===7) {
+    path('M25 28Q22 -1 44 16Q50 14 56 16Q77 -1 75 28Q81 39 68 46C105 41 92 67 71 62C100 93 61 99 51 76C38 102 5 86 29 62C3 68 -1 42 32 46Q20 40 25 28Z','#c87839');
+    line('M15 48Q26 54 19 60 M80 60Q74 53 85 49M28 72Q42 70 40 83M60 83Q59 72 73 72',ice,5);
+    mirror(()=>oval(39,31,3.6,ink));
+    line('M42 38Q46 42 50 37Q54 42 58 38',ice,3);
+    jewel(50,54,5);oval(50,66,4,ice);
+  } else if(key===8) {
+    c.save();c.translate(1,-7);ribbon('#f24a52');c.restore();
+  } else if(key===9) {
+    path('M39 77V94H60V77Z','#b86539');
+    path('M50 9L76 37H67L84 61H73L93 82Q51 92 9 82L27 61H15L35 37H24Z',pine);
+    line('M29 39Q45 47 73 38M20 61Q50 70 80 60',ice,5);
+    jewel(36,51,5);jewel(59,73,5);oval(60,49,5,gold);oval(35,74,5,gold);
+    c.drawImage(sugarTile(4),31,-1,38,38);
+  } else if(key===10) {
+    oval(50,19,11,gold,ink,5);
+    oval(50,79,14,'#f48921',ink,4);
+    path('M16 80Q9 78 21 65Q26 59 27 44C27 10 73 10 73 44Q74 62 83 69Q94 80 81 81Z',gold);
+    line('M20 68L82 68',ink,3);line('M36 46Q37 32 48 31',ice,6);
+    c.drawImage(sugarTile(5),55,7,41,41);
+  } else if(key===11) {
+    for(let i=0;i<10;i++) {
+      const a=i*Math.PI/5,x=50+Math.sin(a)*31,y=51+Math.cos(a)*30;
+      oval(x,y,13,i%2?pine:'#76b04e','#2d6031',3);
+      if(i%2) jewel(x,y,6);
+    }
+    c.drawImage(sugarTile(8),25,-5,53,51);
+  } else if(key===12) {
+    const cane='M22 84L53 25C68 -1 102 27 77 45';
+    line(cane,ink,27);line(cane,ice,20);
+    line('M17 77L33 81M25 62L40 66M33 47L48 51M41 32L56 36M55 11L66 24M74 21L89 22M75 36L85 48',berry,7);
+  } else if(key===13) {
+    path('M66 9C6 2 -8 84 47 92Q79 95 92 63C49 82 28 26 66 9Z',gold);
+    line('M37 21Q21 31 22 55','#fffcc1',6);
+    c.drawImage(sugarTile(4),54,16,40,40);
+  } else {
+    path('M14 38H87V82Q87 91 78 91H22Q14 91 14 82Z',berry);
+    path('M11 32H90Q96 32 92 52H8Q5 32 11 32Z','#ff6761');
+    path('M41 32H60V91H41Z',gold);
+    c.save();c.translate(18,-8);c.scale(.64,.64);ribbon(gold);c.restore();
+    line('M20 40L30 40',ice,4);
+  }
+  sugarTiles.set(key,tile);
+  return tile;
+}
+function motif(tool,cls='') {
+  return '<canvas width="160" height="160" aria-hidden="true" class="mould '+cls+'" data-tile="'+tool+'"></canvas>';
+}
+function setTile(tile,key) {
+  const ctx=tile.getContext('2d');
+  ctx.clearRect(0,0,tile.width,tile.height);
+  ctx.drawImage(sugarTile(key),0,0,tile.width,tile.height);
+}
+
+// A normalised front view can be replayed on a different-sized loaf or its
+// 2D illustration. A ring, a pretzel and a slice all keep their own holes.
+function loafFace(source,n=400) {
+  const base=paper(n),ctx=base.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(source,0,0,n,n);
+  const data=ctx.getImageData(0,0,n,n).data;
+  let left=n,top=n,right=0,bottom=0;
+  for(let y=0;y<n;y++) for(let x=0;x<n;x++) {
+    if(data[(y*n+x)*4+3]<160) continue;
+    left=Math.min(left,x);top=Math.min(top,y);
+    right=Math.max(right,x);bottom=Math.max(bottom,y);
+  }
+  const w=right-left,h=bottom-top;
+  if(w<1||h<1) return null;
+  function hit(x,y) {
+    const i=Math.round(x),j=Math.round(y);
+    return i>=0&&i<n&&j>=0&&j<n&&data[(j*n+i)*4+3]>=160;
+  }
+  function pack(x,y) {
+    return limit(Math.round((x-left)*511/w),0,511)+512*limit(Math.round((y-top)*511/h),0,511);
+  }
+  function point(k) {return [left+(k%512)*w/511,top+Math.floor(k/512)*h/511];}
+  // Only reposition a transfer when switching artwork has put its anchor
+  // inside a hole. Keep freehand paths continuous under the clipping mask.
+  function inside(x,y) {
+    if(hit(x,y)) return [x,y];
+    for(let r=1;r<=n;r+=Math.max(1,n/120)) {
+      for(let k=0;k<32;k++) {
+        const a=k*Math.PI/16,u=x+Math.sin(a)*r,v=y+Math.cos(a)*r;
+        if(hit(u,v)) return [u,v];
+      }
+    }
+    return [left+w/2,top+h/2];
+  }
+  // Start a keyboard stamp on a broad part of the crust, even if the
+  // geometric centre is a hole. Manual placements can still hug the rim.
+  function startingPoint() {
+    const x=left+w/2,y=top+h/2,scale=Math.max(w,h);
+    for(const pad of [.122,.067]) for(let j=0;j<=10;j++) {
+      for(let k=0;k<(j?16:1);k++) {
+        const a=k*Math.PI/8,u=x+Math.sin(a)*j*scale*.04,v=y+Math.cos(a)*j*scale*.04;
+        if(!hit(u,v)) continue;
+        let clear=true;
+        for(let i=0;i<8;i++) {
+          const t=i*Math.PI/4;
+          if(!hit(u+Math.sin(t)*pad*scale,v+Math.cos(t)*pad*scale)) {clear=false;break;}
+        }
+        if(clear) return [u,v];
+      }
+    }
+    return inside(x,y);
+  }
+  const center=startingPoint();
+  return {base,n,left,top,w,h,scale:Math.max(w,h),hit,point,pack,inside,center};
+}
+function brushWidth(face,tool,size) {
+  return face.scale*(canPipe(tool)?[.036,.064,.101]:[.17,.26,.37])[size];
+}
+function layMark(c,face,mark) {
+  const tool=mark[0],r=brushWidth(face,tool,mark[1]);
+  let [x,y]=face.point(mark[2]);
+  c.save();
+  c.lineJoin=c.lineCap='round';
+  if(mark.length===3) [x,y]=face.inside(x,y);
+  if(!canPipe(tool)) {
+    c.shadowColor='#5d231ba6';c.shadowOffsetY=r*.038;c.shadowBlur=r*.04;
+    c.drawImage(sugarTile(tool),x-r/2,y-r/2,r,r);
+  } else {
+    const [edge,low,fill,light]=creams[tool],p=new Path2D();
+    p.moveTo(x,y);
+    for(let k=3;k<mark.length;k++) {
+      const [u,v]=face.point(mark[k]);
+      p.quadraticCurveTo(x,y,(x+u)/2,(y+v)/2);
+      x=u;y=v;
+    }
+    p.lineTo(x+.001,y);
+    // A narrow highlight, a round shoulder and a soft contact shadow.
+    function pass(dy,f,col) {
+      c.save();c.translate(0,dy*r);c.strokeStyle=col;c.lineWidth=f*r;c.stroke(p);c.restore();
+    }
+    pass(.105,1.13,edge+'77');pass(.038,1.05,edge);pass(.025,.95,low);
+    pass(-.05,.83,fill);pass(-.25,.19,light);
+    if(mark.length===3) {
+      c.beginPath();c.arc(x,y,r*.31,.24,4.91);c.strokeStyle=light;c.lineWidth=.12*r;c.stroke();
+    }
+  }
+  c.restore();
+}
+function trimToLoaf(c,face) {
+  c.save();c.globalCompositeOperation='destination-in';c.drawImage(face.base,0,0);c.restore();
+}
+function icingLayer(face,lines) {
+  const paint=paper(face.n),c=paint.getContext('2d');
+  for(const s of lines) layMark(c,face,s);
+  trimToLoaf(c,face);
+  return paint;
+}
+// Keep the original art independent of all personal artwork. Never put a
+// customised frame into the recipe book's cache, even for the same code.
+// Gallery thumbnails reuse the game's small front captures. Loading a
+// page with nine souvenirs never causes nine model decodes.
+const flatPlates=new WeakMap(),miniPlates=new WeakMap(),cooking=new WeakMap();
+function glazedPicture(card,source=art[card.code],cache=flatPlates) {
+  let c=cache.get(card.lines);
+  if(!c) {
+    const face=loafFace(source,cache===flatPlates?288:196);
+    if(!face) return art[card.code];
+    c=face.base;
+    c.getContext('2d').drawImage(icingLayer(face,card.lines),0,0);
+    cache.set(card.lines,c);
+  }
+  return c;
+}
+function pocketPlate(card,update) {
+  if(!renderWorld.portrait) return glazedPicture(card);
+  const known=miniPlates.get(card.lines);
+  if(known) return known;
+  const packet=$('thumb-'+card.code);
+  if(packet) {
+    if(!cooking.has(card.lines)) {
+      const image=new Image();
+      image.src='data:image/webp;base64,'+packet.textContent;
+      const ready=image.decode().then(()=>glazedPicture(card,image,miniPlates)).catch(()=>null);
+      cooking.set(card.lines,ready);
+    }
+    if(update) cooking.get(card.lines).then(image=>{if(image&&renderWorld.portrait) update(image);});
+  }
+  return glazedPicture(card);
+}
+function bindDesign(root,card) {
+  if(!card) return;
+  for(const img of root.querySelectorAll('img[data-icon="'+card.code+'"]')) {
+    const poster=img.classList.contains('poster');
+    const slider=img.nextElementSibling;
+    if(poster&&slider?.dataset.food===card.code) slider.sugar=card.lines;
+    if(!poster&&!img.closest('#cargo,.paperBag')) continue;
+    const paint=picture=>{img.src=picture.src||(picture.still??=picture.toDataURL('image/png'));};
+    paint(poster?glazedPicture(card):pocketPlate(card,paint));
+    img.removeAttribute('data-icon');
+    if(poster) img.alt='직접 꾸민 '+getRecipe(card.code).name;
+  }
+}
+
+// Changes belong to this loaf. The undo and redo stacks share immutable
+// strokes. Only the active design and delivered pieces go into localStorage.
+let studio=null,receipt=null;
+const craftCards=['icing','finished','patterns','memory','thanks'];
+function craftGlyph(name) {
+  const paths={
+    penUndo:'M3 10H15A6 6 0 0 1 15 22H10 M9 4L3 10L9 16',
+    penRedo:'M23 10H11A6 6 0 0 0 11 22H16 M17 4L23 10L17 16',
+    penClear:'M3 7H23 M10 4H16 M6 7L7.5 21Q8 23 10 23H16Q18 23 18.5 21L20 7 M11 11V19 M15 11V19',
+    lock:'M7 11V8A6 6 0 0 1 19 8V11 M5 11H21V23H5Z M13 16V18',
+    check:'M4 13L10 19L22 6',
+    fold:'M2 5Q7 2 13 6 Q19 2 24 5V21Q19 18 13 22Q7 18 2 21Z M13 6V22'
+  };
+  return '<svg aria-hidden="true" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"><path d="'+paths[name]+'"/></svg>';
+}
+function enterWorkshop() {
+  if(mode!=='walk'||(modal&&!['bag','result','carry'].includes(modal))) return;
+  cue(2);
+  if(!profile.carry) {
+    if(modal!=='result') {studio=null;patternBook();}
+    return;
+  }
+  const code=profile.carry.code,draft=profile.icing.draft;
+  const lines=draft?.code===code?draft.lines:[];
+  const aim=draft?.code===code?draft.aim:-1;
+  const tool=aim>=0?stillNeed(aim,lines)[0]:undefined;
+  studio={code,aim,tool:tool??lines.at(-1)?.[0]??0,size:lines.at(-1)?.[1]??1,
+    lines,past:[],future:[],cursor:null,flush:null};
+  worktop();
+}
+function fileWork() {
+  const {lines,aim,code}=studio;
+  profile.icing.draft=lines.length||aim>=0?{code,lines,aim}:null;
+  save();
+}
+function worktop() {
+  const a=studio;
+  if(!a||a.code!==profile.carry?.code) return;
+  const name=getRecipe(a.code).name;
+  const brushes=pipingTools.map((tool,i)=>button('pipe'+i,motif(i)+'<span>'+tool+'</span>','pipeTool',
+    'aria-label="'+tool+(canPipe(i)?' 아이싱':' 장식')+'" aria-keyshortcuts="'+(i+1)+'"')).join('');
+  const sizes=['작게','보통','크게'].map((sz,i)=>button('width'+i,'<i></i>','widthTool',
+    'aria-label="'+sz+'" title="'+sz+'"')).join('');
+  const edit=['되돌리기','다시 실행','모두 지우기'].map((verb,i)=>{
+    const cmd=['penUndo','penRedo','penClear'][i];
+    return button(cmd,craftGlyph(cmd),'scraper','aria-label="'+verb+'" title="'+verb+'"');
+  }).join('');
+  const instructions='빵 위에 크림을 그리거나 장식을 찍어요. 숫자 1부터 6으로 도구를 골라요. 방향키로 옮기고 스페이스를 누른 채 그리거나 Enter로 찍어요. Shift로 조금씩 움직여요. 실행 취소는 Ctrl과 Z예요.';
+  show('icing','빵 꾸미기 공방',
+    '<div class="workbench"><div class="boardSide">'+
+      '<div class="gingham"><canvas id="sugarBoard" role="application" width="400" height="400" tabindex="0" aria-label="'+name+' 꾸미기" aria-describedby="penHelp toolHint" aria-keyshortcuts="Space Enter ArrowLeft ArrowRight ArrowUp ArrowDown"></canvas></div>'+
+      '<div class="benchHelp"><span id="toolHint"></span><span id="lineTally" aria-hidden="true"></span></div>'+
+      '<span class="spoken" id="penHelp">'+instructions+'</span></div>'+
+    '<div class="toolSide"><div id="taste" aria-live="polite" aria-atomic="true"></div>'+
+      '<div class="toolRack" role="group" aria-label="아이싱과 장식">'+brushes+'</div>'+
+      '<div class="penEdit"><div role="group" aria-label="굵기와 크기" class="widths">'+sizes+'</div><div role="group" aria-label="편집">'+edit+'</div></div>'+
+      '<div class="craftActions">'+button('patterns',craftGlyph('fold')+'도안첩 '+patternCount(profile.icing.earned)+'/9','pineBook')+
+        button('finishArt','완성 보기','primary')+'</div>'+
+      '<span class="spoken" role="status" id="penStatus"></span>'+
+    '</div></div>');
+  usePen(a);
+}
+function visitorLabel(i) {
+  return visitors[i].tools.map(t=>pipingTools[t]).join(' + ');
+}
+function fillMotifs(root) {
+  for(const tile of root.querySelectorAll('[data-tile]')) setTile(tile,Number(tile.dataset.tile));
+}
+function visitorStrip(i,title,note) {
+  const v=visitors[i];
+  return motif(100+i,'guestFace')+'<span><strong>'+title+'</strong><small>'+note+'</small></span>'+motif(i+6,'giftPin');
+}
+function prediction(lines,aim) {
+  if(!lines.length) {
+    let i=aim;
+    if(i<0) i=visitors.findIndex((_,j)=>!knowsPattern(profile.icing.earned,j));
+    if(i<0) return visitorStrip(8,'도안 아홉 장을 다 모았어요!','좋아하는 도장을 찍어 보세요.');
+    return visitorStrip(i,visitors[i].name+'의 취향 · '+visitorLabel(i),
+      '꾸며서 전하면 '+visitors[i].gift+' 도안을 줘요.');
+  }
+  const i=matchGuest(lines,aim),v=visitors[i];
+  return visitorStrip(i,'받을 손님 · '+v.name,knowsPattern(profile.icing.earned,i)?
+    v.gift+' 도안을 준 친구예요.':'배달 선물 · '+v.gift+' 도안');
+}
+function usePen(a) {
+  const board=$('sugarBoard'),ctx=board.getContext('2d'),hint=$('toolHint'),log=$('penStatus');
+  const open=()=>a===studio&&board.isConnected&&modal==='icing'&&panel.open;
+  const owner=renderWorld;
+  let face=loafFace(art[a.code]),layer=icingLayer(face,a.lines);
+  let frame=0,stroke=null,pointer=null,locked=false,keyCursor=false,hop=1;
+  let position=a.cursor!=null?face.point(a.cursor):face.center;
+  const cmd=s=>panel.querySelector('[data-do="'+s+'"]');
+  const floatInk=paper(),brush=floatInk.getContext('2d');
+  function paint() {
+    frame=0;
+    if(!open()) return;
+    ctx.clearRect(0,0,400,400);
+    ctx.drawImage(face.base,0,0);
+    ctx.drawImage(layer,0,0);
+    if(stroke) {
+      brush.clearRect(0,0,400,400);
+      layMark(brush,face,stroke);trimToLoaf(brush,face);
+      ctx.drawImage(floatInk,0,0);
+    }
+    if(keyCursor&&document.activeElement===board) {
+      const [x,y]=position,r=brushWidth(face,a.tool,a.size)/2+6;
+      ctx.save();ctx.lineWidth=4;ctx.strokeStyle='#fff';
+      ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();
+      ctx.setLineDash([7,5]);ctx.lineWidth=3;ctx.strokeStyle=face.hit(x,y)?'#12584b':'#b11132';ctx.stroke();
+      ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();
+      ctx.restore();
+    }
+  }
+  function repaint() {if(!frame) frame=requestAnimationFrame(paint);}
+  function announce(text) {
+    log.textContent=text;
+  }
+  function tip(note='') {
+    const what=markNames[a.tool];
+    const missing=a.aim>=0?stillNeed(a.aim,a.lines):[];
+    const how=keyCursor?(canPipe(a.tool)?'스페이스 + 방향키':'스페이스로 찍기'):
+      canPipe(a.tool)?'빵 위에 그려요':'빵 위에 찍어요';
+    hint.textContent=note||(!autosave?'이 창에서만 보관돼요.':
+      missing.length&&a.lines.length?visitors[a.aim].name+'의 도안에 '+missing.map(t=>pipingTools[t]).join(' + ')+' 필요':
+      what+' · '+how);
+    if(note) announce(note);
+  }
+  function controls() {
+    if(!open()) return;
+    for(let i=0;i<6;i++) cmd('pipe'+i).setAttribute('aria-pressed',a.tool===i);
+    for(let i=0;i<3;i++) cmd('width'+i).setAttribute('aria-pressed',a.size===i);
+    cmd('penUndo').disabled=!a.past.length;
+    cmd('penRedo').disabled=!a.future.length;
+    cmd('penClear').disabled=cmd('finishArt').disabled=!a.lines.length;
+    const count=$('lineTally');
+    count.textContent=a.lines.length+'/'+markLimit;
+    const taste=$('taste'),info=prediction(a.lines,a.aim);
+    if(taste.dataset.value!==info) {
+      taste.dataset.value=info;taste.innerHTML=info;fillMotifs(taste);
+    }
+    cmd('patterns').classList.toggle('usingGift',a.tool>=6);
+    if(a.tool>=6) {
+      cmd('patterns').innerHTML=motif(a.tool)+'도안첩';
+      fillMotifs(cmd('patterns'));
+    } else if(cmd('patterns').querySelector('canvas')) {
+      cmd('patterns').innerHTML=craftGlyph('fold')+'도안첩 '+patternCount(profile.icing.earned)+'/9';
+    }
+    tip(a.lines.length===markLimit?'가득 찼어요. 한 번 되돌릴 수 있어요.':'');
+    repaint();
+  }
+  function changed(lines) {
+    a.lines=lines;fileWork();
+    layer=icingLayer(face,lines);
+    controls();
+  }
+  function replace(lines) {
+    a.past.push(a.lines);if(a.past.length>markLimit) a.past.shift();
+    a.future=[];changed(lines);
+  }
+  function begin() {
+    if(stroke) return false;
+    if(a.lines.length>=markLimit) {tip('가득 찼어요. 먼저 되돌려 주세요.');return false;}
+    if(!face.hit(...position)) {tip('빵 안쪽에서 시작해 주세요.');return false;}
+    locked=true;hop=1;
+    stroke=[a.tool,a.size,face.pack(...position)];
+    a.cursor=stroke[2];tip();repaint();
+    return true;
+  }
+  function trace() {
+    if(!stroke||!canPipe(stroke[0])) return;
+    const k=face.pack(...position);
+    const [x,y]=face.point(stroke.at(-1));
+    if(k===stroke.at(-1)||Math.hypot(position[0]-x,position[1]-y)<2*hop) return;
+    // Decimate very long lines progressively instead of cutting off their tails.
+    if(stroke.length>=pointLimit+2) {
+      const old=stroke;
+      stroke=old.filter((_,i)=>i<2||!(i%2));hop*=1.45;
+    }
+    stroke.push(k);repaint();
+  }
+  function end() {
+    pointer=null;
+    if(!stroke||!open()) return;
+    const mark=stroke;stroke=null;
+    a.cursor=mark.at(-1);
+    replace(a.lines.concat([mark]));
+    announce(markNames[mark[0]]+' 장식. 총 '+a.lines.length+'개');
+  }
+  function choose(tool) {
+    if(!Number.isInteger(tool)||!markNames[tool]||(tool>5&&!knowsPattern(profile.icing.earned,tool-6))) return;
+    a.tool=tool;controls();announce(markNames[a.tool]+' 선택');
+  }
+  function edit(action) {
+    end();
+    if(action.startsWith('pipe')) choose(Number(action.slice(4)));
+    else if(action.startsWith('width')) {a.size=Number(action.slice(5));controls();}
+    else if(action==='penUndo'&&a.past.length) {
+      a.future.push(a.lines);changed(a.past.pop());announce('되돌렸어요. 장식 '+a.lines.length+'개');
+    } else if(action==='penRedo'&&a.future.length) {
+      a.past.push(a.lines);changed(a.future.pop());announce('다시 적용했어요. 장식 '+a.lines.length+'개');
+    } else if(action==='penClear'&&a.lines.length) {replace([]);announce('모두 지웠어요. 되돌릴 수 있어요.');}
+    else return;
+    cue(action==='penUndo'||action==='penClear'?27:26);
+  }
+  function move(e) {
+    const r=board.getBoundingClientRect();
+    position=[limit((e.clientX-r.left)*400/r.width,0,399),limit((e.clientY-r.top)*400/r.height,0,399)];
+  }
+  board.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0||pointer!==null) return;
+    end();keyCursor=false;move(e);
+    if(!begin()) return;
+    pointer=e.pointerId;board.setPointerCapture(pointer);
+  };
+  board.onpointermove=e=>{
+    if(e.pointerId!==pointer||!stroke) return;
+    move(e);trace();
+  };
+  board.onpointerup=e=>{
+    if(e.pointerId===pointer) {move(e);trace();end();}
+  };
+  board.onpointercancel=board.onlostpointercapture=e=>{if(e.pointerId===pointer) end();};
+  board.addEventListener('touchmove',e=>{
+    if(pointer!==null&&e.touches.length===1&&e.cancelable) e.preventDefault();
+  },{passive:false});
+  board.onfocus=()=>{keyCursor=board.matches(':focus-visible');tip();repaint();};
+  board.onblur=()=>{keyCursor=false;end();tip();repaint();};
+  board.onkeydown=e=>{
+    if(e.metaKey||e.ctrlKey||e.altKey||pointer!==null) return;
+    const step=e.shiftKey?3:13;
+    const vec={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.code];
+    keyCursor=true;
+    if(vec||e.code==='Home') {
+      e.preventDefault();
+      position=vec?position.map((p,i)=>limit(p+vec[i],0,399)):face.center;
+      a.cursor=face.pack(...position);trace();repaint();
+      const on=face.hit(...position);
+      tip(on?'':'빵 바깥이에요. Home으로 가운데로');
+      if(on&&!e.repeat) announce('가로 '+Math.round(position[0]/4)+'%, 세로 '+Math.round(position[1]/4)+'%');
+    } else if(['Space','Enter','NumpadEnter'].includes(e.code)) {
+      e.preventDefault();
+      if(!e.repeat&&!stroke&&begin()&&(e.code!=='Space'||!canPipe(a.tool))) end();
+    }
+  };
+  board.onkeyup=e=>{if(e.code==='Space'&&pointer===null) {e.preventDefault();end();}};
+  a.flush=end;a.edit=edit;
+  controls();paint();
+  // Never swap the pastry out from under a finger on a slow device.
+  if(foodViews[a.code]&&owner.portrait) {
+    const active=()=>open()&&!locked&&owner===renderWorld;
+    owner.showLoaf(a.code,active,()=>{
+      if(!active()) return;
+      const snapshot=paper();
+      if(!owner.portrait(snapshot,0,a.code)) return;
+      const model=loafFace(snapshot);
+      if(!model) return;
+      face=model;layer=icingLayer(face,a.lines);
+      position=a.cursor!=null?face.point(a.cursor):face.center;
+      repaint();
+    });
+  }
+}
+
+function patternBook(pages=false) {
+  const book=profile.icing,n=patternCount(book.earned);
+  const tabs=button('designList','도안 '+n+'/9','leafTab','aria-pressed="'+!pages+'"')+
+    button('myPages','작품집 '+book.count,'leafTab','aria-pressed="'+pages+'"');
+  let tiles='',caption='';
+  if(pages) {
+    caption=book.count?'최근 배달한 작품을 아홉 개까지 간직해요.':'꾸민 빵을 배달하면 한 장씩 채워져요.';
+    tiles=book.pages.map((p,i)=>button('pageArt'+i,
+      '<canvas class="tinyLoaf" width="220" height="220" aria-hidden="true" data-page="'+i+'"></canvas>'+
+      '<span>'+visitors[p.guest].name+'</span><small>'+p.no+'번째 배달</small>','quiltTile',
+      'aria-label="'+p.no+'번째 배달, '+visitors[p.guest].name+'에게 준 '+getRecipe(p.code).name+'"')).join('');
+    if(!tiles) tiles='<div class="emptyPlates">'+motif(108)+'<p>첫 작품은 어떤 빵일까요?</p></div>';
+  } else {
+    caption=studio?'잠긴 도안을 고르면 만드는 법을 안내해요. 열린 도안은 빵에 바로 찍을 수 있어요.':
+      '도안 아래의 장식으로 빵을 꾸며서 배달해요. 빵을 들고 오면 도장을 쓸 수 있어요.';
+    tiles=visitors.map((v,i)=>{
+      const have=knowsPattern(book.earned,i);
+      const active=studio&&(have?studio.tool===i+6:studio.aim===i);
+      const badge='<i aria-hidden="true">'+craftGlyph(have?'check':'lock')+'</i>';
+      const art=badge+motif(i+6)+'<span>'+v.gift+'</span><small>'+visitorLabel(i)+'</small>';
+      const label=v.name+'의 '+v.gift+(have?' 도장':' 도안, 필요 장식 '+visitorLabel(i));
+      const cls='quiltTile '+(have?'mine':'toEarn')+(active?' chosen':'');
+      return studio?button('chooseArt'+i,art,cls,'aria-pressed="'+!!active+'" aria-label="'+label+(have?' 찍기':active?' 안내 끄기':' 안내받기')+'"'):
+        '<div class="'+cls+'" role="img" aria-label="'+label+(have?' 획득':' 잠김')+'">'+art+'</div>';
+    }).join('');
+  }
+  show('patterns','공방 도안첩','<div class="leafTabs" role="group" aria-label="공방 기록">'+tabs+'</div>'+
+    '<p class="bookCaption" id="collectionHint">'+caption+'</p><div class="quilt" id="'+(pages?'myGallery':'myPatterns')+'">'+tiles+'</div>'+
+    button('leaveBook',studio?'꾸미기로 돌아가기':'닫기','secondary'));
+  for(const c of panel.querySelectorAll('[data-page]')) {
+    const page=book.pages[Number(c.dataset.page)];
+    const g=c.getContext('2d');
+    function paint(image) {
+      g.clearRect(0,0,c.width,c.height);
+      g.drawImage(image,0,0,c.width,c.height);
+    }
+    paint(pocketPlate(page,paint));
+  }
+}
+function setting(code) {
+  return '<div class="boardSide"><div class="gingham tray">'+foodPortrait(code)+'</div>'+
+    '<h3 class="glazedName">'+getRecipe(code).name+'</h3></div>';
+}
+function finishedArt() {
+  const card=currentDesign();
+  if(!card||!studio) return;
+  show('finished','장식 완성!','<div class="workbench">'+setting(card.code)+
+    '<div class="toolSide"><div class="giftSlip">'+prediction(card.lines,card.aim)+'</div>'+
+    '<p class="craftNote" id="foreword">트리 집으로 가져가세요.<br>전하기 전까지 가방에서 고칠 수 있어요.</p>'+
+    '<div class="craftActions">'+button('returnArt','다시 꾸미기','secondary')+button('go7','트리 집 길 안내','primary')+
+    '</div></div></div>',true,'',card);
+}
+function guestThanks(card,delivery) {
+  receipt=()=>deliveryPanel(...delivery,card);
+  signedPage(card,true);
+}
+function signedPage(card,fresh=false) {
+  const i=card.guest,v=visitors[i];
+  const next=fresh?button('seeReceipt',card.no===GOAL?'축제 보기':'배달 결과 보기'):
+    button('myPages','작품집으로','secondary')+
+    (studio?.code===card.code?button('reuseArt'+(card.no),'무늬 불러오기','primary'):'');
+  const caption=fresh?(card.first?'새 도안을 받았어요!':'반가운 손님'):
+    card.no+'번째 선물';
+  const message='<div class="kindWords">'+motif(100+i,'guestFace')+
+    '<div><strong>'+v.name+'</strong><p id="reply">'+guestWords(card)+'</p></div></div>';
+  const present='<div class="giftParcel'+(fresh&&card.first?' justOpened':'')+'">'+motif(i+6)+
+    '<div><small>'+(card.first?'도안첩에 추가':'간직한 도안')+'</small><strong>'+v.gift+'</strong></div></div>';
+  show(fresh?'thanks':'memory',caption,'<div class="workbench">'+setting(card.code)+
+    '<div class="toolSide">'+message+present+'<div class="craftActions">'+next+'</div></div></div>',true,'',card);
+}
+function focusCraft(name) {
+  panel.querySelector('[data-do="'+name+'"]')?.focus({preventScroll:true});
+}
+function turnToReceipt() {
+  const display=receipt;receipt=null;
+  if(display) display();
+}
+function leaveCraft() {
+  if(modal==='thanks') {turnToReceipt();return true;}
+  if(modal==='memory') {patternBook(true);focusCraft('myPages');return true;}
+  if(modal==='patterns'&&studio) {worktop();focusCraft('patterns');return true;}
+  if(modal==='icing') studio?.flush();
+  studio=null;
+  return false;
+}
+function craftCommand(cmd) {
+  if(modal==='thanks'&&cmd==='seeReceipt') {turnToReceipt();return;}
+  if(modal==='finished'&&cmd==='returnArt') {cue(2);worktop();return;}
+  if(modal==='memory'&&cmd.startsWith('reuseArt')&&studio) {
+    const page=profile.icing.pages.find(p=>p.no===Number(cmd.slice(8))&&p.code===studio.code);
+    if(page) {
+      studio.past.push(studio.lines);
+      if(studio.past.length>markLimit) studio.past.shift();
+      studio.future=[];studio.lines=page.lines;studio.aim=-1;
+      fileWork();cue(8);worktop();
+    }
+    return;
+  }
+  if(modal==='icing') {
+    if(cmd==='patterns'||cmd==='finishArt') {
+      studio.flush();
+      if(cmd==='patterns') {cue(7);patternBook();}
+      else if(currentDesign()) {cue(2);finishedArt();}
+    } else studio.edit(cmd);
+    return;
+  }
+  if(!['patterns','memory'].includes(modal)) return;
+  if(cmd==='leaveBook') closePanel();
+  else if(cmd==='designList'||cmd==='myPages') {cue(8);patternBook(cmd==='myPages');focusCraft(cmd);}
+  else if(cmd.startsWith('pageArt')) {
+    const page=profile.icing.pages[Number(cmd.slice(7))];
+    if(page) {cue(8);signedPage(page);}
+  } else if(cmd.startsWith('chooseArt')&&studio) {
+    const i=Number(cmd.slice(9));
+    if(!Number.isInteger(i)||!visitors[i]) return;
+    if(knowsPattern(profile.icing.earned,i)) {studio.tool=i+6;studio.aim=-1;}
+    else {
+      studio.aim=studio.aim===i?-1:i;
+      if(studio.aim>=0) studio.tool=stillNeed(i,studio.lines)[0]??visitors[i].tools[0];
+    }
+    fileWork();cue(26);worktop();
+    if(matchMedia('(pointer:fine)').matches) $('sugarBoard').focus({preventScroll:true});
+  }
+}
+function craftShortcut(e) {
+  if(e.altKey||e.metaKey&&e.ctrlKey) return false;
+  if(modal==='icing'&&studio) {
+    let cmd='';
+    if(e.ctrlKey||e.metaKey) {
+      if(e.code==='KeyZ') cmd=e.shiftKey?'penRedo':'penUndo';
+      if(e.code==='KeyY') cmd='penRedo';
+    } else if(/^Digit[1-6]$/.test(e.code)) cmd='pipe'+(Number(e.code.at(-1))-1);
+    else if(e.code==='Delete'||e.code==='Backspace') cmd='penUndo';
+    if(cmd) {
+      e.preventDefault();
+      if(!e.repeat) {
+        studio.edit(cmd);
+        if(cmd.startsWith('pipe')) $('sugarBoard').focus({preventScroll:true});
+      }
+      return true;
+    }
+  }
+  if(mode!=='walk'||e.metaKey||e.ctrlKey||e.repeat) return false;
+  if(e.code==='KeyC'&&(!modal||['bag','carry'].includes(modal)||(modal==='result'&&profile.carry))) {
+    e.preventDefault();enterWorkshop();return true;
+  }
+  if(e.code==='KeyM'&&modal==='result'&&profile.carry) {e.preventDefault();openMap();return true;}
+  return false;
+}
+
 function fresh() {
   const s={picnic:cleanPicnic(null,0),scoops:0,post:cleanPost(null,0),bag:[0,0,0,0,0,0],found:[],deliveries:0,stars:0,carry:null,nextButter:0,spot:0,visited:1,starSeen:false,x:0,z:3.26};
   s.snacks=cleanSnacks(s,null);
   s.hunt=cleanHunt(null);
+  s.icing=cleanIcing(s,null);
   return s;
 }
 function restore() {
@@ -4098,6 +5325,7 @@ function restore() {
   s.post=cleanPost(s.post,s.deliveries);
   s.snacks=cleanSnacks(s,s.snacks);
   s.hunt=cleanHunt(s.hunt);
+  s.icing=cleanIcing(s,s.icing);
   s.scoops=Number.isSafeInteger(s.scoops)?limit(s.scoops,0,scoopLimit):0;
   return s;
 }
@@ -4245,6 +5473,7 @@ function bake() {
   profile.bag=profile.bag.map((n,i)=>n-need[i]);
   const first=!profile.found.includes(r.code);
   if(first) profile.found.push(r.code);
+  profile.icing.draft=null;
   if(result.reward) profile.carry={code:r.code,reward:result.reward};
   baking={...result,first,elapsed:0};
   near=nearest();save();refreshHud();showBaking();
@@ -4267,12 +5496,14 @@ function deliver(sweet=false) {
   const reward=sweet?base*2:base;
   if(sweet) profile.hunt.spent++;
   // Settle the request and the usual stars in the same save, before any buttons appear.
+  const wrapped=signDelivery();
   const payment=finishLetter(code),bonus=finishPicnic();
   selected=-1;profile.carry=null;profile.deliveries++;profile.stars+=reward+bonus;
   const completedIntro=tutorial;tutorial=false;
   player.joy=.65;
   save();refreshHud();
   deliverySound(profile.deliveries,!butterWasHere&&hasButter());
+  if(wrapped) return guestThanks(wrapped,[code,reward,completedIntro,payment,bonus,sweet]);
   deliveryPanel(code,reward,completedIntro,payment,bonus,sweet);
 }
 
@@ -4346,27 +5577,32 @@ function clipId(number) {return 'S'+String(number).padStart(2,'0');}
 function warmSound(number) {
   if(audio&&enabled&&!away&&!document.hidden) soundBuffer(audio,clipId(number)).catch(()=>{});
 }
-function cue(number,channel='action',delay=0) {
+function cue(number,channel='action',delay=0,after=null) {
   const ctx=unlockAudio();
   if(!ctx) return;
   silence(channel);
   const id=clipId(number);
-  const v={id,ctx,start:ctx.currentTime+delay};
+  const clip=soundBuffer(ctx,id);
+  const v={id,ctx,clip,start:(after?.start??ctx.currentTime)+delay};
   voices.set(channel,v);
   const release=()=>{
     if(voices.get(channel)===v) voices.delete(channel);
     v.source?.disconnect();
     v.gain?.disconnect();
   };
-  soundBuffer(ctx,id).then(buffer=>{
+  // The registration chime follows the actual first sample of the loaf
+  // sound, including on a busy frame or a late audio decode.
+  const ready=after?Promise.all([clip,after.clip]):clip;
+  ready.then(value=>{
     if(voices.get(channel)!==v) return;
+    const buffer=after?value[0]:value;
     if(!enabled||away||document.hidden||ctx.state==='closed') return release();
     const s=v.source=ctx.createBufferSource();
     const g=v.gain=ctx.createGain();
     s.buffer=buffer;
     s.loop=number===50;
     s.connect(g);g.connect(ctx.destination);
-    v.start=Math.max(ctx.currentTime,v.start);
+    v.start=Math.max(ctx.currentTime,after?after.start+delay:v.start);
     v.offset=s.loop?winterOffset:0;
     if(s.loop) {
       g.gain.setValueAtTime(0,v.start);
@@ -4375,6 +5611,7 @@ function cue(number,channel='action',delay=0) {
     s.onended=release;
     s.start(v.start,v.offset);
   }).catch(release);
+  return v;
 }
 function villageSound() {
   if(!enabled||away||document.hidden||mode!=='walk'||modal) {
@@ -4421,12 +5658,12 @@ function resultSound(result) {
   const heat=voices.get('heat');
   const delay=heat?.source?limit(heat.start+heat.source.buffer.duration-heat.ctx.currentTime,0,.12):0;
   silence('heat',Math.max(.018,delay));
-  cue(breadCue(result),'bread',delay);
+  const bread=cue(breadCue(result),'bread',delay);
   if(result.first) {
     const group=result.recipe.code[0],reward=result.reward;
     const complete=profile.found.length===recipes.length;
     const tail=group==='H' ? 1.32 : group==='F' ? .72 : reward===3 ? 1.05 : .7;
-    cue(complete?49:45,'stamp',tail+delay);
+    cue(complete?49:45,'stamp',tail,bread);
   }
 }
 function deliverySound(n,butterBack) {
@@ -4727,7 +5964,8 @@ function drawEffects() {
     const y=py-unit*actorScale()*1.158-r+Math.sin(t*3)*2;
     fx.beginPath();fx.arc(px,y,r,0,7);fx.fillStyle='#fffff2ed';fx.fill();
     fx.strokeStyle=profile.carry.reward>1?'#ffb627':'#b8784c';fx.lineWidth=2;fx.stroke();
-    fx.drawImage(art[profile.carry.code],px-r,y-r,2*r,2*r);
+    const custom=currentDesign();
+    fx.drawImage(custom?pocketPlate(custom):art[profile.carry.code],px-r,y-r,2*r,2*r);
   }
   if(drag?.moved) {
     const x=drag.startX,y=drag.startY,d=Math.atan2(drag.y-y,drag.x-x);
@@ -5011,7 +6249,7 @@ function say(message,duration=2.6) {
   $('toast').textContent=message;
   $('toast').hidden=false;toastEnd=clock+duration;
 }
-function show(name,title,body,closable=true,template='') {
+function show(name,title,body,closable=true,template='',artwork=null) {
   stop();
   notices.length=0;$('toast').hidden=true;
   if(!modal) {
@@ -5029,6 +6267,7 @@ function show(name,title,body,closable=true,template='') {
   else if(name==='oven') {cue(25);warmSound(29);warmSound(30);}
   else if(['bag','help','reset','carry'].includes(name)) cue(2);
   panel.dataset.card=name;
+  panel.toggleAttribute('data-craft',craftCards.includes(name));
   if(name!=='hunt') delete panel.dataset.phase;
   if(template) {
     panel.dataset.template=template;
@@ -5038,20 +6277,24 @@ function show(name,title,body,closable=true,template='') {
     delete panel.dataset.template;
     panel.removeAttribute('aria-describedby');
   }
-  const description={hunt:'clueText',snow:'sweepHow',sprinkle:'dustText'}[name];
+  const description={hunt:'clueText',snow:'sweepHow',sprinkle:'dustText',
+    icing:'penHelp',finished:'foreword',patterns:'collectionHint',memory:'reply',thanks:'reply'}[name];
   if(description) panel.setAttribute('aria-describedby',description);
   panel.innerHTML=(closable?button('close',sketch('cross'),'close','aria-label="닫기"'):'')+
     '<h2 id="heading" tabindex="-1">'+title+'</h2>'+body;
   hydrate(panel);
+  fillMotifs(panel);
+  bindDesign(panel,artwork||(['bag','carry','sprinkle'].includes(name)?currentDesign():null));
   if(!panel.open) panel.showModal();
   // Focus the start of the guest list. On mobile WebKit, focusing a button
   // below the fold can still scroll the dialog after preventScroll.
-  const first=['picnic','snack','hunt','snow','sprinkle'].includes(name)?$('heading'):panel.querySelector('.primary:not(:disabled)')||$('heading');
+  const first=craftCards.includes(name)||['picnic','snack','hunt','snow','sprinkle'].includes(name)?$('heading'):panel.querySelector('.primary:not(:disabled)')||$('heading');
   first.focus({preventScroll:true});
   panel.scrollTop=0;
   for(const item of panel.querySelectorAll('canvas[data-food]')) poseViewer(item);
 }
 function closePanel(sound=modal==='pause'?5:3) {
+  if(craftCards.includes(modal)&&leaveCraft()) return;
   if(modal==='snow') save();
   if(modal==='baking') return;
   rehearsal=null;
@@ -5191,7 +6434,9 @@ function openBag() {
   const note=profile.bag[BUTTER]?'별빛 버터를 넣으면 꽝을 피할 수 있어요.':hasButter()?
     '금빛 별을 찾으면 별빛 버터를 얻어요.':'빵을 '+(profile.nextButter-profile.deliveries)+'번 더 배달하면 별빛 버터가 나타나요.';
   const extra=profile.scoops?'<p class="scoopNote">두 배 담기 '+profile.scoops+'회 · 7개 이하인 일반 재료만</p>':'';
-  show('bag','재료 가방',cargo+mailButton()+snackLink()+sugarLink()+extra+
+  const craft=button('decorate',motif(carried?2:4)+(carried?'공방':'도안첩'),'bagCraft',
+    'aria-keyshortcuts="C" aria-label="'+(carried?'들고 있는 빵 꾸미기':'공방 도안첩과 작품집')+'"');
+  show('bag','재료 가방',craft+cargo+mailButton()+snackLink()+sugarLink()+extra+
     '<div id="bag">'+list+'</div><p class="note">'+note+'</p>'+
     (total()&&!carried?button('go6','오븐 길 안내'):''));
 }
@@ -5250,6 +6495,8 @@ function help() {
     row('milkIcon','가까이 가면 손 옆에 버튼이 떠요. 버튼이나 E · 스페이스로 재료를 담고 오븐을 열어요.')+
     row('flat_oven','오븐에 재료 1~3개를 넣어요. 같은 재료를 여러 번 넣어도 돼요.')+
     row('flat_milk','굽는 중 금빛 칸에서 불을 줄이면 다음 일반 재료를 두 개 담아요. 세 번까지 모을 수 있어요. 놓쳐도 빵과 별은 그대로예요.')+
+    row('B02','완성한 빵은 가방 속 공방이나 C로 꾸며요. 크림을 그리거나 장식을 찍고 트리 집에 전하면 손님에게 도안을 받아요. 가방에서 도안첩과 작품집도 열 수 있어요.')+
+    row('B17','공방에서는 1~6으로 도구를 고르고 방향키로 움직여요. 스페이스를 누른 채 그리거나 Enter로 찍어요. 한 번 되돌리려면 Ctrl + Z를 눌러요.')+
     row('B06','왼쪽 아래 레시피북에서 빵을 고르면 다음 재료 쪽을 화살표가 가리켜요. 처음에는 근처를 둘러보세요.')+
     row('butter','별빛 버터는 꽝을 막고 히든 빵을 열어요. 획득 후 '+(butterDelay()===1?'한':'두')+' 번 배달하면 다시 나타나요.')+
     row('tree','빵을 다섯 번 배달해 트리 집에 불을 밝혀요. 이후에도 계속 만들 수 있어요.')+
@@ -5274,10 +6521,18 @@ function poseViewer(canvas=$('portrait')) {
   const owner=renderWorld,food=canvas.dataset.food||'';
   const still=canvas.previousElementSibling,hint=canvas.nextElementSibling;
   const active=()=>owner===renderWorld && canvas.isConnected && panel.open;
-  let degrees=0,dragging=null,frame=0;
+  let degrees=0,dragging=null,frame=0,icing=null;
   function paint() {
     frame=0;
-    if(!active()||!owner.portrait(canvas,degrees*Math.PI/180,food)) return;
+    if(!active()) return;
+    if(canvas.sugar&&!icing) {
+      const base=paper();
+      if(!owner.portrait(base,0,food)) return;
+      const face=loafFace(base);
+      if(!face) return;
+      icing=icingLayer(face,canvas.sugar);
+    }
+    if(!owner.portrait(canvas,degrees*Math.PI/180,food,icing)) return;
     still.hidden=true;canvas.hidden=false;hint.hidden=false;
     canvas.setAttribute('aria-valuenow',degrees);
     canvas.setAttribute('aria-valuetext',degrees+'도');
@@ -5325,7 +6580,7 @@ function pause() {
 }
 function resetPrompt() {
   show('reset','처음부터 다시 할까요?',
-    '<p>배달 기록과 도감, 가방, 주문과 우표, 두 배 담기, 소풍, 간식 퍼즐과 보물찾기가 모두 초기화돼요.</p>'+
+    '<p>배달 기록과 도감, 가방, 주문과 우표, 두 배 담기, 소풍, 간식 퍼즐, 보물찾기, 도안과 작품이 모두 초기화돼요.</p>'+
     button('close','기록 유지하기')+button('restart','기록을 지우고 다시 시작','textlink'));
 }
 function openMap() {
@@ -5698,7 +6953,7 @@ function showResult(result) {
     details=starLine(reward)+'<span class="extra">'+note+'</span>';
   }
   const actions=reward?
-    cardActions(cardButton('go7','트리 집 길 안내','길 안내'),button('map','지도 보기','textlink')):
+    cardActions(cardButton('go7','트리 집 길 안내','길 안내'),button('decorate','빵 꾸미기','textlink','aria-keyshortcuts="C"')):
     cardActions(button(total()?'retry':'map',total()?'다시 굽기':'재료 찾으러 가기'),button('close','마을로 돌아가기','textlink'));
   show('result',title,'<div class="onPlate">'+foodPortrait(r.code)+'</div>'+
     '<div id="cardInfo">'+seal+details+'</div>'+actions,true,resultArt[reward]);
@@ -5706,7 +6961,8 @@ function showResult(result) {
 function showCarrying() {
   if(!profile.carry) return;
   const r=getRecipe(profile.carry.code);
-  show('carry',r.name,foodPortrait(r.code)+'<p>이 빵을 배달하고 다음 빵을 구워요.</p>'+button('go7','트리 집 길 안내'));
+  show('carry',r.name,foodPortrait(r.code)+'<p>이 빵을 배달하고 다음 빵을 구워요.</p>'+
+    '<div class="craftActions">'+button('decorate','빵 꾸미기','secondary','aria-keyshortcuts="C"')+button('go7','트리 집 길 안내')+'</div>');
 }
 // Five lamps are drawn into the postcard. The newest one lights to the chime.
 function postcardLights(n) {
@@ -5714,7 +6970,7 @@ function postcardLights(n) {
   return '<div class="lights" aria-hidden="true">'+positions.slice(0,n).map(([x,y],i)=>
     '<i class="lit'+(i+1===n?' newest':'')+'" style="left:'+x+'%;top:'+y+'%"></i>').join('')+'</div>';
 }
-function deliveryPanel(code,reward,completedIntro=false,payment=0,bonus=0,sweet=false) {
+function deliveryPanel(code,reward,completedIntro=false,payment=0,bonus=0,sweet=false,artwork=null) {
   const n=profile.deliveries,festival=n===GOAL;
   const title=festival?'<svg class="festivalTitle" viewBox="0 0 400 54" role="img" aria-label="크리스마스 빵 축제!">'+
     '<path id="ribbonCurve" d="M60 42 Q200 6 340 42" fill="none"/>'+
@@ -5744,7 +7000,7 @@ function deliveryPanel(code,reward,completedIntro=false,payment=0,bonus=0,sweet=
     festival||bonus?button('picnic','눈냥이 소풍','textlink'):
     button('mail','주문 편지','textlink');
   show('delivered',title,scene+info+
-    cardActions(button('celebrate','계속하기','primary',bonus?'data-hosted':''),next),true,festival?'U09':'U08');
+    cardActions(button('celebrate','계속하기','primary',bonus?'data-hosted':''),next),true,festival?'U09':'U08',artwork);
 }
 panel.oncancel=e=>{e.preventDefault();closePanel();};
 panel.addEventListener('click',e=>{
@@ -5760,6 +7016,8 @@ panel.addEventListener('click',e=>{
   if(!cmd||modal==='baking') return;
   if(cmd==='practice') {openPractice();return;}
   if(cmd==='close') closePanel();
+  else if(cmd==='decorate') enterWorkshop();
+  else if(craftCards.includes(modal)&&cmd!=='go7') craftCommand(cmd);
   else if(cmd==='help') help();
   else if(cmd==='replay') {putAwayTrail();selected=-1;watch=null;beginIntro(true);closePanel(2);}
   else if(cmd==='home') {closePanel(0);home();cue(3);}
@@ -5929,10 +7187,10 @@ function connectControls(canvas) {
   };
 }
 onkeydown=e=>{
-  if(e.metaKey||e.altKey||e.ctrlKey) return;
+  if(craftShortcut(e)||e.metaKey||e.altKey||e.ctrlKey) return;
   if(modal) {
     // A held key must not activate the freshly focused result action.
-    if(['result','sprinkle','snow','hunt','delivered'].includes(modal)&&e.repeat&&['Space','Enter','NumpadEnter'].includes(e.code)) {
+    if(['result','sprinkle','snow','hunt','delivered',...craftCards].includes(modal)&&e.repeat&&['Space','Enter','NumpadEnter'].includes(e.code)) {
       e.preventDefault();return;
     }
     if(hotOven()&&['Space','Enter','NumpadEnter','KeyE'].includes(e.code)&&
@@ -6001,7 +7259,10 @@ document.onvisibilitychange=()=>{
   }
   soundFocus(!document.hidden&&document.hasFocus());
 };
-window.addEventListener('pagehide',()=>{soundFocus(false);if(mode==='walk') save();});
+window.addEventListener('pagehide',()=>{
+  if(modal==='icing') studio?.flush();
+  soundFocus(false);if(mode==='walk') save();
+});
 window.addEventListener('pageshow',e=>{if(e.persisted) soundFocus(!document.hidden&&document.hasFocus());});
 function tick(now) {
   const dt=limit((now-last)/1000,0,.1);
