@@ -2378,6 +2378,217 @@ dialog .ingredient {color:#663721}
   #panel[data-craft]:not([data-card=patterns],[data-card=icing]) .gingham {--d:min(33vw,calc(92dvh - 111px))}
   .quiltTile small {font-size:11px}
 }
+/* The counter belongs to the round bakery. Keep the permanent controls
+   and the player's walking area clear, even with an unread postcard. */
+#shopLine {
+  display:flex;align-items:center;gap:5px;position:absolute;top:0;left:0;
+  pointer-events:none;white-space:nowrap;will-change:transform;letter-spacing:-.045em;
+  font-size:clamp(12px,2.95vw,15px);font-weight:850;line-height:1.4;
+  border-radius:15px 12px 16px 14px;padding:4px 9px 4px 8px;min-height:29px;
+  border:2px solid #985327;color:#783418;background:#fff5cd;box-shadow:0 2px #b67d43
+}
+#shopLine.speaking {background:#fffdf2;border-color:#b84336}
+#shopLine::after {content:"";position:absolute;bottom:-6px;left:calc(50% - 5px);width:9px;height:9px;
+  transform:rotate(45deg);border:solid #934323;border-width:0 2px 2px 0;background:inherit}
+#shopLine[data-tail=up]::after {top:-6px;bottom:auto;transform:rotate(225deg)}
+#shopLine[data-tail=none]::after {display:none}
+#shopLine .guestFace {height:29px;width:29px}
+#satchel[data-postcard]::before,.windowLink[data-unread]::after {content:"";position:absolute;width:12px;height:12px;
+  right:0;top:0;z-index:1;border:2px solid #ffedb3;background:#d12c2c;border-radius:50%;box-shadow:0 1px 2px #79453599;pointer-events:none}
+#panel .shopMap:not(.recommended) {background:#ffe3b0;border-color:#af4932}
+#panel .shopMap img {object-fit:contain}
+.windowPair,.shopActions {display:flex;gap:10px;justify-content:center;align-items:stretch}
+.windowPair {margin-top:12px}
+#panel .windowPair button,#panel[data-shop] .shopActions button {
+  flex:1 1 0;gap:5px;height:auto;min-height:45px;padding:5px 4px;margin:0;
+  min-width:0;line-height:1.25;font-size:clamp(14px,3.7vw,16px);letter-spacing:-.05em;word-break:keep-all
+}
+#panel[data-card=patterns] .windowPair button {margin:0;min-height:44px;padding-inline:4px}
+#panel .windowPair button[data-do=leaveBook] {flex:1.18}
+#panel .windowLink,#panel .paperLink {
+  position:relative;gap:5px;color:#81351b;background:linear-gradient(#ffefba,#ffdd8b);
+  border:2px solid #a25127;box-shadow:0 2.5px #b46630,inset 0 0 0 2px #ffefcd;border-radius:14px 11px 15px 11px
+}
+#panel .windowLink svg {width:22px;height:22px;stroke:currentColor;stroke-width:2.35;fill:none;stroke-linejoin:round;stroke-linecap:round;flex:none}
+#panel[data-card=memory] .craftActions:has(.primary) {gap:6px}
+#panel[data-card=memory] .craftActions:has(.primary) button {flex-basis:30%;font-size:14px;letter-spacing:-.065em;line-height:1.2}
+#panel[data-card=memory] .craftActions:has(.primary) .primary {flex-basis:42%;padding-inline:6px}
+#panel[data-card=memory] .craftActions:has(.primary) svg {display:none}
+#panel[data-shop] {
+  --gap:13px;--walnut:#7a391d;
+  width:min(94vw,444px);padding:19px 18px 23px;text-wrap:pretty;
+  background:radial-gradient(at 36% 9%,#fffef5,#fff1d7 66%,#ffe7c7);
+  border-color:#844425
+}
+#panel[data-shop] h2 {font-size:clamp(20px,5.3vw,26px);padding-inline:32px;margin:0 auto var(--gap);line-height:1.34}
+#panel[data-shop] :is(.shopGrid,.shopHero,.shopInfo) {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap);align-items:center;min-width:0}
+#panel[data-shop] .shopHero {gap:9px}
+#panel[data-shop] .shopNote {
+  text-wrap:balance;color:#763a20;font-size:14px;line-height:1.48;margin:1px 0 0;
+  letter-spacing:-.042em;word-break:keep-all
+}
+#panel[data-shop] .shopNote small {display:block;color:#a23426;font-size:13px}
+#panel[data-shop] .shopNote b {color:#ad3929;font-size:17px}
+#panel[data-shop] button:not(.close) {white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+#panel[data-shop] .shopInfo>button {
+  margin:0;width:100%;min-width:0;height:auto;min-height:50px;font-size:18px;line-height:1.23;padding:8px
+}
+#panel[data-shop]>button:not(.close) {
+  margin:var(--gap) 0 0;width:100%;min-width:0;font-size:17px;height:auto;min-height:45px;padding:7px
+}
+#panel[data-shop] .shopActions .newMail {background:linear-gradient(#ffea91,#ffca64)}
+#panel .guestSpot,.placedWork,.handLetter {
+  display:flex;align-items:center;gap:9px;padding:9px 12px 10px 8px;
+  border-radius:18px 14px 18px 13px;box-shadow:0 2px #dda669;
+  color:var(--walnut);background:#fffdf4;border:1.6px solid #d69d61;
+  text-align:left;min-width:0;word-break:keep-all;letter-spacing:-.04em
+}
+#panel .guestSpot .guestFace {width:clamp(48px,14vw,72px);height:auto;flex:none}
+#panel .guestSpot strong,.handLetter b {font-weight:900;font-size:17px;color:#a03726}
+#panel .guestSpot p,.handLetter p {margin:3px 0 0;line-height:1.4;font-size:14px;color:#5c3723;word-break:keep-all}
+/* A scalloped fabric awning, individual illuminated panes and the row of
+   lights mirror the three openings of the actual kiosk in the world. */
+.cabinet {
+  position:relative;isolation:isolate;container-type:inline-size;
+  padding:10% 4% 3%;background:linear-gradient(90deg,#a04323,#b96231 5%,#f6bc71 48%,#ca7635 95%,#9e4025);
+  border:3px solid #723419;border-radius:20px 20px 16px 16px;
+  box-shadow:0 3px #8d4326,inset 0 0 0 3px #f3be78,0 5px 8px #6934252b
+}
+.swag {position:absolute;top:-2px;left:-1%;width:102%;height:22%;z-index:2;pointer-events:none;
+  border:3px solid #8f321e;border-bottom:0;border-radius:14px 14px 0 0;
+  background:repeating-linear-gradient(90deg,#cb3635 0% 7.69%,#fff1cd 7.69% 15.38%);
+  box-shadow:inset 0 4px 0 #ffffff63,inset 0 -6px 6px #94332333
+}
+.swag::before,.swag::after {content:"";position:absolute;top:78%;left:0;width:100%;height:67%;
+  background:repeating-linear-gradient(90deg,#c3282b 0% 7.69%,#ffe6b7 7.69% 15.38%);
+  -webkit-mask:radial-gradient(ellipse closest-side at top,#000 98%,transparent 100%) 0/7.6923% 200% repeat-x;
+  mask:radial-gradient(ellipse 50% 93% at 50% 0%,#000 97%,transparent 100%) 0 0/7.6923% 100% repeat-x
+}
+.swag::before {background:#7c321c;top:85%}
+.swag .mould {position:absolute;left:-2%;top:-27%;width:17%;height:auto;z-index:2;filter:drop-shadow(0 2px 1px #873a2a80)}
+.swag .mould+.mould {left:auto;right:-2%;transform:scaleX(-1)}
+.bays {position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;
+  background:#9f4826;box-shadow:0 2px #ffca7d;border-radius:8px;border:3px solid #924529}
+#panel .shopBay {
+  position:relative;overflow:hidden;isolation:isolate;display:flex;flex-flow:column;justify-content:flex-end;
+  box-shadow:inset 0 4px 12px #77351e85;padding:9% 0 5%;gap:0;height:auto;
+  background:linear-gradient(#9e421e,#f19438 58%,#ffd47d 81%,#d5793a 82%,#fbbe6c);
+  border:none;border-radius:5px 5px 8px 8px;min-width:0;min-height:80px
+}
+#panel .shopBay::before {content:"";position:absolute;pointer-events:none;left:8%;right:8%;height:9%;
+  bottom:17%;background:#fff6dd;box-shadow:0 2px #b36836;border-radius:50%;z-index:-1}
+#panel .shopBay::after {content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(122deg,transparent 10%,#ffffff32 11% 16%,transparent 17% 23%,#ffffff1f 24% 25%,transparent 26%)}
+#panel .shopBay b {min-width:60%;line-height:1.4;font-size:clamp(11px,4.7cqi,14px);
+  padding:1px 4px;border-radius:10px;background:#823923;color:#fff5da;box-shadow:0 1px #682d1c}
+#panel .loafThumb {
+  width:100%;height:auto;display:block;aspect-ratio:1;object-fit:contain;
+  pointer-events:none;filter:drop-shadow(0 4px 3px #71361855)
+}
+#panel .shopBay .loafThumb,#panel .emptyHook {width:99%;aspect-ratio:1;margin-bottom:-4%}
+#panel .emptyHook {display:grid;place-items:center;color:#fff4c2;text-shadow:0 2px #783e26;font-size:clamp(31px,14cqi,49px)}
+.fairyBulbs {display:flex;gap:1px;padding-top:3%;justify-content:space-around}
+.fairyBulbs i {width:4.2%;aspect-ratio:1;border-radius:50%;background:#75381f;border:1.5px solid #ffda86;box-shadow:inset 1px 2px 2px #4a241c66}
+.fairyBulbs .on {background:#fff6a1;box-shadow:0 0 3px 2px #ffc442,0 0 11px 4px #fff7ae}
+.starry .on:nth-child(3n) {background:#ffa39d;box-shadow:0 0 6px 2px #f84a40}
+.starry .on:nth-child(3n+1) {background:#baffe5;box-shadow:0 0 6px 2px #6bc89a}
+#panel[data-shop] .shopBay:focus-visible {outline-offset:-4px;outline-color:#fff;box-shadow:inset 0 0 0 7px #145349}
+.shelfPicks,.mailRack {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:var(--gap) 0 2px}
+#panel[data-card=chooseWork] .shopActions {margin-top:9px}
+#panel .shelfPick,#panel .noteTile {
+  position:relative;flex-direction:column;padding:5px 2px 6px;height:auto;gap:1px;
+  border-radius:12px 14px 10px 14px;border:1.5px solid #d79d5c;background:#fffdf6;
+  color:#71361b;box-shadow:0 2px #ba7337;font-size:14px;line-height:1.33;letter-spacing:-.055em;min-width:0
+}
+#panel .shelfPick span,#panel .noteTile span {text-wrap:balance;max-width:100%;word-break:keep-all}
+#panel .shelfPick small,#panel .noteTile small {color:#22664c;font-size:12px;font-weight:800;line-height:1.35}
+#panel .shelfPick .loafThumb,#panel .noteTile .guestFace {width:clamp(46px,9dvh,76px);max-width:89%;height:auto}
+#panel .shelfPick.onShelf,#panel .noteTile.wanted {border-color:#297257;background:#e2f0ce;box-shadow:0 2px #34705a}
+#panel .noteTile.signed {padding:4px 3px 7px;gap:5px;background:#fffdf1}
+/* A swipe beginning on the printed picture must scroll its dialog. */
+#panel .miniPrint,#panel .viewPrint {pointer-events:none;touch-action:auto}
+#panel .noteTile .miniPrint {width:100%;height:auto;aspect-ratio:1.36;object-fit:cover;border-radius:9px 9px 6px 6px}
+#panel .noteTile b {position:absolute;top:-5px;right:-3px;background:#ba362e;color:#fffbec;
+  font-size:11.5px;letter-spacing:-.045em;padding:3px 6px;border-radius:7px;transform:rotate(4deg)}
+#panel .noteTile:not(.signed) {background:#f9ead3;border-style:dashed}
+#panel .noteTile:not(.wanted) .mould {filter:saturate(.63)}
+.placedWork,.lostArt {margin-top:0;justify-content:center;line-height:1.45}
+.placedWork small {display:block;color:#38614b;font-size:13px}
+#panel .placedWork .loafThumb,#panel .lostArt .loafThumb {width:80px;max-width:30%;display:inline-block}
+#panel .lostArt {margin:var(--gap) 0}
+.handLetter {display:block;border:none;border-top:2px dashed #e5b479;padding:12px 9px 5px;background:none;box-shadow:none;border-radius:0}
+.handLetter p {font-size:16px;line-height:1.65;letter-spacing:-.035em}
+.airmail {position:relative;padding:10px;border-radius:12px;transform:rotate(-.75deg);
+  background:repeating-linear-gradient(132deg,#bf3929 0 9px,#fffaf0 10px 19px,#277554 20px 29px,#fffaf0 30px 39px);
+  box-shadow:0 2px 2px #7733148c,0 5px 9px #78351d28}
+.airmail .viewPrint {display:block;width:100%;border-radius:3px;box-shadow:0 0 0 5px #fff8e0}
+.clueStamp {width:min(70%,184px);margin:auto;display:grid;justify-items:center;line-height:1.4;gap:1px;
+  color:#fffced;border:6px double #fff7e3;outline:2px dashed var(--tone);background:var(--tone);
+  border-radius:16px;padding:6px 10px;transform:rotate(-2deg);box-shadow:0 4px 7px #87361940}
+#panel .clueStamp b {color:#fffceb;text-shadow:0 1px 2px #351805}
+#panel .clueStamp .guestFace {width:85%;height:auto}
+#panel[data-card=shopDetail] .gingham {--d:min(330px,75vw,48dvh)}
+@media(prefers-reduced-motion:no-preference) {
+  .airmail,.clueStamp {animation:deliverPost .28s ease-out}
+  @keyframes deliverPost {from {opacity:.64;transform:translateY(9px) rotate(-4deg)}}
+}
+@media(max-width:372px),(max-height:635px) {
+  #panel[data-shop] {--gap:10px;padding:13px 12px 17px}
+  #panel[data-shop] h2 {font-size:19px;line-height:1.35}
+  #panel .guestSpot {padding:6px}
+  #panel .guestSpot strong,.handLetter b {font-size:15px}
+  #panel .guestSpot p,#panel[data-shop] .shopNote {font-size:13px}
+  #panel .handLetter p {font-size:14px;line-height:1.52}
+  #panel .shelfPick,#panel .noteTile {font-size:12.5px}
+  .shelfPicks,.mailRack {gap:7px}
+  #panel .windowPair button {font-size:13px;gap:3px}
+  #panel .windowLink svg {width:18px;height:18px}
+  #panel .noteTile b {font-size:11px}
+}
+@media(max-width:325px) {
+  #panel[data-shop] h2 {font-size:17px}
+  #panel .windowPair button,#panel .shopActions button {font-size:12px}
+  #panel .windowPair svg {display:none}
+  #panel[data-card=memory] .craftActions:has(.primary) button {font-size:12px}
+}
+@media(min-width:700px),(min-width:490px) and (max-height:560px) {
+  #panel[data-shop]:is([data-card=showcase],[data-card=postcard],[data-card=shopDetail],[data-card=placeWork]) {width:min(94vw,793px)}
+  #panel[data-shop] .shopGrid {grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:16px}
+  #panel[data-shop] .shopNote {max-width:26em;margin-inline:auto}
+  #panel[data-shop]:is([data-card=postbox],[data-card=chooseWork]) {width:min(94vw,550px)}
+  #panel .shopActions button {padding-inline:6px}
+}
+@media(min-width:490px) and (max-height:560px) {
+  #panel[data-shop] {--gap:9px;padding:10px 14px 15px}
+  #panel[data-shop] h2 {font-size:18px}
+  #panel[data-shop] .shopGrid {gap:11px}
+  #panel .guestSpot .guestFace {width:40px}
+  #panel[data-shop] .shopInfo>button {min-height:42px;font-size:16px}
+  #panel[data-shop] .shopActions button {min-height:40px;font-size:13px}
+  #panel[data-shop] .shopNote {font-size:12px}
+  #panel .shopHero .cabinet {max-width:min(100%,52dvh);width:100%;margin:auto}
+  #panel[data-shop]:is([data-card=postbox],[data-card=chooseWork]) {width:min(95vw,760px)}
+  #panel .mailRack,#panel .shelfPicks {grid-template-columns:repeat(5,minmax(0,1fr))}
+  .windowPair {margin-top:10px}
+  #panel[data-shop] .shopHero {gap:6px}
+  #panel .clueStamp {max-width:150px}
+  #panel .handLetter {padding:4px 1px 1px}
+  #panel[data-card=shopDetail] .gingham {--d:min(34vw,45dvh)}
+}
+@media(min-width:490px) and (max-height:390px) {
+  #panel .shopHero .cabinet {padding-block:19px 4px}
+  #panel .shopHero .swag {height:27px}
+  #panel .shopHero .shopBay {min-height:46px}
+  #panel .handLetter p {font-size:13px;line-height:1.35}
+  #panel .shelfPick .loafThumb,#panel .noteTile .guestFace {width:36px}
+  #panel .noteTile .miniPrint {aspect-ratio:2.25}
+}
+.quilt .quiltTile.exhibited {border-color:#377c56;background:#eff5d8;box-shadow:0 2px #34705a}
+.quiltTile.exhibited i {font-size:12px;font-style:normal;background:#19674d}
+#panel .pickMenu {display:flex;gap:8px;margin:9px 0;align-items:center;justify-content:space-between}
+#panel .pickMenu span {font-size:14px;font-weight:800;color:#73311d}
+#panel .pickMenu button {min-width:50px;height:44px;font-size:14px;padding-inline:10px;margin:0}
+#panel .shelfPick small,#panel .placedWork b,#panel .guestSpot strong {overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -2385,9 +2596,9 @@ dialog .ingredient {color:#663721}
   <canvas id="titleScene" aria-hidden="true"></canvas>
   <div id="loading" role="status">치즈냥의 눈 마을을 준비하고 있어요…</div>
   <div id="game" hidden>
-    <canvas id="scene" tabindex="-1" aria-label="눈꽃 마을. 길을 드래그하고 가까이에서 상호작용 버튼을 누르세요. 키보드는 방향키나 WASD로 이동하고 E로 상호작용합니다. 가방 I, 지도 M, 도감 B."></canvas>
+    <canvas id="scene" tabindex="-1" aria-label="눈꽃 마을. 길을 드래그하고 가까이에서 상호작용 버튼을 누르세요. 키보드는 방향키나 WASD로 이동하고 E로 상호작용합니다. 가방 I, 지도 M, 도감 B, 빵집 쇼윈도 V."></canvas>
     <canvas id="overlay" aria-hidden="true"></canvas>
-    <div id="markers"></div>
+    <div id="markers"></div><div id="shopLine" aria-hidden="true" hidden></div>
     <div id="hud">
       <button id="interact" hidden></button>
       <div id="objective" hidden>
@@ -2837,6 +3048,7 @@ function makeRenderer(canvas,objects,terrain) {
     uniform vec2 tilt;
     uniform sampler2D albedo;
     uniform bool piped;
+    uniform vec3 furTone,coatTone;
     uniform sampler2D drizzle;
     uniform highp sampler2D frontDepth;
     uniform vec4 homeAngle;
@@ -2861,6 +3073,15 @@ function makeRenderer(canvas,objects,terrain) {
       if(tag==14) color=vec3(.98,.19,.25);
       if(tag==15) color=vec3(.68,.075,.14);
       if(tag==16) color=vec3(1.,.944,.807);
+      if(actor&&furTone.r>0.) {
+        if(tag==8||tag==9||tag==1) {
+          float warm=smoothstep(.045,.42,color.r-color.b);
+          float stripe=clamp((color.g-.34)*1.8,.58,1.2);
+          color=mix(vec3(1.,.956,.86),furTone*stripe,warm);
+        } else if(tag==2||tag==14||tag==15) {
+          color=coatTone*(tag==15?.73:tag==14?1.18:1.);
+        }
+      }
       vec3 n=normalize(norm);
       float light=dot(n,normalize(vec3(-.48,.84,.56)));
       float rim=pow(1.-max(0.,dot(n,vec3(0.,.69,.724))),3.);
@@ -2934,7 +3155,7 @@ function makeRenderer(canvas,objects,terrain) {
       }
       outColor=vec4(result,1.);
     }`);
-  const m=uniforms(mesh,'objectPos view angle tilt actor bones effect albedo sway blink piped drizzle frontDepth homeAngle plateScale');
+  const m=uniforms(mesh,'objectPos view angle tilt actor bones effect albedo sway blink piped drizzle frontDepth homeAngle plateScale furTone coatTone');
   const quad=`
     out vec2 uv;
     void main(){
@@ -3106,6 +3327,37 @@ function makeRenderer(canvas,objects,terrain) {
     }
     gl.disable(gl.BLEND);gl.depthMask(true);
   }
+  let sign=null;
+  // The kiosk sits in the static village pass. Paint only its three
+  // panes, before the depth-tested walkers, and reuse the plate texture.
+  function displayShop(w,h) {
+    if(!profile.exhibit.shelf.some(Boolean)||Math.abs(shop.x-camera.x)>w/2+1.9||
+        Math.abs((shop.z-camera.z)*camera.s)>h/2+1.4) return;
+    const frame=shopFront();
+    if(!sign) {
+      const artPass=program('uniform vec4 bounds;out vec2 uv;void main(){uv=vec2(gl_VertexID&1,gl_VertexID>>1);gl_Position=vec4(bounds.xy+(uv-.5)*bounds.zw,0.,1.);}',
+        'in vec2 uv;uniform sampler2D pastry;uniform float fade;out vec4 color;void main(){color=texture(pastry,uv);color.a*=fade;}');
+      sign={pass:artPass,loc:uniforms(artPass,'bounds pastry fade'),tex:gl.createTexture(),rev:0};
+    }
+    const {pass,loc}=sign;
+    gl.useProgram(pass);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,sign.tex);
+    if(frame!==sign.last||frame.rev!==sign.rev) {
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,frame.tile);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      sign.rev=frame.rev;sign.last=frame;
+    }
+    gl.uniform1i(loc.pastry,0);
+    gl.uniform1f(loc.fade,player.z<shop.z&&Math.abs(player.x-shop.x)<1.5?.55:1);
+    gl.uniform4f(loc.bounds,(shop.x-camera.x-.15)*2/w,((shop.z-camera.z)*camera.s+.33)*-2/h,5.6/w,-2.24/h);
+    gl.depthMask(false);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
+  }
   const pose=new Float32Array(14*16);
   function render() {
     const w=vw/camera.unit,h=vh/camera.unit;
@@ -3120,8 +3372,10 @@ function makeRenderer(canvas,objects,terrain) {
     gl.uniform2f(u.tilt,camera.s,camera.c);
     gl.uniform2f(u.cat,player.x,player.z);
     gl.drawArrays(gl.TRIANGLES,0,3);
+    displayShop(w,h);
+    const passer=counterGuest();
     const guests=visibleFriends(w,h);
-    if(guests.length) guestShadows(guests,w,h);
+    if(guests.length||passer) guestShadows(passer?[...guests,passer]:guests,w,h);
     gl.useProgram(mesh);
     gl.uniform4f(m.view,camera.x,camera.z*camera.s,2/w,-2/h);
     gl.uniform1i(m.actor,1);
@@ -3145,6 +3399,19 @@ function makeRenderer(canvas,objects,terrain) {
     gl.uniform1f(m.blink,Math.max(eyePause,cheer));
     const hop=reduceMotion.matches?0:.052*weight*(1-Math.cos(step*Math.PI/3))*.5;
     draw('cat',player.x,hop+.019,player.z,actorScale(),player.rot,actorScale()*camera.unit<205);
+    if(passer) {
+      // A patron uses their own coat, walking phase and idle pose. The
+      // player's Santa suit is restored before any other pass (or portrait).
+      pose.fill(0);
+      samplePose(0,reduceMotion.matches?0:rest,1-passer.pose);
+      samplePose(12,passer.step,passer.pose);
+      gl.uniformMatrix4fv(m.bones,false,pose);
+      gl.uniform1f(m.blink,passer.arrived?.92:eyePause);
+      gl.uniform3fv(m.furTone,furRGB[passer.i]);
+      gl.uniform3fv(m.coatTone,coatRGB[passer.i]);
+      draw('cat',passer.x,.018+passer.bounce,passer.z,1.39,passer.rot,true);
+      gl.uniform3f(m.furTone,0,0,0);
+    }
     // The guests and items use the same depth test as the cat.
     gl.uniform1i(m.actor,0);
     for(const p of guests) {
@@ -3392,9 +3659,11 @@ function flatRenderer(canvas,terrain) {
     g.setTransform(dpr,0,0,dpr,0,0);
     g.fillStyle='#b9d6fc';g.fillRect(0,0,vw,vh);
     g.drawImage(terrain,...project(-worldSpan/2,-worldSpan/2),worldSpan*u,worldSpan*u*camera.s);
-    const ordered=[...props,...visibleFriends(vw/u,vh/u),player].sort((a,b)=>a.z-b.z);
+    const passer=counterGuest();
+    const ordered=[...props,...visibleFriends(vw/u,vh/u),...(passer?[passer]:[]),player].sort((a,b)=>a.z-b.z);
     for(const p of ordered) {
       const [x,y]=project(p.x,p.z,p.bounce||0);
+      if(p===passer) {spritePatron(g,p,x,y,u);continue;}
       if(p.model==='snowcat') {
         const radius=p.size*u;
         g.fillStyle='#315c9355';g.beginPath();g.ellipse(x,y+(p.bounce||0)*u*camera.c,.47*radius,.19*radius,0,0,2*Math.PI);g.fill();
@@ -3418,6 +3687,10 @@ function flatRenderer(canvas,terrain) {
         const faded=player.z<p.z&&Math.abs(x-project(player.x,player.z)[0])<size*.43&&p.z-player.z<3.7;
         g.globalAlpha=faded?.46:1;
         g.drawImage(art['flat_'+p.model],x-size/2,y-size*.5-(newScenery.has(p.model)?.98*p.size:(p.h||p.size))*camera.c*u/2,size,size);
+        if(p.model==='kiosk'&&p.x===shop.x) {
+          const front=shopFront();
+          if(front) g.drawImage(front.tile,x-1.77*u,y+.84*u,2.68*u,1.072*u);
+        }
         g.globalAlpha=1;
       }
     }
@@ -4273,6 +4546,7 @@ function startTrail(i) {
   if(mode!=='walk'||modal!=='hunt'||!trailIndex(i)||trailStep(i)===2) return;
   const h=profile.hunt;
   if(h.active===i&&atClue(i)) {inspectTrail(i);return;}
+  if(selected===SHOP_GUIDE) selected=-1;
   h.active=h.page=i;
   save();closePanel(9);$('scene').focus({preventScroll:true});
   say(markedTrail(h.lit,i)?'초록 화살표 방향으로 걸어가요.':trailStep(i)?treasureSpots[i].note:treasureSpots[i].clue,3.6);
@@ -4546,6 +4820,7 @@ function signDelivery() {
   const card={no:profile.deliveries+1,code:work.code,guest,first,lines:work.lines};
   book.earned|=1<<guest;book.count++;
   book.pages.unshift(card);
+  retainDesigns(book.pages[savedPlates]);
   book.pages.length=Math.min(savedPlates,book.pages.length);
   return card;
 }
@@ -4599,8 +4874,7 @@ function sugarTile(key) {
     oval(51,50,12,gold,ink,4);oval(47,46,4,ice);
   }
   function face(i) {
-    const fur=['#fff9e8','#ad7359','#ffca77','#edf3ff','#ffdaa6','#79737d','#fff9ee','#79708f','#eba461'][i];
-    const accent=['#7cc0cd','#f59670','#db3245','#408daf','#e9901e','#2d9d83','#df4551','#9473c1','#3d9363'][i];
+    const fur=furShades[i],accent=coatShades[i];
     const edge='#6a3929',dark=i===5||i===7;
     // A tiny scarf, furry chest, ear tufts, cheeks and whiskers.
     path('M21 95Q23 66 50 66Q77 66 80 95Z',fur,edge,3.3);
@@ -5147,10 +5421,16 @@ function patternBook(pages=false) {
   let tiles='',caption='';
   if(pages) {
     caption=book.count?'최근 배달한 작품을 아홉 개까지 간직해요.':'꾸민 빵을 배달하면 한 장씩 채워져요.';
-    tiles=book.pages.map((p,i)=>button('pageArt'+i,
-      '<canvas class="tinyLoaf" width="220" height="220" aria-hidden="true" data-page="'+i+'"></canvas>'+
-      '<span>'+visitors[p.guest].name+'</span><small>'+p.no+'번째 배달</small>','quiltTile',
-      'aria-label="'+p.no+'번째 배달, '+visitors[p.guest].name+'에게 준 '+getRecipe(p.code).name+'"')).join('');
+    if(book.pages.some(p=>profile.exhibit.shelf.includes(p.no))) caption='숫자 표시는 쇼윈도 자리예요. 왼쪽부터 1, 2, 3이에요.';
+    tiles=book.pages.map((p,i)=>{
+      const at=profile.exhibit.shelf.indexOf(p.no);
+      const numbered=at>=0?'<i aria-hidden="true">'+(at+1)+'</i>':'';
+      const status=at>=0?', 쇼윈도 '+positions[at]+' 자리':'';
+      return button('pageArt'+i,numbered+
+        '<canvas class="tinyLoaf" width="220" height="220" aria-hidden="true" data-page="'+i+'"></canvas>'+
+        '<span>'+visitors[p.guest].name+'</span><small>'+p.no+'번째 배달</small>','quiltTile'+(at>=0?' exhibited':''),
+        'aria-label="'+p.no+'번째 배달, '+visitors[p.guest].name+'에게 준 '+getRecipe(p.code).name+status+'"');
+    }).join('');
     if(!tiles) tiles='<div class="emptyPlates">'+motif(108)+'<p>첫 작품은 어떤 빵일까요?</p></div>';
   } else {
     caption=studio?'잠긴 도안을 고르면 만드는 법을 안내해요. 열린 도안은 빵에 바로 찍을 수 있어요.':
@@ -5168,7 +5448,7 @@ function patternBook(pages=false) {
   }
   show('patterns','공방 도안첩','<div class="leafTabs" role="group" aria-label="공방 기록">'+tabs+'</div>'+
     '<p class="bookCaption" id="collectionHint">'+caption+'</p><div class="quilt" id="'+(pages?'myGallery':'myPatterns')+'">'+tiles+'</div>'+
-    button('leaveBook',studio?'꾸미기로 돌아가기':'닫기','secondary'));
+    '<div class="windowPair">'+counterButton()+button('leaveBook',studio?'꾸미기로 돌아가기':'닫기','secondary')+'</div>');
   for(const c of panel.querySelectorAll('[data-page]')) {
     const page=book.pages[Number(c.dataset.page)];
     const g=c.getContext('2d');
@@ -5199,7 +5479,7 @@ function guestThanks(card,delivery) {
 function signedPage(card,fresh=false) {
   const i=card.guest,v=visitors[i];
   const next=fresh?button('seeReceipt',card.no===GOAL?'축제 보기':'배달 결과 보기'):
-    button('myPages','작품집으로','secondary')+
+    button('myPages','작품집','secondary')+placeButton(card)+
     (studio?.code===card.code?button('reuseArt'+(card.no),'무늬 불러오기','primary'):'');
   const caption=fresh?(card.first?'새 도안을 받았어요!':'반가운 손님'):
     card.no+'번째 선물';
@@ -5290,11 +5570,755 @@ function craftShortcut(e) {
   return false;
 }
 
+// The bakery is the round kiosk just north-east of the oven, with an
+// upstairs shop cat and a three-loaf counter facing the path.
+const shop=decorations.find(p=>p.model==='kiosk');
+const doorstep={x:shop.x-.12,z:shop.z+2.37};
+const SHOP_GUIDE=-2;
+const positions=['왼쪽','가운데','오른쪽'];
+const indexCard=i=>Number.isInteger(i)&&i>=0&&i<visitors.length;
+const shopSlot=i=>Number.isInteger(i)&&i>=0&&i<3;
+const hasMark=(piece,k)=>!!piece&&piece.lines.some(mark=>mark[0]===k);
+const differentPieces=(works,a,b)=>works.some((v,i)=>a(v)&&works.some((u,j)=>j!==i&&b(u)));
+const patternSet=piece=>piece.lines.reduce((n,mark)=>n|1<<mark[0],0);
+const originalStamp=p=>p.lines.some(mark=>mark[0]>=6);
+// These positions also identify the correspondents in the studio. Match
+// only actual marks on separate loaves, never an unused tool or an aim.
+const postcards=[
+  {name:'첫 불빛',icon:'kiosk',color:'#257579',hint:'꾸민 빵을 한 개 이상 전시해요.',
+    test:(_,a)=>a.length>0,hello:'저 불빛, 빵집이야!',again:'오늘도 포근해!',
+    text:'발자국이 하나도 없는 길에 네 빵집만 환했어. 이제 눈이 와도 집으로 가는 길을 찾을 수 있겠어.'},
+  {name:'닮은꼴 형제',icon:'house',color:'#a45436',hint:'같은 빵 두 개에 서로 다른 종류의 장식을 써요.',
+    test:(_,a)=>a.some((v,i)=>a.some((u,j)=>i<j&&v.code===u.code&&patternSet(v)!==patternSet(u))),
+    hello:'쌍둥이인 줄 알았어!',again:'둘 다 고를래!',
+    text:'똑같은 빵인 줄 알았는데 무늬가 달라! 동생이랑 하나씩 고르다가 창문에 코 자국을 두 개나 남겼어.'},
+  {name:'딸기 눈밭',icon:'jam',color:'#bd4057',hint:'딸기 크림 빵과 바닐라 크림 빵을 따로 놓아요.',
+    test:(_,a)=>differentPieces(a,p=>hasMark(p,2),p=>hasMark(p,0)),
+    hello:'딸기 밭에 눈이 와!',again:'분홍 눈이다!',
+    text:'한쪽엔 딸기빛, 옆에는 하얀 크림. 첫눈이 덮인 우리 온실이 꼭 저래. 봄에 제일 먼저 딴 딸기는 네 몫이야.'},
+  {name:'눈송이 열차',icon:'station',color:'#3669ad',hint:'서로 다른 두 자리에 눈꽃 장식 빵을 놓아요.',
+    test:(_,a)=>a.filter(p=>hasMark(p,3)).length>=2,hello:'눈꽃 열차 출발!',again:'다음 역은 빵집!',
+    text:'창가에 나란히 앉은 눈꽃을 세다가 막차를 놓쳤어. 그래도 괜찮아. 한 정거장 더 걸으면 네 빵집이 또 보이거든.'},
+  {name:'별을 찍는 밤',icon:'mail',color:'#855629',hint:'선물로 받은 도장을 찍은 빵 옆에 별 빵을 놓아요.',
+    test:a=>a.some((p,i)=>p&&originalStamp(p)&&(hasMark(a[i-1],4)||hasMark(a[i+1],4))),
+    hello:'내 우표에도 별 하나!',again:'반짝반짝!',
+    text:'선물 받은 도장 옆에 별을 놓다니! 나도 네게 보내는 엽서 모서리에 별을 꼭 눌러 찍었어.'},
+  {name:'마을 한 바퀴',icon:'mill',color:'#207251',hint:'서로 다른 레시피로 구운 빵 세 개를 놓아요.',
+    test:(_,a)=>new Set(a.map(p=>p.code)).size===3,hello:'마을이 한눈에 보여!',again:'오늘은 어느 쪽?',
+    text:'풍차에서 내려다본 마을처럼 세 지붕이 다 다르네. 내일은 창문 속 빵 순서대로 동네를 한 바퀴 돌아볼게.'},
+  {name:'세 줄 목도리',icon:'bench',color:'#b43b48',hint:'바닐라·초코·딸기 크림을 빵 세 개에 하나씩 나눠요.',
+    test:(_,a)=>a.length===3&&a.some((p,i)=>hasMark(p,0)&&a.some((q,j)=>i!==j&&hasMark(q,1)&&hasMark(a[3-i-j],2))),
+    hello:'세 빛깔 목도리!',again:'한 코, 두 코!',
+    text:'벤치에서 목도리를 뜨다가 마지막 실 색을 못 골랐어. 세 빛깔 크림을 보니 알겠더라. 전부 쓰면 되는 거였어!'},
+  {name:'초코 은하수',icon:'halo',color:'#674c9b',hint:'가운데는 초코 크림, 양쪽은 별 장식 빵으로 채워요.',
+    test:([a,b,c])=>hasMark(a,4)&&hasMark(b,1)&&hasMark(c,4),hello:'별 사이에 밤이 쏙!',again:'달이 뜰 시간이야.',
+    text:'관람차가 제일 높이 올라갔을 때 본 밤하늘이야. 초콜릿처럼 짙고 양 끝에는 작은 별이 하나씩 있었지.'},
+  {name:'성탄절 화관',icon:'tree',color:'#257054',hint:'가운데는 눈꽃, 양쪽은 홀리 장식 빵으로 채워요.',
+    test:([a,b,c])=>hasMark(a,5)&&hasMark(b,3)&&hasMark(c,5),hello:'썰매를 멈춰야겠어!',again:'메리 크리스마스!',
+    text:'두 홀리 사이의 눈꽃을 보자마자 썰매를 세웠어. 올겨울 트리 집 문에는 네 빵을 닮은 화관을 걸어 둘게.'}
+];
+const caseOrder=[8,7,6,5,4,3,2,1,0];
+function qualifies(i,row) {
+  return indexCard(i)&&postcards[i].test(row,row.filter(Boolean));
+}
+function windowWorks(ids=profile.exhibit.shelf,s=profile) {
+  return ids.map(no=>no?(s.icing.pages.find(p=>p.no===no)||s.exhibit.kept.find(p=>p.no===no)||null):null);
+}
+function exhibitRefs(box) {
+  return new Set([...box.shelf,...box.letters.flatMap(c=>c.ids)].filter(Boolean));
+}
+function received(i,box=profile.exhibit) {return box.letters.find(c=>c.i===i);}
+function unread(box=profile.exhibit) {return box.letters.filter(c=>!c.open);}
+function windowGuess(row=windowWorks(),box=profile.exhibit) {
+  const options=caseOrder.filter(i=>qualifies(i,row));
+  if(options.includes(box.aim)&&!received(box.aim,box)) return box.aim;
+  return options.find(i=>!received(i,box))??options[0]??-1;
+}
+// Refer to immutable designs by delivery number. When a page rolls off
+// the studio's nine most recent, keep one copy if it still appears in a
+// window or a postcard. A full set of letters needs at most 30 designs.
+function retainDesigns(extra) {
+  const box=profile.exhibit,ids=exhibitRefs(box);
+  if(extra&&ids.has(extra.no)) box.kept.push(extra);
+  box.kept=box.kept.filter(p=>ids.has(p.no));
+}
+function cleanExhibit(s,raw) {
+  const box={shelf:[0,0,0],letters:[],kept:[],aim:-1};
+  if(!s.icing.count||!raw||typeof raw!=='object') return box;
+  const items=new Map(s.icing.pages.map(p=>[p.no,p]));
+  const last=s.icing.pages.at(-1)?.no??s.deliveries+1;
+  for(const data of (Array.isArray(raw.kept)?raw.kept.slice(0,30):[])) {
+    if(!data||data.no>=last||items.has(data.no)||items.size>=s.icing.count) continue;
+    const [p]=cleanIcing(s,{count:s.icing.count,earned:s.icing.earned,pages:[data]}).pages;
+    if(p) items.set(p.no,p);
+  }
+  function readRow(value) {
+    if(!Array.isArray(value)||value.length!==3) return [0,0,0];
+    return value.map((no,j)=>items.has(no)&&value.indexOf(no)===j?no:0);
+  }
+  box.shelf=readRow(raw.shelf);
+  for(const note of (Array.isArray(raw.letters)?raw.letters.slice(0,postcards.length):[])) {
+    if(!indexCard(note?.i)||received(note.i,box)) continue;
+    const ids=readRow(note.ids);
+    if(qualifies(note.i,ids.map(no=>items.get(no)))) box.letters.push({i:note.i,ids,open:note.open===true});
+  }
+  const refs=exhibitRefs(box);
+  box.kept=[...items.values()].filter(p=>p.no<last&&refs.has(p.no));
+  if(indexCard(raw.aim)&&!received(raw.aim,box)) box.aim=raw.aim;
+  return box;
+}
+let routeGuest=null,nearDisplay=false;
+function byWindow() {
+  return player.z>shop.z+.33&&distance(player,doorstep)<=1.92;
+}
+function shopReachable() {
+  return byWindow()&&nearest()<0&&closestFriend()<0&&fieldAction(-1,-1)<0;
+}
+function changeWindow(row) {
+  if(!Array.isArray(row)||row.length!==3||row.some(id=>!Number.isSafeInteger(id)||id<0)) return false;
+  const used=row.filter(Boolean);
+  if(new Set(used).size!==used.length||windowWorks(row).filter(Boolean).length!==used.length) return false;
+  profile.exhibit.shelf=row.slice();
+  retainDesigns();routeGuest=null;
+  save();dirty=true;
+  return true;
+}
+function visitNow(i) {
+  const box=profile.exhibit;
+  if(mode!=='walk'||(modal&&modal!=='showcase')||!shopReachable()||!indexCard(i)||received(i)||!qualifies(i,windowWorks())) return false;
+  box.letters.unshift({i,ids:box.shelf.slice(),open:false});
+  if(box.aim===i) box.aim=-1;
+  save();dirty=true;
+  cue(8,'showcase');
+  $('picked').textContent=visitors[i].name+'의 새 엽서, '+postcards[i].name+'. '+box.letters.length+'장 모았어요.';
+  refreshHud();
+  return true;
+}
+
+// The shop sign and the little baker pop up on the street, never as a
+// fixed HUD control. Motion is driven by time actually spent in the village.
+const furShades=['#fff9e8','#ad7359','#ffca77','#edf3ff','#ffdaa6','#79737d','#fff9ee','#79708f','#eba461'];
+const coatShades=['#49a2b5','#e78241','#db3245','#408daf','#e9901e','#2d9d83','#df4551','#9473c1','#338553'];
+const rgb=s=>[1,3,5].map(k=>parseInt(s.slice(k,k+2),16)/255);
+const coatRGB=coatShades.map(rgb),furRGB=furShades.map(rgb);
+function walkPast(dt) {
+  const box=profile.exhibit;
+  if(!box.shelf.some(Boolean)||player.z<shop.z-.9||distance(player,doorstep)>5.0) {
+    routeGuest=null;return;
+  }
+  const quiet=reduceMotion.matches;
+  if(!routeGuest||routeGuest.age>=8.5) {
+    const i=windowGuess();
+    // The oven blocks the western approach. Visitors arrive from the
+    // tree house, then stop beside the glass on the open eastern walk.
+    const x=doorstep.x+1.84,z=doorstep.z+.48;
+    routeGuest={i,x,z,stop:x,age:0,rot:0,size:.74,step:0,bounce:0,arrived:false,
+      fresh:!received(i),left:false,pose:0};
+  }
+  const p=routeGuest;
+  // In motion-reduced mode the guest is at the counter from the outset.
+  // A guest waits if the player has only just spotted the building.
+  p.age+=dt;
+  const close=shopReachable();
+  if(!p.arrived&&!close&&p.age>1.55) p.age=1.55;
+  const age=p.age;
+  const enter=quiet?1:limit(age/1.56,0,1);
+  const exit=quiet?0:limit((age-4.75)/2.2,0,1);
+  const stage=enter<1?1-enter:exit;
+  const path=enter<1?1.85:2.08;
+  p.left=age>6.96;
+  const stop=limit(player.x+1.64,doorstep.x+1.84,doorstep.x+3.62);
+  p.stop+=(stop-p.stop)*(quiet?1:1-Math.exp(-dt*6));
+  p.x=p.stop+path*stage;
+  p.z=doorstep.z+.48+stage*(enter<1?.45:1.24);
+  p.pose=quiet?0:limit(stage*5,0,1);
+  const glance=limit((age-1.64)*2,0,1);
+  p.rot=quiet?-.26:exit>0?.99*limit(exit*6,0,1):-.28-(1-glance)*1.37;
+  p.step=stage*19;
+  p.bounce=quiet?0:(.024*p.pose*(1-Math.cos(p.step*Math.PI/3))+
+    .10*Math.max(0,1-((age-2.28)*3.4)**2));
+  if(!p.arrived&&close&&(quiet||age>=1.85)) {
+    p.arrived=true;
+    if(p.fresh) visitNow(p.i);
+  }
+}
+function counterGuest() {
+  const g=routeGuest;
+  return g&&!g.left&&distance(g,player)>.82?g:null;
+}
+function shopAction(el) {
+  const fresh=unread().length>0;
+  el.dataset.near='shop';
+  el.removeAttribute('data-double');
+  el.innerHTML=pic(fresh?'flat_mail':'flat_kiosk')+'<span>'+(fresh?'새 엽서 읽기':'쇼윈도 보기')+'</span>';
+  hydrate(el);
+}
+function visitCounter() {
+  if(selected===SHOP_GUIDE) {selected=-1;refreshHud();}
+  const next=unread()[0];
+  cue(2);
+  if(next) readLetter(next.i);
+  else openWindow();
+}
+function showWay() {
+  putAwayTrail();
+  selected=SHOP_GUIDE;tutorial=false;
+  studio=null;closePanel(9);
+  say('오븐 북동쪽, 고양이가 지키는 빵집이에요.',2.6);
+}
+function windowHint() {
+  $('lesson').hidden=true;
+  $('objective').hidden=$('untrack').hidden=false;
+  $('untrack').setAttribute('aria-label','빵집 길 안내 끄기');
+  const b=$('next');
+  b.innerHTML=pic('flat_kiosk')+'<span>빵집 쇼윈도</span><b aria-hidden="true">›</b>';
+  b.setAttribute('aria-label','마을 빵집 쇼윈도 · 위치 힌트');
+  b.title='마을 오븐 북동쪽의 둥근 지붕을 찾아요.';
+  hydrate(b);updateAction();
+}
+function protectDisplay(taken) {
+  if(!profile.exhibit.shelf.some(Boolean)) return;
+  const patron=counterGuest(),u=camera.unit;
+  const [x,y]=project(shop.x-.15,shop.z);
+  const base=renderWorld.portrait?.33:1.36;
+  taken.push({l:x-u*1.6,r:x+u*1.4,t:y+(base-.59)*u,b:y+(base+.59)*u});
+  if(patron) {
+    const [a,b]=project(patron.x,patron.z,patron.bounce);
+    taken.push({l:a-.6*u,r:a+.6*u,t:b-1.38*u,b:b+u*.07});
+  }
+}
+// Attach the visitor's line to the guest and reserve the same space as
+// village labels. A phone in landscape may only have room below the walker.
+function windowBubble(taken) {
+  const el=$('shopLine'),p=routeGuest;
+  const talk=p&&p.arrived&&!p.left&&(reduceMotion.matches||p.age<4.85);
+  const news=unread();
+  const guide=selected===SHOP_GUIDE;
+  if(!talk&&!news.length&&!guide&&!profile.icing.count) {el.hidden=true;return;}
+  const [cx,cy]=project(shop.x-.14,shop.z);
+  const u=camera.unit;
+  if(cx<0||cx>vw||cy<-4||cy>vh+u*4.5) {el.hidden=true;return;}
+  const index=talk?p.i:news.length?news[0].i:-1;
+  const text=talk?(p.fresh?postcards[p.i].hello:postcards[p.i].again):
+    news.length?'새 엽서 '+news.length+'장':'빵집 쇼윈도';
+  if(el.dataset.phrase!==text+'|'+index) {
+    el.dataset.phrase=text+'|'+index;
+    el.innerHTML=(index>=0?motif(100+index,'guestFace'):'')+'<span>'+text+'</span>';
+    el.classList.toggle('speaking',talk===true);
+    if(index>=0) fillMotifs(el);
+    el.hidden=false;el.w=el.offsetWidth;el.h=el.offsetHeight;
+  }
+  const w=el.w/2,h=el.h;
+  const anchor=counterGuest()||p;
+  const xs=talk?project(anchor.x,anchor.z,1.96):null;
+  const options=talk?[xs,[xs[0],xs[1]-u],[cx,cy-4.53*u],[cx,cy-3.8*u]]:[[cx,cy-4.62*u],[cx,cy-3.9*u]];
+  if(talk) {
+    const [x,y]=project(anchor.x,anchor.z,1.35);
+    const extra=x+w+u*.66;
+    options.push([extra,y],[extra,y+u*.65],[cx,cy-2.7*u]);
+  }
+  function fit(x,y,tail='down') {
+    const sx=Math.round(limit(x,w+7,vw-w-7)),sy=Math.round(y-h);
+    const rect={l:sx-w-3,r:sx+w+3,t:sy-7,b:sy+h+7};
+    if(rect.t<5||rect.b>vh-5||taken.some(r=>overlaps(r,rect))) return false;
+    if(el.dataset.tail!==tail) el.dataset.tail=tail;
+    el.style.transform='translate('+(sx-w)+'px,'+sy+'px)';
+    el.hidden=false;taken.push(rect);return true;
+  }
+  for(const [x,y] of options) if(fit(x,y)) return;
+  if(talk) {
+    const [x,y]=project(anchor.x,anchor.z);
+    if(fit(x,y+h+.2*u+11,'up')) return;
+    // The guest's face identifies the speaker even if the sign needs
+    // to move beside the character. Do not cover the guide or buttons.
+    for(const area of taken) {
+      for(const edge of [area.t-8,area.b+h+8]) {
+        if(fit(x,edge,'none')||fit(0,edge,'none')||fit(vw,edge,'none')) return;
+      }
+    }
+  }
+  el.hidden=true;
+}
+let displayFrame=null;
+// Only one small texture for the counter. No GLB load during a walk,
+// and a thumbnail callback from an earlier exhibition cannot repaint it.
+function shopFront() {
+  const box=profile.exhibit;
+  if(!box.shelf.some(Boolean)) return null;
+  if(displayFrame?.shelf===box.shelf&&displayFrame.owner===renderWorld&&
+      displayFrame.total===box.letters.length) return displayFrame;
+  const tile=paper(600);tile.height=240;
+  const frame=displayFrame={shelf:box.shelf,owner:renderWorld,total:box.letters.length,tile,rev:0};
+  const picks=windowWorks(),plates=[];
+  picks.forEach((card,j)=>{
+    if(card) plates[j]=pocketPlate(card,img=>{
+      if(frame===displayFrame) {plates[j]=img;paint();dirty=true;}
+    });
+  });
+  function paint() {
+    const c=tile.getContext('2d');
+    const gradient=(y,h,...colors)=>{
+      const g=c.createLinearGradient(0,y,0,y+h);
+      colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));return g;
+    };
+    function rect(x,y,w,h,r,fill,stroke,width=5) {
+      c.beginPath();c.roundRect(x,y,w,h,r);
+      c.fillStyle=fill;c.fill();
+      if(stroke) {c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}
+    }
+    c.clearRect(0,0,600,240);
+    c.save();
+    rect(13,18,574,206,31,gradient(15,204,'#ffd585','#9f4828','#efd29b'),'#843522',10);
+    rect(31,31,538,171,19,gradient(40,155,'#65251c','#b76025','#ffeaab'),'#8a391b',6);
+    for(let i=0;i<3;i++) {
+      const x=126+i*174;
+      if(plates[i]) {
+        c.shadowColor='#ffed7a';c.shadowBlur=30;
+        rect(x-76,170,152,21,12,'#fff7da','#c2793b',6);
+        c.drawImage(plates[i],x-85,21,170,170);
+        c.shadowBlur=0;
+      } else {
+        rect(x-55,169,110,13,6,'#f3cc94','#ab6533',4);
+        c.drawImage(sugarTile(4),x-21,92,42,42);
+      }
+    }
+    for(const x of [212,388]) rect(x-6,49,12,144,4,'#995334','#efb65e',3);
+    rect(6,177,588,49,20,gradient(178,42,'#ffdda6','#cb6d37','#904426'),'#823821',7);
+    for(let i=0;i<9;i++) {
+      const x=69+i*58;
+      const lit=frame.total>i;
+      c.shadowColor='#ffdf67';c.shadowBlur=lit?18:0;
+      rect(x-11,191,22,22,11,lit?'#ffffac':'#884021',lit?'#ffe382':'#ebaa70',3);
+    }
+    c.shadowBlur=0;
+    for(let i=0;i<13;i++) {
+      const x=13+44*i;
+      rect(x,7,46,47,[6,6,20,20],i%2?'#fff6c6':'#ce2e32','#9e3923',3);
+    }
+    rect(11,3,578,17,7,'#fff4d2');
+    c.drawImage(sugarTile(5),0,0,77,77);
+    c.drawImage(sugarTile(5),523,0,77,77);
+    c.restore();frame.rev++;
+  }
+  paint();return frame;
+}
+
+// A visitor in the sprite village wears the same scarf as in the album.
+function spritePatron(g,p,x,y,u) {
+  const step=reduceMotion.matches?0:Math.sin(p.step*Math.PI/6)*p.pose;
+  g.save();g.translate(x,y);g.scale(.015*u,.015*u);
+  g.fillStyle='#455d914d';g.beginPath();g.ellipse(0,0,29,8,0,0,Math.PI*2);g.fill();
+  g.lineWidth=2.8;g.strokeStyle='#72351d';
+  function shape(x,y,r,h,color) {
+    g.fillStyle=color;g.beginPath();g.ellipse(x,y,r,h,0,0,Math.PI*2);g.fill();g.stroke();
+  }
+  for(const side of [-1,1]) shape(side*10+step*6,-6+side*step*4,9,6,'#fff3de');
+  shape(0,-23,22,17,coatShades[p.i]);
+  for(const side of [-1,1]) shape(side*20,-21-side*step*5,6,7,furShades[p.i]);
+  shape(0,-15,3,3,'#ffcf49');
+  g.drawImage(sugarTile(100+p.i),-41,-91,82,78);
+  g.restore();
+}
+
+// Each arrival leaves an illustrated, addressed card. The foreground
+// retains the precise designs, *in the positions in which they were seen*.
+// The scenery reuses the village's small cut-outs. The sky and garlands
+// are deterministic so previously received cards never change on reload.
+const skies=[
+  ['#245878','#90d6d4','#ffdf99'],['#954054','#f79177','#ffddac'],['#a55884','#f79ca5','#ffd59c'],
+  ['#355390','#74bcdf','#eed0ed'],['#633b6c','#e28561','#ffdfa1'],['#246566','#75bfaf','#fff1af'],
+  ['#913653','#dc848c','#ffe8cc'],['#28225b','#735dae','#ccade2'],['#104442','#448989','#ffc787']
+];
+function postcardScene(canvas,i,ids,large) {
+  const tile=postcards[i],w=canvas.width,h=canvas.height,ctx=canvas.getContext('2d');
+  const paint=g=>{
+    const roll=randomSequence(567*i+239);
+    const grad=ctx.createLinearGradient(0,0,0,244);
+    skies[i].forEach((color,j)=>grad.addColorStop(j/2,color));
+    g.fillStyle=grad;g.fillRect(0,0,540,280);
+    function dot(x,y,r,c) {
+      g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
+    }
+    function route(d,col,width) {
+      const path=new Path2D(d);
+      if(width){g.strokeStyle=col;g.lineWidth=width;g.stroke(path);}
+      else {g.fillStyle=col;g.fill(path);}
+    }
+    const moonX=(large?251:321)+(i%3)*18;
+    dot(moonX,76,38,'#fff3d520');dot(moonX,76,29,'#fff8c7');
+    if(i===7) dot(moonX+14,67,25,'#5b4995');
+    for(let t=0;t<73;t++) {
+      const x=roll()*540,y=roll()*180,r=roll()*2.7+1;
+      dot(x,y,r,'#fffaf0af');
+      if(t%11===0) {
+        g.fillStyle='#fffdeb';g.fillRect(x-7,y-1,14,2);g.fillRect(x-1,y-7,2,14);
+      }
+    }
+    route('M-5 178Q120 115 241 149T550 129V285H-5Z','#b1d1ef');
+    route('M-5 180Q85 142 227 176T550 163V285H-5Z','#fff8e5');
+    function pine(x,y,s) {
+      g.save();g.translate(x,y);g.scale(s,s);
+      for(let k=0;k<3;k++) {
+        route('M-39 0L0-65L39 0Q0 13-39 0','#275954');
+        route('M-35 -7L0-66L35 -7Q26 -2 14 -12Q3 1-9-10Q-22 1-35-7','#fffcf1');
+        g.translate(0,-29);g.scale(.82,.88);
+      }
+      g.restore();
+    }
+    for(const x of [23,72,134,377,432,509]) pine(x,179+roll()*19,.37+roll()*.66);
+    const size=tile.icon==='kiosk'||tile.icon==='house'||tile.icon==='tree'?226:238;
+    g.drawImage(art['flat_'+tile.icon],97-size*.31,118-size*.53,size,size);
+    route('M-4 203Q98 184 196 206T548 186V282H-4Z','#e5edfc');
+    // Each sky has its own snowfall and series of lit bulbs.
+    route('M-14 1Q95 68 231 6Q405 73 552-5','#55302d',4);
+    const colors=['#ffe052','#eb423d','#fff6a1','#80f0ac'];
+    g.lineWidth=2.6;
+    for(let t=0;t<17;t++) {
+      const x=t*32+8,v=x<=231?(x+14)/245:(x-231)/321;
+      const y=10+132*v*(1-v);
+      dot(x,y,13,'#fff4aa48');dot(x,y,7,'#854329');dot(x,y,5.3,colors[(i+t)%4]);dot(x-1,y-2,2,'white');
+    }
+    // The stamp carries the signature little mould of this visitor.
+    if(large) {
+      g.save();g.translate(492,48);g.rotate(.137);
+      g.fillStyle='#ffeccc';g.fillRect(-35,-37,70,74);
+      for(const s of [-1,1])for(let n=-30;n<=30;n+=10){
+        dot(35*s,n,4,'#ffeccc');dot(n,37*s,4,'#ffeccc');
+      }
+      g.fillStyle=tile.color;g.fillRect(-28,-30,56,60);
+      g.drawImage(sugarTile(6+i),-25,-24,50,50);
+      g.restore();
+      for(let k=0;k<3;k++) route('M394 '+(68+k*7)+'q14 -7 28 0t28 0t26 0','#69412484',2.5);
+    }
+    for(let t=0;t<24;t++) dot(540*roll(),42+roll()*176,1.4+roll()*3,'#fffafa99');
+    g.drawImage(sugarTile(i+100),large?291:301,large?42:46,large?126:189,large?126:189);
+    if(!large) return;
+    g.fillStyle='#aa5731';g.fillRect(0,218,540,62);
+    g.fillStyle='#e8a063';g.fillRect(0,214,540,38);
+    for(const x of [10,180,348]) {
+      g.beginPath();g.ellipse(x+91,225,67,9,0,0,7);g.fillStyle='#83482577';g.fill();
+      g.beginPath();g.ellipse(x+91,220,66,11,0,0,7);g.fillStyle='#fff8d9';g.fill();
+    }
+    for(let n=0;n<3;n++) if(images[n]) {
+      g.shadowColor='#6e281967';g.shadowBlur=5;g.shadowOffsetY=3;
+      g.drawImage(images[n],34+n*169,110,134,134);
+    }
+    g.shadowColor='transparent';
+    for(let t=0;t<13;t++) {
+      dot(t*45,250,22,t%2?'#47815a':'#21634b');
+      dot(t*45,242,6,'#d62c31');dot(t*45+8,252,6,'#f1463a');
+      dot(t*45-2,240,2,'#fff6d6');
+    }
+  };
+  const images=ids?windowWorks(ids).map((p,j)=>p?pocketPlate(p,img=>{
+    if(canvas.isConnected) {images[j]=img;paint(ctx);}
+  }):null):[];
+  ctx.setTransform(w/540,0,0,h/264,0,0);paint(ctx);
+}
+function fillCounter() {
+  for(const c of panel.querySelectorAll('[data-piece]')) {
+    const no=Number(c.dataset.piece);
+    const [p]=windowWorks([no]);
+    if(!p) continue;
+    const draw=image=>{
+      const g=c.getContext('2d');
+      g.clearRect(0,0,c.width,c.height);
+      g.drawImage(image,0,0,c.width,c.height);
+    };
+    draw(pocketPlate(p,draw));
+  }
+  for(const c of panel.querySelectorAll('[data-print]')) {
+    const i=Number(c.dataset.print),large=c.classList.contains('viewPrint');
+    postcardScene(c,i,large?received(i)?.ids:null,large);
+  }
+}
+function counterCanvas(no) {
+  return '<canvas width="220" height="220" class="loafThumb" data-piece="'+no+'" aria-hidden="true"></canvas>';
+}
+function printMarkup(i,big=false) {
+  return '<canvas class="'+(big?'viewPrint':'miniPrint')+'" width="'+(big?810:252)+'" height="'+(big?396:124)+
+    '" data-print="'+i+'" aria-hidden="true"></canvas>';
+}
+
+const shopCards=['showcase','chooseWork','placeWork','shopDetail','postbox','postcard','confirmRow'];
+const pieceName=p=>getRecipe(p.code).name;
+const counterKeys=['Digit1','Digit2','Digit3'];
+const storeSymbol='<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 12V26H26V12M10 26V18H20V26M2 12L6 4H24L28 12Q25 19 21 12Q18 19 15 12Q11 19 9 12Q6 19 2 12ZM12 4L9 12M18 4L21 12"/></svg>';
+let choosing=-1,pendingWork=0,discardRow=null,reading=-1,pickPage=0;
+function counterButton() {
+  return button('shop',storeSymbol+'쇼윈도','windowLink','aria-keyshortcuts="V"'+
+    (unread().length?' aria-label="쇼윈도, 읽지 않은 엽서 '+unread().length+'장" data-unread':''));
+}
+function placeButton(card) {
+  const shown=profile.exhibit.shelf.includes(card.no);
+  return button('hang'+card.no,storeSymbol+(shown?'전시 보기':'전시하기'),'windowLink');
+}
+function shopDialog(key,title,content,focus='',artwork=null) {
+  show(key,title,content,true,'',artwork);
+  if(focus) {
+    const target=panel.querySelector('[data-do="'+focus+'"]');
+    if(target) {
+      target.focus({preventScroll:true});
+      const outer=panel.getBoundingClientRect(),r=target.getBoundingClientRect();
+      if(r.bottom>outer.bottom-4||r.top<outer.top+4) target.scrollIntoView({block:'nearest'});
+    }
+  }
+}
+function shelfCabinet(ids,placing=false) {
+  const lamps=postcards.map((v,j)=>'<i'+(j<profile.exhibit.letters.length?' class="on"':'')+'></i>').join('');
+  const cases=windowWorks(ids).map((p,i)=>{
+    const label=positions[i]+' 자리'+(p?', '+pieceName(p)+' '+p.no+'번째 배달':', 비어 있음');
+    const title=p?counterCanvas(p.no):'<span class="emptyHook" aria-hidden="true">+</span>';
+    const tag=p&&p.no<1000?p.no+'번째':positions[i];
+    return button('shelf'+i,title+'<b>'+tag+'</b>','shopBay'+(p?' filled':''),
+      'aria-label="'+label+(placing?', 여기에 전시':p?', 자세히 보기 또는 교체':', 작품 고르기')+'" aria-keyshortcuts="'+(i+1)+'"');
+  }).join('');
+  return '<div class="cabinet'+(profile.exhibit.letters.length===9?' starry':'')+'">'+
+    '<div class="swag" aria-hidden="true">'+motif(5)+motif(5)+'</div>'+
+    '<div class="bays" role="group" aria-label="진열대 왼쪽부터 1, 2, 3">'+cases+'</div>'+
+    '<div class="fairyBulbs" aria-hidden="true">'+lamps+'</div></div>';
+}
+function shopNote(text) {
+  const status=autosave?'':'<small>저장이 꺼져 있어요. 이 창에서만 볼 수 있어요.</small>';
+  return '<p class="shopNote" id="shopGuide">'+text+status+'</p>';
+}
+function shopPair(inside) {return '<div class="shopActions">'+inside+'</div>';}
+function echoGuest(index,title,message) {
+  return '<div class="guestSpot">'+motif(index+100,'guestFace')+'<div><strong>'+title+
+    '</strong><p>'+message+'</p></div></div>';
+}
+function openWindow(focus='',notice='') {
+  const box=profile.exhibit,row=windowWorks(),n=row.filter(Boolean).length;
+  const guess=windowGuess(row),aim=box.aim,hasWork=!!profile.icing.pages.length;
+  const newPost=unread(),here=shopReachable(),visitor=postcards[guess];
+  let hint,control;
+  if(aim>=0&&!qualifies(aim,row)) {
+    hint=echoGuest(aim,visitors[aim].name+'의 힌트',postcards[aim].hint);
+  } else if(guess>=0) {
+    const available=!received(guess);
+    const top=available?'다음 손님 · '+visitors[guess].name:visitors[guess].name+'의 단골 인사';
+    hint=echoGuest(guess,top,available?visitor.hint:'“'+visitor.again+'” '+(box.letters.length===9?'내년에 또 올게!':'다른 엽서도 찾아봐요.'));
+  } else {
+    hint=echoGuest(0,hasWork?'포슬의 첫 전시 힌트':'꾸민 빵을 배달해 보세요',
+      hasWork?'빈자리를 눌러 작품을 전시하면 손님이 찾아와요.':'빵에 무늬를 그리고 트리 집에 전하면 여기서 전시할 수 있어요.');
+  }
+  const label=newPost.length?'새 엽서 '+newPost.length+'장':'엽서첩 '+box.letters.length+'/9';
+  if(!hasWork) control=button('windowBake',profile.carry?'빵 꾸미기':total()?'오븐 길 안내':'우유 길 안내');
+  else if(!n) control=button('pickFirst','첫 작품 고르기');
+  else if(!here) control=button('shopWay','빵집 길 안내');
+  else if(newPost.length) control=button('newNote','새 엽서 읽기');
+  else if(guess>=0&&!received(guess)) control=button('greet',visitors[guess].name+' 맞이하기');
+  else control=button('backStreet','마을로');
+  const guide=notice||(!n?'오븐 북동쪽, 고양이가 지키는 빵집이에요.':
+    !here?'빵집 앞으로 걸어가면 손님이 엽서를 남겨요.':
+    newPost.length?'새 엽서가 도착했어요.':box.letters.length===9?'아홉 개의 창가 불빛을 다 켰어요!':
+    '자리를 누르면 빵을 바꾸거나 내릴 수 있어요.');
+  shopDialog('showcase','빵집 쇼윈도','<div class="shopGrid"><div class="shopHero">'+
+    shelfCabinet(box.shelf)+shopNote(guide)+'</div><div class="shopInfo">'+hint+
+    shopPair(button('shelfBook','작품집','pineBook')+
+      button('postbox',label,'paperLink'+(newPost.length?' newMail':''),
+        'aria-label="손님 엽서첩 '+box.letters.length+'/9'+(newPost.length?', 안 읽은 엽서 '+newPost.length+'장':'')+'"'))+
+    control+'</div></div>',focus);
+}
+// Cards and display slots can outlive the gallery. Let the player pick
+// these individually without decoding dozens of designs at once.
+function pickNumber() {return 1+Math.ceil(profile.exhibit.kept.length/savedPlates);}
+function flipPicker(direction,focus='') {
+  const n=pickNumber();
+  if(n>1) chooseWork(choosing,focus,(pickPage+direction+n)%n);
+}
+function chooseWork(slot,focus='',page=0) {
+  if(!shopSlot(slot)) return;
+  if(!profile.icing.pages.length) return openWindow('windowBake','먼저 꾸민 빵을 트리 집에 배달해 주세요.');
+  choosing=slot;
+  const ids=profile.exhibit.shelf,here=windowWorks()[slot];
+  const count=pickNumber();
+  pickPage=limit(page,0,count-1);
+  const cut=(pickPage-1)*savedPlates;
+  const options=pickPage?[...profile.exhibit.kept].sort((a,b)=>b.no-a.no).slice(cut,cut+savedPlates):profile.icing.pages;
+  const pieces=options.map(p=>{
+    const at=ids.indexOf(p.no),kind=at===slot?'전시 중':at>=0?positions[at]+' 자리와 교대':p.no+'번째 배달';
+    const name=pieceName(p);
+    return button('setWork'+p.no,counterCanvas(p.no)+'<span>'+name+'</span><small>'+kind+'</small>',
+      'shelfPick'+(at===slot?' onShelf':''),
+      'aria-label="'+p.no+'번째 '+name+', '+(at===slot?'전시 중':at>=0?positions[at]+' 자리와 교대':'전시하기')+'"');
+  }).join('');
+  const current=here?shopPair(button('closer','크게 보기','pineBook')+button('takeOff','내리기','paperLink')):'';
+  const flip=count>1?'<div class="pickMenu">'+button('olderPage','이전','pineBook','aria-keyshortcuts="ArrowLeft"')+
+    '<span role="status">'+(pickPage?'보관 작품 '+pickPage+'/'+(count-1):'작품집')+'</span>'+
+    button('newerPage','다음','pineBook','aria-keyshortcuts="ArrowRight"')+'</div>':'';
+  shopDialog('chooseWork',positions[slot]+' 자리',shopNote('작품을 고르세요. 전시 중인 빵은 자리를 맞바꿔요.')+
+    current+flip+'<div class="shelfPicks">'+pieces+'</div>'+button('backShelf','쇼윈도로','secondary'),focus);
+}
+function showExhibitDetail() {
+  const p=windowWorks()[choosing];
+  if(!p) return openWindow();
+  shopDialog('shopDetail',positions[choosing]+' 자리','<div class="shopGrid"><div class="shopHero">'+setting(p.code)+'</div>'+
+    '<div class="shopInfo">'+echoGuest(p.guest,p.no+'번째 배달 · '+visitors[p.guest].name,guestWords(p))+
+    shopNote('작품집에서 빠진 뒤에도 전시를 유지해요.')+button('backPick','자리 고르기로','secondary')+'</div></div>','',p);
+}
+function placeWork(no) {
+  if(profile.exhibit.shelf.includes(no)) return openWindow('shelf'+profile.exhibit.shelf.indexOf(no));
+  const [p]=windowWorks([no]);
+  if(!p) return;
+  pendingWork=no;
+  shopDialog('placeWork','진열할 자리','<div class="shopGrid"><div class="shopHero">'+shelfCabinet(profile.exhibit.shelf,true)+
+    '</div><div class="shopInfo">'+shopNote('이 작품을 전시할 자리를 골라 주세요.')+
+    '<div class="placedWork">'+counterCanvas(no)+'<div><b>'+pieceName(p)+'</b><small>'+p.no+'번째 배달 · '+visitors[p.guest].name+
+    '</small></div></div>'+button('cancelPlace','작품으로 돌아가기','secondary')+'</div></div>');
+}
+function moveTo(id) {
+  const row=profile.exhibit.shelf.slice(),at=row.indexOf(id);
+  if(at===choosing) return openWindow('shelf'+choosing);
+  if(id&&at>=0) row[at]=row[choosing];
+  row[choosing]=id;
+  const msg=!id?'진열대에서 내렸어요.':at>=0?'전시 자리를 바꿨어요.':
+    shopReachable()?'전시했어요. 찾아온 손님을 맞이하세요.':'전시했어요. 빵집 앞에서 손님을 만나요.';
+  applyShelf(row,msg);
+}
+function applyShelf(row,message,sure=false) {
+  const linked=new Set(profile.exhibit.letters.flatMap(c=>c.ids));
+  const lost=windowWorks().filter(p=>p&&!row.includes(p.no)&&!linked.has(p.no)&&!profile.icing.pages.includes(p));
+  if(lost.length&&!sure) {
+    discardRow={row,message,previous:modal};
+    shopDialog('confirmRow','전시를 바꿀까요?',shopNote('아래 작품은 작품집과 엽서에 남아 있지 않아요. 내리면 다시 볼 수 없어요.')+
+      '<div class="lostArt">'+lost.map(p=>counterCanvas(p.no)).join('')+'</div>'+
+      shopPair(button('goBack','돌아가기','secondary')+button('confirmMove','바꾸기','paperLink')),'goBack');
+    return;
+  }
+  discardRow=null;
+  if(!changeWindow(row)) return;
+  cue(26);
+  openWindow(shopSlot(choosing)?'shelf'+choosing:'',message);
+}
+function postbox(focus='') {
+  const box=profile.exhibit;
+  const tiles=postcards.map((card,i)=>{
+    const letter=received(i),chosen=box.aim===i;
+    const badge=letter?letter.open?'': '새 글':chosen?'안내 중':'';
+    const title=letter?card.name:visitors[i].name;
+    const mark=letter?printMarkup(i):motif(100+i,'guestFace');
+    const status=letter?(letter.open?'엽서 읽기':'새 엽서'):chosen?'안내 중':'힌트 보기';
+    return button('note'+i,mark+'<span>'+title+'</span>'+(badge?'<b>'+badge+'</b>':!letter?'<small>힌트</small>':''),
+      'noteTile'+(letter?' signed':'')+(chosen?' wanted':''),'aria-label="'+visitors[i].name+' · '+card.name+' · '+status+'"');
+  }).join('');
+  shopDialog('postbox','손님 엽서첩',shopNote('<b>'+box.letters.length+' / 9</b>　'+
+    (box.letters.length===9?'쇼윈도의 불빛을 모두 켰어요!':'손님을 누르면 전시 힌트를 볼 수 있어요.'))+
+    '<div class="mailRack">'+tiles+'</div>'+button('backShelf','쇼윈도로','secondary'),focus);
+}
+function readLetter(i) {
+  if(!indexCard(i)) return;
+  reading=i;
+  const card=postcards[i],letter=received(i),person=visitors[i].name;
+  if(letter&&!letter.open) {
+    letter.open=true;save();refreshHud();dirty=true;
+  }
+  const show=!!letter,row=show?windowWorks(letter.ids):windowWorks();
+  const almost=qualifies(i,row),aim=profile.exhibit.aim===i;
+  const caption=show?'보낸 이 · '+person:person+'의 전시 힌트';
+  const names=row.map((p,j)=>p?positions[j]+' '+p.no+'번째 '+pieceName(p):'').filter(Boolean).join(', ');
+  const pic=show?'<div class="airmail" role="img" aria-label="엽서를 받은 전시, '+names+'">'+printMarkup(i,true)+'</div>':
+    '<div class="clueStamp" style="--tone:'+card.color+'">'+motif(100+i,'guestFace')+'<b>'+person+'</b></div>';
+  const info=show?'<div class="handLetter"><b>'+caption+'</b><p>'+card.text+'</p></div>':
+    '<div class="handLetter"><b>'+caption+'</b><p>'+card.hint+'</p></div>';
+  const same=show&&letter.ids.every((v,j)=>v===profile.exhibit.shelf[j]);
+  const guide=show?(same?'지금 빵집에 전시된 조합이에요.':card.hint):
+    almost?'이 전시라면 손님이 찾아올 거예요!':aim?'쇼윈도에 이 힌트를 표시 중이에요.':'힌트를 켜면 조합이 맞을 때 이 손님부터 와요.';
+  const act=show?(same?button('backShelf','쇼윈도 보기'):button('recall','다시 전시')):button('aimFor',aim?'힌트 끄기':'힌트 켜기');
+  shopDialog('postcard',card.name,'<div class="shopGrid"><div class="shopHero">'+pic+'</div><div class="shopInfo">'+
+    info+shopNote(guide)+shopPair(button('postbox','엽서첩','secondary')+act)+'</div></div>');
+}
+function returnShelf() {
+  if(modal==='shopDetail') {chooseWork(choosing,'closer',pickPage);return true;}
+  if(modal==='chooseWork') {openWindow('shelf'+choosing);return true;}
+  if(modal==='placeWork') {
+    const [p]=windowWorks([pendingWork]);if(p) signedPage(p);else openWindow();
+    return true;
+  }
+  if(modal==='confirmRow'&&discardRow) {
+    const prev=discardRow.previous;discardRow=null;
+    if(prev==='postcard') readLetter(reading);
+    else if(prev==='placeWork') placeWork(pendingWork);
+    else chooseWork(choosing,'',pickPage);
+    return true;
+  }
+  if(modal==='postcard') {postbox('note'+reading);return true;}
+  if(modal==='postbox') {openWindow('postbox');return true;}
+  if(studio) {patternBook(true);focusCraft('shop');return true;}
+  return false;
+}
+function shopCommand(cmd) {
+  if(cmd==='backStreet'||cmd==='shopWay') {
+    if(cmd==='shopWay') return showWay();
+    studio=null;closePanel();return;
+  }
+  if(cmd==='windowBake') {
+    if(profile.carry) {
+      if(!studio) {closePanel(0);enterWorkshop();} else worktop();
+    } else go(total()?OVEN:0);
+    return;
+  }
+  if(cmd==='shelfBook') {patternBook(true);focusCraft('myPages');return;}
+  if(cmd==='backShelf'&&modal==='postcard') return openWindow();
+  if(cmd==='backShelf'||cmd==='cancelPlace'||cmd==='goBack'||cmd==='backPick') returnShelf();
+  else if(cmd==='pickFirst') chooseWork(0);
+  else if(cmd.startsWith('shelf')&&shopSlot(Number(cmd.slice(5)))) {
+    const idx=Number(cmd.slice(5));
+    if(modal==='placeWork') {choosing=idx;moveTo(pendingWork);}
+    else chooseWork(idx);
+  } else if(cmd==='takeOff') moveTo(0);
+  else if(cmd==='olderPage'||cmd==='newerPage') flipPicker(cmd==='olderPage'?-1:1,cmd);
+  else if(cmd==='closer') showExhibitDetail();
+  else if(cmd==='confirmMove'&&discardRow) applyShelf(discardRow.row,discardRow.message,true);
+  else if(cmd.startsWith('setWork')) moveTo(Number(cmd.slice(7)));
+  else if(cmd==='postbox') postbox(modal==='postcard'?'note'+reading:'');
+  else if(cmd.startsWith('note')) readLetter(Number(cmd.slice(4)));
+  else if(cmd==='aimFor') {
+    profile.exhibit.aim=profile.exhibit.aim===reading?-1:reading;
+    routeGuest=null;save();openWindow();
+  } else if(cmd==='recall') {
+    const letter=received(reading);
+    if(letter) {choosing=-1;applyShelf(letter.ids,'엽서 속 빵을 그대로 전시했어요.');}
+  } else if(cmd==='newNote') {
+    const note=unread()[0];
+    if(note) readLetter(note.i);
+  } else if(cmd==='greet') {
+    const i=windowGuess();
+    if(visitNow(i)) {routeGuest=null;readLetter(i);}
+  }
+}
+function shopShortcut(e) {
+  if(e.metaKey||e.ctrlKey||e.altKey||mode!=='walk') return false;
+  if(e.code==='KeyV'&&(!modal||['patterns','bag','memory','map'].includes(modal))) {
+    e.preventDefault();
+    if(!e.repeat) {cue(2);openWindow();}
+    return true;
+  }
+  const key=counterKeys.indexOf(e.code);
+  if(key>=0&&['showcase','placeWork'].includes(modal)) {
+    e.preventDefault();
+    if(!e.repeat) shopCommand('shelf'+key);
+    return true;
+  }
+  if(modal==='chooseWork'&&pickNumber()>1&&['ArrowLeft','ArrowRight'].includes(e.code)) {
+    e.preventDefault();
+    if(!e.repeat) flipPicker(e.code==='ArrowLeft'?-1:1);
+    return true;
+  }
+  if(modal==='postcard'&&['ArrowLeft','ArrowRight'].includes(e.code)) {
+    e.preventDefault();
+    if(!e.repeat) readLetter((reading+(e.code==='ArrowLeft'?8:1))%9);
+    return true;
+  }
+  return false;
+}
+
 function fresh() {
   const s={picnic:cleanPicnic(null,0),scoops:0,post:cleanPost(null,0),bag:[0,0,0,0,0,0],found:[],deliveries:0,stars:0,carry:null,nextButter:0,spot:0,visited:1,starSeen:false,x:0,z:3.26};
   s.snacks=cleanSnacks(s,null);
   s.hunt=cleanHunt(null);
   s.icing=cleanIcing(s,null);
+  s.exhibit=cleanExhibit(s,null);
   return s;
 }
 function restore() {
@@ -5326,6 +6350,7 @@ function restore() {
   s.snacks=cleanSnacks(s,s.snacks);
   s.hunt=cleanHunt(s.hunt);
   s.icing=cleanIcing(s,s.icing);
+  s.exhibit=cleanExhibit(s,s.exhibit);
   s.scoops=Number.isSafeInteger(s.scoops)?limit(s.scoops,0,scoopLimit):0;
   return s;
 }
@@ -5420,9 +6445,10 @@ function walk(dt) {
     discover();
   }
   walkParty(dt);
+  walkPast(dt);
   const value=nearest();
   if(value!==near) {near=value;refreshHud();}
-  else if((value<0&&waitingFriend!==closestFriend())||
+  else if(nearDisplay!==byWindow()||(value<0&&waitingFriend!==closestFriend())||
       (hunting()&&fieldContact!==fieldAction(value,waitingFriend))) updateAction();
   if(hunting()) refreshSignal();
 }
@@ -6058,8 +7084,10 @@ function updatePins() {
   }
   const extra=profile.carry?badgeRadius()*2.1+6:0, size=unit*actorScale();
   const taken=[{l:cx-size*.395,r:cx+size*.395,t:cy-size*1.16-extra,b:cy+size*.09},...hudBounds.boxes];
+  protectDisplay(taken);
   positionToast(taken);
   positionAction(taken);
+  windowBubble(taken);
   const target=guideTarget(),order=new Set([target,selected,near,5,6,7,0,1,2,3,4]);
   for(const i of order) {
     if(i<0) continue;
@@ -6128,6 +7156,7 @@ function updateAction() {
   const el=$('interact');
   waitingFriend=near<0?closestFriend():-1;
   fieldContact=fieldAction(near,waitingFriend);
+  nearDisplay=byWindow();
   el.hidden=fieldContact<0&&waitingFriend<0&&(near<0||!active(near));
   actionWidth=0;
   if(fieldContact>=0) {trailActionButton(el);return;}
@@ -6138,6 +7167,7 @@ function updateAction() {
     hydrate(el);
     return;
   }
+  if(el.hidden&&nearDisplay) {el.hidden=false;shopAction(el);return;}
   if(el.hidden) return;
   const text=near===TREE?(profile.carry?'빵 배달하기':profile.deliveries?'주문 편지':'트리 집 보기'):
     near===OVEN?(profile.carry?'배달할 빵':'오븐 열기'):names[near]+(extraScoop(near)?' 2개 담기':' 담기');
@@ -6178,13 +7208,13 @@ function positionAction(taken) {
 function overlaps(r,q) {return r.l<q.r&&r.r>q.l&&r.t<q.b&&r.b>q.t;}
 function drawCompass(t) {
   if(hunting()) return paintTrail(t);
-  const i=guideTarget();
-  if(i<0||i===near||!active(i)) return;
-  const p=pointerLocation(i);
+  const i=selected===SHOP_GUIDE?SHOP_GUIDE:guideTarget();
+  if(i===SHOP_GUIDE?shopReachable():i<0||i===near||!active(i)) return;
+  const p=i===SHOP_GUIDE?doorstep:pointerLocation(i);
   const [cx,cy]=project(player.x,player.z);
   const [x,y]=project(p.x,p.z);
   const angle=Math.atan2(y-cy,x-cx),dx=Math.cos(angle),dy=Math.sin(angle);
-  if(!known(i)&&distance(player,p)<1.3) return;
+  if(i!==SHOP_GUIDE&&!known(i)&&distance(player,p)<1.3) return;
   const size=camera.unit*actorScale();
   const offset=(dy<0?-dy*(size*.76+(profile.carry?badgeRadius()*2:0)):0)+size*.35+19;
   const pulse=reduceMotion.matches?0:Math.sin(t*4)*2.8;
@@ -6267,7 +7297,8 @@ function show(name,title,body,closable=true,template='',artwork=null) {
   else if(name==='oven') {cue(25);warmSound(29);warmSound(30);}
   else if(['bag','help','reset','carry'].includes(name)) cue(2);
   panel.dataset.card=name;
-  panel.toggleAttribute('data-craft',craftCards.includes(name));
+  panel.toggleAttribute('data-craft',craftCards.includes(name)||shopCards.includes(name));
+  panel.toggleAttribute('data-shop',shopCards.includes(name));
   if(name!=='hunt') delete panel.dataset.phase;
   if(template) {
     panel.dataset.template=template;
@@ -6280,20 +7311,23 @@ function show(name,title,body,closable=true,template='',artwork=null) {
   const description={hunt:'clueText',snow:'sweepHow',sprinkle:'dustText',
     icing:'penHelp',finished:'foreword',patterns:'collectionHint',memory:'reply',thanks:'reply'}[name];
   if(description) panel.setAttribute('aria-describedby',description);
+  if(shopCards.includes(name)) panel.setAttribute('aria-describedby','shopGuide');
   panel.innerHTML=(closable?button('close',sketch('cross'),'close','aria-label="닫기"'):'')+
     '<h2 id="heading" tabindex="-1">'+title+'</h2>'+body;
   hydrate(panel);
   fillMotifs(panel);
+  if(shopCards.includes(name)) fillCounter();
   bindDesign(panel,artwork||(['bag','carry','sprinkle'].includes(name)?currentDesign():null));
   if(!panel.open) panel.showModal();
   // Focus the start of the guest list. On mobile WebKit, focusing a button
   // below the fold can still scroll the dialog after preventScroll.
-  const first=craftCards.includes(name)||['picnic','snack','hunt','snow','sprinkle'].includes(name)?$('heading'):panel.querySelector('.primary:not(:disabled)')||$('heading');
+  const first=craftCards.includes(name)||shopCards.includes(name)||['picnic','snack','hunt','snow','sprinkle'].includes(name)?$('heading'):panel.querySelector('.primary:not(:disabled)')||$('heading');
   first.focus({preventScroll:true});
   panel.scrollTop=0;
   for(const item of panel.querySelectorAll('canvas[data-food]')) poseViewer(item);
 }
 function closePanel(sound=modal==='pause'?5:3) {
+  if(shopCards.includes(modal)&&returnShelf()) return;
   if(craftCards.includes(modal)&&leaveCraft()) return;
   if(modal==='snow') save();
   if(modal==='baking') return;
@@ -6327,6 +7361,11 @@ function targetStation() {
   return total()?OVEN:-1;
 }
 function followGoal() {
+  if(selected===SHOP_GUIDE) {
+    if(shopReachable()) visitCounter();
+    else say('오븐을 돌아 북동쪽 고양이 빵집으로 가요.');
+    return;
+  }
   const i=guideTarget();
   if(i===near&&near>=0) handleAction();
   else if(i>=0) say(locationHint(i));
@@ -6343,7 +7382,7 @@ function beginIntro(replay=false) {
   }
 }
 function guideTarget() {
-  if(hunting()) return -1;
+  if(hunting()||selected===SHOP_GUIDE) return -1;
   if(selected>=0) return selected;
   if(watch||profile.carry) return targetStation();
   if(tutorial) return total()?OVEN:0;
@@ -6353,6 +7392,7 @@ function refreshGuide() {
   $('objective').toggleAttribute('data-hunt',hunting());
   if(hunting()) return trailGuide();
   $('next').removeAttribute('data-strength');
+  if(selected===SHOP_GUIDE) return windowHint();
   const target=guideTarget();
   const intro=tutorial&&selected<0;
   $('lesson').hidden=!intro;
@@ -6401,7 +7441,9 @@ function refreshHud() {
   $('bagCount').innerHTML=numberTag(sum);
   if(profile.scoops) $('satchel').dataset.scoops=profile.scoops;
   else delete $('satchel').dataset.scoops;
+  $('satchel').toggleAttribute('data-postcard',!!unread().length);
   $('satchel').setAttribute('aria-label','재료 가방 열기, 재료 '+sum+'개'+
+    (unread().length?', 새 엽서 '+unread().length+'장':'')+
     (profile.scoops?', 두 배 담기 '+profile.scoops+'회':'')+(profile.carry?', '+getRecipe(profile.carry.code).name+' 배달 중':''));
   refreshGuide();
   const target=guideTarget();
@@ -6447,6 +7489,7 @@ function handleAction() {
   if(contact>=0) inspectTrail(contact);
   else if(i>=0) interact(i);
   else if(friend>=0) joinPicnic(friend);
+  else if(byWindow()) visitCounter();
   else say('재료나 건물 옆으로 조금 더 다가가세요.');
 }
 function initHud() {
@@ -6464,7 +7507,7 @@ function initHud() {
   $('untrack').onclick=()=>{
     cue(3);
     if(hunting()) putAwayTrail();
-    else if(selected>=0) selected=-1;
+    else if(selected>=0||selected===SHOP_GUIDE) selected=-1;
     else if(watch) watch=null;
     else {profile.post.guided=false;save();}
     stop();refreshHud();$('scene').focus({preventScroll:true});
@@ -6496,6 +7539,8 @@ function help() {
     row('flat_oven','오븐에 재료 1~3개를 넣어요. 같은 재료를 여러 번 넣어도 돼요.')+
     row('flat_milk','굽는 중 금빛 칸에서 불을 줄이면 다음 일반 재료를 두 개 담아요. 세 번까지 모을 수 있어요. 놓쳐도 빵과 별은 그대로예요.')+
     row('B02','완성한 빵은 가방 속 공방이나 C로 꾸며요. 크림을 그리거나 장식을 찍고 트리 집에 전하면 손님에게 도안을 받아요. 가방에서 도안첩과 작품집도 열 수 있어요.')+
+    row('flat_kiosk','가방의 도안첩에서 쇼윈도를 열거나 V를 누르세요. 꾸며서 배달한 빵을 세 자리까지 전시해요. 1~3으로 자리도 고를 수 있어요.')+
+    row('flat_mail','오븐 북동쪽 빵집 앞에 서면 손님이 엽서를 두고 가요. 기다리지 않고 맞이하려면 쇼윈도에서 맞이하기를 누르세요. 엽서첩에서 전시 힌트를 보고 좌우 키로 넘겨요.')+
     row('B17','공방에서는 1~6으로 도구를 고르고 방향키로 움직여요. 스페이스를 누른 채 그리거나 Enter로 찍어요. 한 번 되돌리려면 Ctrl + Z를 눌러요.')+
     row('B06','왼쪽 아래 레시피북에서 빵을 고르면 다음 재료 쪽을 화살표가 가리켜요. 처음에는 근처를 둘러보세요.')+
     row('butter','별빛 버터는 꽝을 막고 히든 빵을 열어요. 획득 후 '+(butterDelay()===1?'한':'두')+' 번 배달하면 다시 나타나요.')+
@@ -6580,12 +7625,14 @@ function pause() {
 }
 function resetPrompt() {
   show('reset','처음부터 다시 할까요?',
-    '<p>배달 기록과 도감, 가방, 주문과 우표, 두 배 담기, 소풍, 간식 퍼즐, 보물찾기, 도안과 작품이 모두 초기화돼요.</p>'+
+    '<p>배달 기록과 도감, 가방, 주문과 우표, 두 배 담기, 소풍, 간식 퍼즐, 보물찾기, 도안과 작품, 쇼윈도와 엽서가 모두 초기화돼요.</p>'+
     button('close','기록 유지하기')+button('restart','기록을 지우고 다시 시작','textlink'));
 }
 function openMap() {
   let spots='';
   const recommend=guideTarget();
+  spots+=button('toShop',pic('flat_kiosk')+'빵집','mapspot shopMap'+(selected===SHOP_GUIDE?' recommended':''),
+    'aria-label="빵집 쇼윈도, 오븐 북동쪽 '+(shopReachable()?'보기':'길 안내')+'"');
   places.forEach((p,i)=>{
     if(!active(i)) return;
     const title=(names[i]||p.name)+(known(i)?'':' ?');
@@ -6651,6 +7698,7 @@ function paintMap() {
   const buttons=[...panel.querySelectorAll('[data-place]')];
   buttons.sort((a,b)=>Number(a.classList.contains('gold'))-Number(b.classList.contains('gold')));
   for(const el of buttons) mark(el,pointerLocation(Number(el.dataset.place)));
+  mark(panel.querySelector('.shopMap'),shop);
   mark(panel.querySelector('.mew'),player,true);
 }
 let section='B',bookScroll=0,bookFocus='';
@@ -7002,7 +8050,10 @@ function deliveryPanel(code,reward,completedIntro=false,payment=0,bonus=0,sweet=
   show('delivered',title,scene+info+
     cardActions(button('celebrate','계속하기','primary',bonus?'data-hosted':''),next),true,festival?'U09':'U08',artwork);
 }
-panel.oncancel=e=>{e.preventDefault();closePanel();};
+// Back buttons on phones can request a native close without a key event.
+// If the browser already committed to closing, navigate once it is closed.
+panel.oncancel=e=>{if(e.cancelable) {e.preventDefault();closePanel();}};
+panel.onclose=()=>{if(!panel.open&&modal) closePanel();};
 panel.addEventListener('click',e=>{
   // Wait for the completed tap before closing. Do not send it to the village underneath.
   if(['bag','map','oven','book','letters','supplies'].includes(modal) && e.target===panel) {
@@ -7016,6 +8067,10 @@ panel.addEventListener('click',e=>{
   if(!cmd||modal==='baking') return;
   if(cmd==='practice') {openPractice();return;}
   if(cmd==='close') closePanel();
+  else if(cmd==='shop') {cue(2);openWindow();}
+  else if(cmd==='toShop'&&modal==='map') {if(shopReachable()) visitCounter();else showWay();}
+  else if(cmd.startsWith('hang')&&modal==='memory') {cue(2);placeWork(Number(cmd.slice(4)));}
+  else if(shopCards.includes(modal)) {if(!['greet','shopWay','backStreet'].includes(cmd)) cue(26);shopCommand(cmd);}
   else if(cmd==='decorate') enterWorkshop();
   else if(craftCards.includes(modal)&&cmd!=='go7') craftCommand(cmd);
   else if(cmd==='help') help();
@@ -7067,7 +8122,8 @@ panel.addEventListener('click',e=>{
   else if(cmd==='celebrate') {
     const invited=control.hasAttribute('data-hosted');
     closePanel(2);burst();
-    if(profile.deliveries===2&&!profile.hunt.seen) say('지도에서 보물찾기를 열어 눈꽃 설탕을 찾아보세요!',3.4);
+    if(profile.icing.count===1&&profile.icing.pages[0]?.no===profile.deliveries&&!profile.exhibit.shelf.some(Boolean)) say('가방의 도안첩에서 첫 빵을 전시해 보세요!',3.2);
+    else if(profile.deliveries===2&&!profile.hunt.seen) say('지도에서 보물찾기를 열어 눈꽃 설탕을 찾아보세요!',3.4);
     else if(profile.deliveries===snackStart) say('가방에서 간식 퍼즐을 열어 보세요.',3);
     else if(invited&&friendsHome()===7) say('소풍 완료! 이제 빵 한 번에 별빛 버터가 돌아와요.',3.6);
     else if(invited) say('가방에 눈냥이의 간식 퍼즐이 열렸어요!',3);
@@ -7110,6 +8166,7 @@ function anchor() {
   fx.setTransform(dpr,0,0,dpr,0,0);
 }
 function resizeAll() {
+  $('shopLine').dataset.phrase='';
   toastSpot=null;
   dirty=true;viewSize();
   if(mode==='home') resizeTitle();
@@ -7122,6 +8179,7 @@ function saveFresh() {
   Object.assign(player,{x:0,z:3.26,rot:0,moving:false,speed:0,gait:0,joy:0,step:0,rest:0});
   notices.length=confetti.length=0;
   resetParty();save();
+  routeGuest=displayFrame=null;
 }
 function home() {
   if(mode==='walk') save();
@@ -7134,6 +8192,7 @@ function home() {
 }
 function start() {
   if(!ready) return;
+  routeGuest=null;
   mode='walk';stop();lastThumb=null;selected=-1;updateButter();
   const x=Number.isFinite(profile.x)?profile.x:0,z=Number.isFinite(profile.z)?profile.z:3.26;
   Object.assign(player,constrain(x,z));resetParty();
@@ -7187,10 +8246,17 @@ function connectControls(canvas) {
   };
 }
 onkeydown=e=>{
-  if(craftShortcut(e)||e.metaKey||e.altKey||e.ctrlKey) return;
+  if(shopShortcut(e)||craftShortcut(e)||e.metaKey||e.altKey||e.ctrlKey) return;
   if(modal) {
+    // Handle Escape once per press. Repeated native cancel events may
+    // forcibly dismiss the dialog after we have drawn its parent page.
+    if(e.code==='Escape'&&!e.isComposing) {
+      e.preventDefault();
+      if(!e.repeat) closePanel();
+      return;
+    }
     // A held key must not activate the freshly focused result action.
-    if(['result','sprinkle','snow','hunt','delivered',...craftCards].includes(modal)&&e.repeat&&['Space','Enter','NumpadEnter'].includes(e.code)) {
+    if(['result','sprinkle','snow','hunt','delivered',...craftCards,...shopCards].includes(modal)&&e.repeat&&['Space','Enter','NumpadEnter'].includes(e.code)) {
       e.preventDefault();return;
     }
     if(hotOven()&&['Space','Enter','NumpadEnter','KeyE'].includes(e.code)&&
@@ -7297,6 +8363,8 @@ function fallback() {
   old.replaceWith(copy);
   connectControls(copy);
   renderWorld=flatRenderer(copy,terrain);
+  displayFrame=null;routeGuest=null;
+  if(shopCards.includes(modal)) fillCounter();
   if(panel.open) hydrate(panel);
   sizeVillage();dirty=true;
 }
