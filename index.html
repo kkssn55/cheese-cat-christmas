@@ -1283,6 +1283,89 @@ dialog .ingredient {color:#663721}
 @media (max-width:336px) and (min-height:485px) {
   #panel[data-card=oven] #mixHint,#panel[data-card=oven] #mixHint strong {line-height:1.36}
 }
+/* The marker and target are measured against the same track width. */
+#panel:is([data-card=baking],[data-card=practice]) {
+  width:min(92vw,370px);padding:22px 22px 26px;
+  background:linear-gradient(180deg,#fff6df,#fffaf0 50%,#fff1d8);
+}
+#panel:is([data-card=baking],[data-card=practice]) h2 {
+  color:#8a3425;font-size:clamp(18px,6vw,24px);margin:0 0 7px;word-break:keep-all;
+}
+.warmOven {position:relative;isolation:isolate}
+.warmOven::after {
+  content:"";position:absolute;bottom:3%;left:22%;width:56%;border-radius:50%;height:16%;z-index:-1;
+  background:radial-gradient(ellipse,#c8713045,transparent 72%);
+}
+#panel .warmOven img {
+  width:clamp(86px,23vh,162px);height:clamp(86px,23vh,162px);object-fit:contain;
+  filter:drop-shadow(0 -2px 11px #f8ba4c55);
+}
+#heatRail {
+  position:relative;margin:17px 9px 15px;height:26px;box-sizing:border-box;
+  border:3px solid #894c2e;border-radius:18px;
+  box-shadow:inset 0 2px 1px #99503340,0 2px 0 #fff8eb,0 3px 0 #bf7c4499;
+  background:repeating-linear-gradient(90deg,#a0623450 0 2px,transparent 2px 10%) center bottom/100% 35% no-repeat,#f0cf9e;
+}
+.sweetSpot {
+  position:absolute;inset-block:-3px;display:grid;place-items:center;
+  background:linear-gradient(#fff380,#ffb524 80%);border:2px solid #a85b19;border-radius:7px;
+  box-shadow:inset 0 0 0 2px #fff0a6;
+}
+.sweetSpot .star {width:24px;margin-top:-1px;filter:drop-shadow(0 1px 1px #fffbbe)}
+.needle {
+  position:absolute;left:var(--needle,0%);top:50%;translate:-50% -50%;height:38px;width:9px;
+  background:#c73232;border:2px solid #672d22;border-radius:7px;
+  box-shadow:0 0 0 2px #fffaeb,1px 3px 2px #95341999;
+}
+.needle:before {
+  content:"";position:absolute;left:50%;top:-5px;translate:-50% 0;width:12px;height:10px;
+  background:#ff5948;border:2px solid #732e22;border-radius:50%;
+}
+.steady .needle {display:none}
+.firebox:is([data-stage=now],[data-stage=hit]) .sweetSpot {box-shadow:inset 0 0 0 2px #fffbc3,0 0 0 3px #28714a}
+#heatNotes {margin:auto;line-height:1.55;word-break:keep-all;letter-spacing:-.04em}
+#heatCall,#heatTip {display:block}
+#panel #heatCall {color:#753323;font-size:clamp(15px,4.4vw,18px)}
+#panel #heatTip {font-size:clamp(13px,3.6vw,15px);color:#7e5030}
+#panel #temper {
+  width:min(94%,246px);height:54px;font-size:20px;margin-top:13px;min-width:0;
+  touch-action:manipulation;
+}
+#panel .firebox:is([data-stage=now],[data-stage=hit]) #temper {
+  background:#24654b;color:white;border-color:#63351e;box-shadow:0 4px #194c38,inset 0 0 0 2px #fff5c5;
+  text-shadow:0 1px #143625;
+}
+#panel .firebox[data-stage=miss] #temper {
+  background:#fae6be;color:#76391b;box-shadow:none;border:2px dashed #9f6045;text-shadow:none;
+}
+#panel #temper[aria-disabled=true] {cursor:default;filter:none;transform:none}
+#panel[data-card=practice] .textlink {height:44px;margin-top:9px}
+#panel .scoopNote {color:#1b6945;font-size:14px;margin:6px 0;line-height:1.38;font-weight:800}
+#satchel[data-scoops]::after {
+  content:"+1";position:absolute;left:-3px;bottom:-2px;box-sizing:border-box;
+  display:grid;place-items:center;width:25px;height:21px;border-radius:10px;color:#fff;
+  background:#236142;border:2px solid #fff5d3;font-size:13px;font-weight:900;
+}
+#interact[data-double] {background:#17563a;color:#fff9d2}
+@media(max-height:485px) {
+  #panel:is([data-card=baking],[data-card=practice]) {padding:13px 18px 16px;width:min(96%,534px)}
+  #panel:is([data-card=baking],[data-card=practice]) h2 {font-size:19px;min-height:28px;margin-bottom:0}
+  #panel .warmOven {display:none}
+  #panel #temper {height:46px;font-size:17px;margin-top:8px}
+  #heatRail {margin:14px auto 12px;width:min(92%,310px);height:23px}
+  #panel #heatNotes {line-height:1.37}
+  #panel #heatCall {font-size:16px}
+  #panel #heatTip {font-size:13px}
+  #panel[data-card=practice] .textlink {height:40px;margin-top:6px}
+  #panel[data-card=bag] .scoopNote {margin:2px 0;font-size:13px}
+}
+@media(max-width:330px) {
+  #panel:is([data-card=baking],[data-card=practice]) {padding-inline:12px}
+  #panel #heatTip {font-size:12px}
+  #panel #temper {font-size:18px}
+}
+@media(prefers-reduced-motion:reduce) {.warmOven .baking {animation:none}}
+#panel[data-card=bag]:has(#cargo):not(:has(.mailLink)) h2 {min-height:28px;margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -2196,7 +2279,7 @@ function trade(i) {
   if(!again.disabled) again.focus({preventScroll:true});
 }
 function fresh() {
-  return {post:cleanPost(null,0),bag:[0,0,0,0,0,0],found:[],deliveries:0,stars:0,carry:null,nextButter:0,spot:0,visited:1,starSeen:false,x:0,z:3.26};
+  return {scoops:0,post:cleanPost(null,0),bag:[0,0,0,0,0,0],found:[],deliveries:0,stars:0,carry:null,nextButter:0,spot:0,visited:1,starSeen:false,x:0,z:3.26};
 }
 function restore() {
   let s;
@@ -2221,6 +2304,7 @@ function restore() {
   s.visited=1|(s.visited&30);s.starSeen=s.starSeen===true;
   s.nextButter=Math.min(s.nextButter,s.deliveries+2);
   s.post=cleanPost(s.post,s.deliveries);
+  s.scoops=Number.isSafeInteger(s.scoops)?limit(s.scoops,0,scoopLimit):0;
   return s;
 }
 function save() {
@@ -2328,9 +2412,11 @@ function interact(i) {
     return;
   }
   if(i<5 && profile.bag[i]>=9) {cue(10);return say(names[i]+' 재료가 가방에 가득 찼어요.');}
-  profile.bag[i]++;
+  const amount=extraScoop(i)?2:1;
+  if(amount===2) profile.scoops--;
+  profile.bag[i]+=amount;
   if(i<BUTTER) profile.visited|=1<<i;
-  $('picked').textContent=names[i]+' 한 개 획득, 가방에 '+profile.bag[i]+'개';
+  $('picked').textContent=names[i]+(amount===2?' 두 개':' 한 개')+' 획득, 가방에 '+profile.bag[i]+'개';
   if(i===BUTTER) {
     profile.starSeen=false;profile.spot++; profile.nextButter=profile.deliveries+2;
     updateButter();
@@ -2338,9 +2424,10 @@ function interact(i) {
   near=nearest();save();refreshHud();
   celebratePickup(i);
   player.joy=.65;
-  notices.push({x:player.x,z:player.z,label:names[i]+' +1',item:icons[i],time:clock});
+  notices.push({x:player.x,z:player.z,label:names[i]+' +'+amount,item:icons[i],time:clock});
   if(i===BUTTER) silence('butter');
   cue(18+i,'pickup');
+  if(amount===2) say('두 배 담기! '+names[i]+' 두 개를 담았어요.');
   if(i===BUTTER) say('별빛 버터 획득! 꽝을 막고 히든 빵을 만들어요.');
 }
 function bake() {
@@ -2970,7 +3057,8 @@ function updateAction() {
   actionWidth=0;
   if(el.hidden) return;
   const text=near===TREE?(profile.carry?'빵 배달하기':profile.deliveries?'주문 편지':'트리 집 보기'):
-    near===OVEN?(profile.carry?'배달할 빵':'오븐 열기'):names[near]+' 담기';
+    near===OVEN?(profile.carry?'배달할 빵':'오븐 열기'):names[near]+(extraScoop(near)?' 2개 담기':' 담기');
+  el.toggleAttribute('data-double',extraScoop(near));
   if(el.dataset.near===String(near)&&el.textContent===text) return;
   el.dataset.near=near;
   el.innerHTML=pic(imageIcons[near])+'<span>'+text+'</span>';
@@ -3075,6 +3163,7 @@ function show(name,title,body,closable=true,template='') {
     returnFocus=opener?.closest('nav')?opener:null;
   }
   const previous=modal;
+  if(name!=='practice') rehearsal=null;
   modal=name;
   villageSound();
   if(name==='pause') {hush();cue(4);}
@@ -3107,6 +3196,7 @@ function show(name,title,body,closable=true,template='') {
 }
 function closePanel(sound=modal==='pause'?5:3) {
   if(modal==='baking') return;
+  rehearsal=null;
   const focus=modal==='bag'?$('satchel'):returnFocus;
   returnFocus=null;
   modal='';panel.close();
@@ -3200,7 +3290,10 @@ function refreshHud() {
   const sum=total()+profile.bag[BUTTER];
   $('bagCount').hidden=!sum;
   $('bagCount').innerHTML=numberTag(sum);
-  $('satchel').setAttribute('aria-label','재료 가방 열기, 재료 '+sum+'개'+(profile.carry?', '+getRecipe(profile.carry.code).name+' 배달 중':''));
+  if(profile.scoops) $('satchel').dataset.scoops=profile.scoops;
+  else delete $('satchel').dataset.scoops;
+  $('satchel').setAttribute('aria-label','재료 가방 열기, 재료 '+sum+'개'+
+    (profile.scoops?', 두 배 담기 '+profile.scoops+'회':'')+(profile.carry?', '+getRecipe(profile.carry.code).name+' 배달 중':''));
   refreshGuide();
   const target=guideTarget();
   for(let i=0;i<8;i++) {
@@ -3231,7 +3324,8 @@ function openBag() {
   }).join('');
   const note=profile.bag[BUTTER]?'별빛 버터를 넣으면 꽝을 피할 수 있어요.':hasButter()?
     '금빛 별을 찾으면 별빛 버터를 얻어요.':'빵을 '+(profile.nextButter-profile.deliveries)+'번 더 배달하면 별빛 버터가 나타나요.';
-  show('bag','재료 가방',cargo+mailButton()+
+  const extra=profile.scoops?'<p class="scoopNote">두 배 담기 '+profile.scoops+'회 · 7개 이하인 일반 재료만</p>':'';
+  show('bag','재료 가방',cargo+mailButton()+extra+
     '<div id="bag">'+list+'</div><p class="note">'+note+'</p>'+
     (total()&&!carried?button('go6','오븐 길 안내'):''));
 }
@@ -3285,11 +3379,12 @@ function help() {
     row('idle','길을 드래그하거나 방향키 · WASD로 걸어요. 손을 떼면 바로 멈춰요.')+
     row('milkIcon','가까이 가면 손 옆에 버튼이 떠요. 버튼이나 E · 스페이스로 재료를 담고 오븐을 열어요.')+
     row('flat_oven','오븐에 재료 1~3개를 넣어요. 같은 재료를 여러 번 넣어도 돼요.')+
+    row('flat_milk','굽는 중 금빛 칸에서 불을 줄이면 다음 일반 재료를 두 개 담아요. 세 번까지 모을 수 있어요. 놓쳐도 빵과 별은 그대로예요.')+
     row('B06','왼쪽 아래 레시피북에서 빵을 고르면 다음 재료 쪽을 화살표가 가리켜요. 처음에는 근처를 둘러보세요.')+
     row('butter','별빛 버터는 꽝을 막고 히든 빵을 열어요. 획득 후 두 번 배달하면 다시 나타나요.')+
     row('tree','빵을 다섯 번 배달해 트리 집에 불을 밝혀요. 이후에도 계속 만들 수 있어요.')+
     row('flat_mail','첫 배달 뒤 가방에서 주문 편지를 골라요. 요청한 재료가 든 빵을 전하면 우표를 받아요. 두 장으로 이미 찾은 일반 재료 한 개를 받아요.')+
-    '<p class="note">I 가방 · M 지도 · B 도감 · J 주문 · P 또는 Esc 일시정지</p>'+button('close','알겠어요')+
+    '<p class="note">I 가방 · M 지도 · B 도감 · J 주문 · P 또는 Esc 일시정지</p>'+button('close','알겠어요')+button('practice','불 조절 연습','secondary')+
     (mode==='walk'?button('replay','첫 배달 안내 다시 보기','textlink'):''));
 }
 function foodPortrait(code) {
@@ -3350,7 +3445,7 @@ function pause() {
 }
 function resetPrompt() {
   show('reset','처음부터 다시 할까요?',
-    '<p>배달 기록과 도감, 가방, 주문과 우표가 모두 초기화돼요.</p>'+
+    '<p>배달 기록과 도감, 가방, 주문과 우표, 두 배 담기가 모두 초기화돼요.</p>'+
     button('close','기록 유지하기')+button('restart','기록을 지우고 다시 시작','textlink'));
 }
 function openMap() {
@@ -3560,9 +3655,111 @@ function refreshOven() {
   }
   $('mixHint').innerHTML='<strong>'+title+'</strong><span>'+hint+'</span>';
 }
+// A bake always settles the recipe and cost before its animation. Only this
+// little timing bonus is optional, and it can be claimed at most once.
+const bakeSeconds=2.2, scoopLimit=3;
+let rehearsal=null;
+function extraScoop(i) {
+  return i>=0 && i<BUTTER && profile.scoops>0 && profile.bag[i]<=7;
+}
+function heatWindow() {
+  // Give new bakers time to read. Later loaves alternate between an
+  // earlier and a later opening. The visible band is the actual interval.
+  const day=profile.deliveries;
+  const [from,to]=reduceMotion.matches?[.53,1.93]:
+    day<2?[.87,1.81]:[[.78,1.49],[1.08,1.78],[.96,1.61],[.72,1.39]][day%4];
+  return {from,to,verdict:'',phase:'',still:reduceMotion.matches};
+}
+function heatMarkup(heat,practice) {
+  const pct=n=>100*n/bakeSeconds+'%';
+  const caption=heat.still?'버튼에 ‘지금!’이 뜰 때 눌러요.':'바늘이 금빛 칸에 오면 눌러요.';
+  const hint=practice?'재료를 쓰지 않는 연습이에요.':
+    profile.scoops===scoopLimit?'두 배 담기가 이미 가득 찼어요.':'성공하면 다음 채집은 두 배예요.';
+  return '<div class="warmOven">'+pic('flat_oven','poster baking')+'</div>'+
+    '<div class="firebox" data-stage="ready">'+
+    '<div id="heatRail" class="'+(heat.still?'steady':'')+'" aria-hidden="true">'+
+      '<div class="sweetSpot" style="left:'+pct(heat.from)+';width:'+pct(heat.to-heat.from)+'">'+sketch('star')+'</div>'+
+      '<i class="needle"></i></div>'+
+    '<progress class="spoken" id="ovenTime" max="'+bakeSeconds+'" value="0" aria-label="굽기 진행"></progress>'+
+    '<div id="heatNotes" role="status" aria-atomic="true"><b id="heatCall">'+caption+'</b>'+
+      '<span id="heatTip">'+hint+'</span></div>'+
+    button('temper',practice?'연습 시작':'불 줄이기','primary','id="temper" aria-describedby="heatNotes"')+
+    (practice?button('help','게임 방법으로','textlink'):'')+'</div>';
+}
 function showBaking() {
-  show('baking','노릇노릇 굽는 중',pic('flat_oven','poster baking')+
-    '<p>오븐에서 달콤한 냄새가 나요.</p><progress id="ovenTime" max="2.2" value="0" aria-label="굽기 진행"></progress>',false);
+  baking.heat=heatWindow();
+  show('baking','노릇노릇 굽는 중',heatMarkup(baking.heat,false),false);
+}
+function openPractice() {
+  if(modal!=='help'&&modal!=='practice') return;
+  rehearsal={heat:heatWindow(),elapsed:0,started:null};
+  show('practice','오븐 불 조절 연습',heatMarkup(rehearsal.heat,true));
+}
+function hotOven() {
+  if(modal==='baking') return baking;
+  if(modal==='practice') return rehearsal;
+  return null;
+}
+function paintHeat(run,sec) {
+  const heat=run.heat;
+  $('ovenTime').value=sec;
+  if(heat.verdict) return;
+  if(!heat.still) $('heatRail').style.setProperty('--needle',100*sec/bakeSeconds+'%');
+  const next=sec<heat.from?'waiting':sec<=heat.to?'now':'late';
+  if(heat.phase===next) return;
+  heat.phase=next;
+  panel.querySelector('.firebox').dataset.stage=next;
+  const now=next==='now';
+  $('temper').textContent=now?'지금! 불 줄이기':'불 줄이기';
+  if(now) $('heatCall').textContent='지금이에요!';
+  else if(next==='late') $('heatCall').textContent='치즈냥이 마저 구워요.';
+}
+function heatFeedback(run,verdict) {
+  run.heat.verdict=verdict;
+  const hit=verdict==='hit',practice=run===rehearsal;
+  const full=profile.scoops>=scoopLimit;
+  if(hit&&!practice&&!full) {
+    profile.scoops++;
+    save();
+    refreshHud();
+  }
+  panel.querySelector('.firebox').dataset.stage=hit?'hit':'miss';
+  $('heatCall').textContent=hit?'딱 맞았어요!':verdict==='early'?'조금만 더 기다려요.':'조금 더 일찍 눌러요.';
+  $('heatTip').textContent=practice?
+    (hit?'실전에서는 다음 채집이 두 배예요.':'다시 연습해도 재료는 그대로예요.'):
+    hit?(full?'두 배 담기가 가득 찼어요.':'두 배 담기 +1회 · 가방에 저장했어요.'):'빵과 별은 그대로예요.';
+  $('temper').textContent=practice?'다시 연습하기':hit?'불 조절 성공!':'치즈냥이 굽는 중';
+  if(!practice) $('temper').setAttribute('aria-disabled','true');
+}
+function temper() {
+  let run=hotOven();
+  if(!run||document.hidden||run.hiddenAt!=null) return;
+  if(run===rehearsal&&(run.started===null||run.heat.verdict)) {
+    if(run.heat.verdict) {openPractice();run=rehearsal;}
+    run.started=performance.now();
+    paintHeat(run,0);
+    return;
+  }
+  if(run.heat.verdict||run.started==null) return;
+  const sec=Math.max(0,(performance.now()-run.started)/1000);
+  if(sec>=bakeSeconds) return;
+  // If a slow frame still displayed the cue at release, allow up to
+  // 80 ms of rendering latency. Never award another charge on key repeat.
+  const heat=run.heat;
+  const hit=sec>=heat.from&&(sec<=heat.to||(heat.phase==='now'&&sec<=heat.to+.08));
+  paintHeat(run,hit?Math.min(sec,heat.to):sec);
+  heatFeedback(run,hit?'hit':sec<heat.from?'early':'late');
+  cue(2);
+}
+function advanceHeat(now) {
+  const run=hotOven();
+  if(!run||run.started==null||document.hidden||run.hiddenAt!=null) return;
+  if(run===rehearsal&&run.heat.verdict) return;
+  run.elapsed=limit((now-run.started)/1000,0,bakeSeconds);
+  paintHeat(run,run.elapsed);
+  if(run.elapsed<bakeSeconds) return;
+  if(run===rehearsal) heatFeedback(run,'late');
+  else finishBake();
 }
 // The six templates are decoration. The recipe, rating and available actions
 // come from the same completed bake that determined the inventory and sound.
@@ -3655,7 +3852,9 @@ panel.addEventListener('click',e=>{
   }
   const control=e.target.closest('button');
   const cmd=control?.dataset.do;
+  if(cmd==='temper') {temper();return;}
   if(!cmd||modal==='baking') return;
+  if(cmd==='practice') {openPractice();return;}
   if(cmd==='close') closePanel();
   else if(cmd==='help') help();
   else if(cmd==='replay') {selected=-1;watch=null;beginIntro(true);closePanel(2);}
@@ -3808,6 +4007,16 @@ function connectControls(canvas) {
 onkeydown=e=>{
   if(e.metaKey||e.altKey||e.ctrlKey) return;
   if(modal) {
+    // A held key must not activate the freshly focused result action.
+    if(modal==='result'&&e.repeat&&['Space','Enter','NumpadEnter'].includes(e.code)) {
+      e.preventDefault();return;
+    }
+    if(hotOven()&&['Space','Enter','NumpadEnter','KeyE'].includes(e.code)&&
+        (modal==='baking'||document.activeElement===$('temper'))) {
+      e.preventDefault();
+      if(!e.repeat) temper();
+      return;
+    }
     if(modal==='pause'&&e.code==='KeyP'&&!e.repeat) closePanel();
     return;
   }
@@ -3833,11 +4042,12 @@ onkeyup=e=>{keys.delete(e.code);};
 onblur=()=>soundFocus(false);
 onfocus=()=>soundFocus(!document.hidden);
 document.onvisibilitychange=()=>{
-  if(baking) {
-    if(document.hidden) baking.hiddenAt=performance.now();
-    else if(baking.hiddenAt!=null) {
-      baking.started+=performance.now()-baking.hiddenAt;
-      delete baking.hiddenAt;
+  const run=hotOven();
+  if(run&&run.started!=null) {
+    if(document.hidden) run.hiddenAt??=performance.now();
+    else if(run.hiddenAt!=null) {
+      run.started+=performance.now()-run.hiddenAt;
+      delete run.hiddenAt;
     }
   }
   soundFocus(!document.hidden&&document.hasFocus());
@@ -3848,12 +4058,7 @@ function tick(now) {
   const dt=limit((now-last)/1000,0,.1);
   last=now;adaptScene(dt);
   if(!modal) clock+=dt;
-  if(modal==='baking'&&!document.hidden) {
-    // A frame can start before the click. Count only visible baking time.
-    baking.elapsed=Math.max(0,(now-baking.started)/1000);
-    $('ovenTime').value=baking.elapsed;
-    if(baking.elapsed>=2.2) finishBake();
-  }
+  if(modal==='baking'||modal==='practice') advanceHeat(now);
   if(mode==='home') {
     if(!modal||dirty) {title();dirty=false;}
   }
