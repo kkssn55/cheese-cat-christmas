@@ -112,35 +112,117 @@ notes = {int(k): parse_js_object(v) for k, v in re.findall(r'(\d+):(\{[^}]*\})',
 items = {i['id']: i for i in json.loads((JAM / 'sfx_items.json').read_text(encoding='utf-8'))}
 GAME.mkdir(exist_ok=True)
 played, log = {}, []
+# Second takes (2026-12-18, prompts-v2.json) replace the first ones where present.
+V2 = VARCO / 'v2'
+# Second takes not used: S27's came back at -47 dB peak, mostly noise once raised.
+KEEP_FIRST = {'S27_remove_mix'}
+def take_path(stem):
+    return (V2 if (V2 / (stem + '.ogg')).exists() and stem not in KEEP_FIRST else VARCO) / (stem + '.ogg')
 # Volume changes after listening (dB, applied on top of the ElevenLabs match).
-# 2026-12-18, 냥펭 on compare.html: S18 too loud, S11 too quiet.
+# 2026-12-18, 냥펭 on compare.html: S18 too loud, S11 too quiet (first takes).
 EAR_DB = {'S18': -5, 'S11': 5}
+STEPS = {11, 12, 13, 14, 15}           # walking contacts, every 0.26 s at full speed
+CLICKS = {2, 3, 8, 10}                 # button, back, page, blocked
+# Jam-only playing lengths. A click must stop before the next tap; every step
+# lasts the same and ends well inside the shortest stride.
+LENGTH = {2: .16, **{n: .16 for n in STEPS}}
 
+
+def cleanest(x, frames):
+    """Onset of the event that stands out most from the take's own background."""
+    hop = SR // 400
+    level = np.sqrt((x[:len(x) // hop * hop].reshape(-1, hop) ** 2).mean(axis=1)) + 1e-9
+    span = max(1, frames // hop)
+    top = level.max()
+    best, best_score = None, -1
+    for i in range(16, len(level) - 2):
+        if level[i] < top * 10 ** (-14 / 20) or level[i] < 4 * level[i - 16:i].min() or level[i - 1] >= level[i] * .5:
+            continue
+        before = np.median(level[max(0, i - 24):i - 2])
+        after = level[i + span:i + span + 8].mean() if i + span + 8 < len(level) else before
+        score = level[i:i + span].max() / max(before, after)
+        if score > best_score:
+            best, best_score = i, score
+    if best is None:
+        return strongest(x, frames)
+    return max(0, best * hop - int(.006 * SR))
+
+
+def denoise(clip, take, strength=1.6):
+    """Spectral gate against the quietest tenth of the whole take."""
+    n, h = 512, 128
+    win = np.hanning(n)
+    def frames(x):
+        x = np.concatenate([np.zeros(n), x, np.zeros(n)])
+        return np.array([np.fft.rfft(x[i:i + n] * win) for i in range(0, len(x) - n, h)]), len(x)
+    T, _ = frames(take)
+    power = (np.abs(T) ** 2).sum(axis=1)
+    noise = np.abs(T[power <= np.percentile(power, 10)]).mean(axis=0)
+    F, size = frames(clip)
+    mag = np.abs(F)
+    gain = np.clip(1 - strength * noise / (mag + 1e-12), .08, 1)
+    out = np.zeros(size)
+    norm = np.zeros(size)
+    for k, i in enumerate(range(0, size - n, h)):
+        out[i:i + n] += np.fft.irfft(F[k] * gain[k], n) * win
+        norm[i:i + n] += win ** 2
+    out = out / np.maximum(norm, 1e-6)
+    return out[n:n + len(clip)].astype(np.float32)
+
+
+def soften(clip):
+    """Take the hiss off a paw: a gentle shelf above 6 kHz."""
+    spec = np.fft.rfft(clip)
+    f = np.fft.rfftfreq(len(clip), 1 / SR)
+    spec *= 1 / np.sqrt(1 + (f / 7000) ** 4)
+    return np.fft.irfft(spec, len(clip)).astype(np.float32)
+
+
+targets = {}
 for n in range(1, 50):
     sid = 'S%02d' % n
     stem = items[sid]['file'].rsplit('.', 1)[0]
     note = notes.get(n, {})
     start, end, speed = note.get('from', 0), note.get('to', take[n]), note.get('speed', 1)
-    length = (end - start) / speed
     # Loudness of the ElevenLabs take as the game played it.
     el = decode(ELEVEN / (stem + '.mp3'))
     seg = el[int(start * SR):int(end * SR)]
     if speed != 1:
         idx = np.arange(0, len(seg) - 1, speed)
         seg = np.interp(idx, np.arange(len(seg)), seg[:, 0])[:, None]
-    target = active_rms(seg) * 10 ** (note.get('db', 0) / 20)
-    va = decode(VARCO / (stem + '.ogg'))
+    targets[n] = active_rms(seg) * 10 ** (note.get('db', 0) / 20)
+# One level for every step, so a walk never limps.
+step_level = float(np.exp(np.mean([np.log(targets[n]) for n in STEPS])))
+sources = {}
+
+for n in range(1, 50):
+    sid = 'S%02d' % n
+    stem = items[sid]['file'].rsplit('.', 1)[0]
+    note = notes.get(n, {})
+    start, end, speed = note.get('from', 0), note.get('to', take[n]), note.get('speed', 1)
+    length = LENGTH.get(n, (end - start) / speed)
+    src = take_path(stem)
+    second = src.parent == V2
+    sources[sid] = 'v2' if second else 'v1'
+    target = step_level if n in STEPS else targets[n]
+    va = decode(src)
     frames = int(round(length * SR))
-    onset = strongest(va[:, 0], frames)
+    onset = cleanest(va[:, 0], frames) if (n in STEPS or n in CLICKS) else strongest(va[:, 0], frames)
     clip = va[onset:onset + frames]
     if len(clip) < frames:
         clip = np.vstack([clip, np.zeros((frames - len(clip), 1), np.float32)])
-    gain = target / max(active_rms(clip), 1e-9) * 10 ** (EAR_DB.get(sid, 0) / 20)
+    if n in STEPS or n in CLICKS:
+        clip = denoise(clip[:, 0], va[:, 0])[:, None]
+    if n in STEPS:
+        clip = soften(clip[:, 0])[:, None]
+    ear = EAR_DB.get(sid, 0) if not second else 0
+    gain = target / max(active_rms(clip), 1e-9) * 10 ** (ear / 20)
     clip = clip * gain
     peak = np.abs(clip).max()
     if peak > .89:
         clip *= .89 / peak
-    fade_in, fade_out = int(.002 * SR), int(min(.15, length * .3) * SR)
+    fade_in = int((.005 if n in STEPS or n in CLICKS else .002) * SR)
+    fade_out = int((length * .45 if n in STEPS or n in CLICKS else min(.15, length * .3)) * SR)
     clip[:fade_in, 0] *= np.linspace(0, 1, fade_in)
     clip[-fade_out:, 0] *= np.linspace(1, 0, fade_out) ** 1.5
     encode(clip, GAME / (stem + '.mp3'), SR, '96k')
@@ -151,7 +233,8 @@ for n in range(1, 50):
 # body and a short continuation for its 0.09 s splice.
 WIND = 6.0
 el = decode(ELEVEN / 'S50_village_winter.mp3') * 10 ** (-24 / 20)
-va = decode(VARCO / 'S50_village_winter.ogg', channels=2)
+va = decode(take_path("S50_village_winter"), channels=2)
+sources['S50'] = 'v2' if take_path("S50_village_winter").parent == V2 else 'v1'
 body = va[int(.1 * SR):int((.1 + .2 + WIND + .2) * SR)]
 body *= active_rms(el) / max(active_rms(body), 1e-9)
 fade = int(.05 * SR)
@@ -197,7 +280,7 @@ originals = {**{'S%02d' % n: items['S%02d' % n]['file'].rsplit('.', 1)[0] for n 
 for sid, stem in originals.items():
     data = base64.b64encode((GAME / (stem + '.mp3')).read_bytes()).decode()
     pattern = re.compile(r'(<script type="audio/mpeg" id="%s") data-original="[^"]*">[\s\S]*?</script>' % sid)
-    html, count = pattern.subn(lambda m: m[1] + ' data-original="VARCO/' + stem + '.ogg" data-jam-only="VARCO Sound">' + data + '</script>', html)
+    html, count = pattern.subn(lambda m: m[1] + ' data-original="VARCO/' + ('v2/' if sources.get(sid) == 'v2' else '') + stem + '.ogg" data-jam-only="VARCO Sound">' + data + '</script>', html)
     assert count == 1, sid
 new_take = [0] + [played[n] for n in range(1, 50)] + [WIND]
 html = re.sub(r'const takeSeconds=\[[^\]]+\];', 'const takeSeconds=[' + ','.join(str(v) for v in new_take) + '];', html, count=1)
@@ -215,9 +298,9 @@ html = html.replace('<head>\n', '<head>\n' + notice + '<meta name="audio-license
 (JAM / 'index.html').write_text(html, encoding='utf-8')
 
 with open(VARCO / 'game' / 'build.tsv', 'w', encoding='utf-8') as f:
-    f.write('id\tvarco_start_s\tgame_length_s\tgain_db\tear_db\tmp3_sha256\n')
+    f.write('id\ttake\tvarco_start_s\tgame_length_s\tgain_db\tear_db\tmp3_sha256\n')
     for sid, onset, length, gain in log:
         stem = originals.get(sid, sid)
         digest = hashlib.sha256((GAME / (stem + '.mp3')).read_bytes()).hexdigest()
-        f.write('%s\t%s\t%s\t%s\t%s\t%s\n' % (sid, onset, length, '' if gain is None else gain, EAR_DB.get(sid, ''), digest))
+        f.write('%s\t%s\t%s\t%s\t%s\t%s\t%s\n' % (sid, sources.get(sid, 'v1'), onset, length, '' if gain is None else gain, EAR_DB.get(sid, '') if sources.get(sid) != 'v2' else '', digest))
 print('jam edition written ·', len(originals), 'clips · loops', WIND, songs)
