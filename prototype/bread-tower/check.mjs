@@ -360,6 +360,12 @@ ok(T.TITLE === '한 층만 더' && /<title>한 층만 더<\/title>/.test(html), 
   ok(cats.every(u => existsSync(u) && head(u, 4).toString() === 'RIFF' && head(u, 12).subarray(8).toString() === 'WEBP' && statSync(u).size < 30000), '산타복 치즈캣 그림 15장(WEBP, 각 30KB 미만)');
   ok(/if\(catSprite\(x,y,u,walk,T\.face\(s\)\)\)return;/.test(html) && /santa coat/.test(html) && /f==='happy'\?'cheer':f==='cry'\?'ouch':'idle'/.test(html), '고양이: 표정별 산타 치즈캣 그림, 못 불러오면 기존 그림');
   ok(/const BREAD_SCALE=\.65,LAYER_W=1\.45\*BREAD_SCALE,LAYER_H=\.62\*BREAD_SCALE;/.test(html) && /h\+=u\*LAYER_H\*T\.MATERIALS/.test(html) && /bw=u\*LAYER_W;/.test(html), '빵 크기 65%: 그리기와 탑 높이(카메라)가 같은 값을 씀');
+  const webp = u => existsSync(u) && head(u, 4).toString() === 'RIFF' && head(u, 12).subarray(8).toString() === 'WEBP' && statSync(u).size < 30000;
+  const scene = ['house', 'lamp', 'kiosk', 'tree'].map(k => new URL('assets/scene/' + k + '.webp', here));
+  const custs = ['posul', 'kakao', 'yuki', 'pureum', 'meri', 'chorong'].map(k => new URL('assets/customers/' + k + '.webp', here));
+  ok(scene.every(webp) && custs.every(webp) && T.CUSTOMERS.length === 6, '배경 소품 4장 + 손님 6장(WEBP, 각 30KB 미만)');
+  ok(/if\(ti\)\{const th=u\*4\.5/.test(html) && /if\(im\)\{const ph=uu\*1\.7/.test(html) && /tinted\(key,'#1a2246'\)/.test(html) && /function props\(ly\)/.test(html)
+    && /g\.moveTo\(x,y-u\*4\.1\)/.test(html) && /g\.ellipse\(x,feetY-uu\*\.55/.test(html), '트리하우스·손님·마을 소품 그림, 못 불러오면 기존 그림');
 }
 
 console.log(failed ? `\n${failed}/${count} FAILED` : `\nALL PASS (${count})`);
