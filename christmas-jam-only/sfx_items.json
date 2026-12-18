@@ -1,0 +1,402 @@
+[
+ {
+  "id": "S01",
+  "name": "마을 입장",
+  "sec": 1.4,
+  "loop": false,
+  "file": "S01_village_start.wav",
+  "prompt": "A cozy Christmas bakery game begins. One tiny brass shop bell swings, followed by three warm rising celesta notes. Gentle and welcoming, quick attack, clean short tail. No voices or backing music."
+ },
+ {
+  "id": "S02",
+  "name": "버튼 선택",
+  "sec": 0.5,
+  "loop": false,
+  "file": "S02_ui_confirm.wav",
+  "prompt": "One small maple button pressed down with a soft felt-lined wooden click. Light, rounded and satisfying, instantly quiet. Dry close-up game UI sound, no beeps, music or voices."
+ },
+ {
+  "id": "S03",
+  "name": "닫기와 뒤로 가기",
+  "sec": 0.5,
+  "loop": false,
+  "file": "S03_ui_back.wav",
+  "prompt": "A single small wooden latch releases with a low, soft hollow tuck, a touch of felt brushing wood. Subtle falling tone, very short dry tail. No music or voices."
+ },
+ {
+  "id": "S04",
+  "name": "일시정지",
+  "sec": 0.7,
+  "loop": false,
+  "file": "S04_pause.wav",
+  "prompt": "Two small descending notes on a felt-muted wooden toy xylophone, settling gently to a stop. Warm, hushed pause cue for a cozy game, close and dry. No ticking, speech or backing music."
+ },
+ {
+  "id": "S05",
+  "name": "계속하기",
+  "sec": 0.7,
+  "loop": false,
+  "file": "S05_resume.wav",
+  "prompt": "Two small rising notes on a felt-muted wooden toy xylophone, lightly bouncing back into motion. Warm, sprightly resume cue for a cozy game, close and dry. No ticking, speech or backing music."
+ },
+ {
+  "id": "S06",
+  "name": "지도 펼치기",
+  "sec": 0.7,
+  "loop": false,
+  "file": "S06_map_open.wav",
+  "prompt": "One folded paper map flicks open in a quick airy fan, ending with a soft paper flap. Warm thick paper, crisp close recording, no tearing, room noise, music or voices."
+ },
+ {
+  "id": "S07",
+  "name": "빵 도감 열기",
+  "sec": 0.8,
+  "loop": false,
+  "file": "S07_book_open.wav",
+  "prompt": "A tiny clothbound recipe book opens with a soft cover thump and a brief flutter of thick paper. Tactile, intimate and warm. One clean gesture, no speech or music."
+ },
+ {
+  "id": "S08",
+  "name": "도감 넘기기",
+  "sec": 0.5,
+  "loop": false,
+  "file": "S08_page_turn.wav",
+  "prompt": "One thick recipe page turns with a silky paper swish and a delicate fingertip tap at the end. Quick and soft, close dry recording. No repeated pages, music or voices."
+ },
+ {
+  "id": "S09",
+  "name": "레시피 안내 시작",
+  "sec": 0.7,
+  "loop": false,
+  "file": "S09_track_recipe.wav",
+  "prompt": "A little wooden map pin clicks into cork and a single bright pizzicato string plucks upward. A confident, gentle navigation cue for a cozy bakery game. No speech or backing music."
+ },
+ {
+  "id": "S10",
+  "name": "지금은 할 수 없는 행동",
+  "sec": 0.5,
+  "loop": false,
+  "file": "S10_blocked.wav",
+  "prompt": "Two very soft, low hollow knocks on a small wooden box, the second a little lower. A playful, forgiving game hint with no harsh buzzer, alarm, voice or music."
+ },
+ {
+  "id": "S11",
+  "name": "눈길 발소리 A",
+  "sec": 0.5,
+  "loop": false,
+  "file": "S11_snow_step_a.wav",
+  "prompt": "A single very small kitten paw gently compresses fresh soft powder snow. One quiet, short, downy granular puff, with a feathery crumble under the pad. Close and dry, low soft texture, immediate contact, silent within 0.18 seconds. No squeak, metallic click, shoe, claws, second step, animal voice, wind or music."
+ },
+ {
+  "id": "S12",
+  "name": "눈길 발소리 B",
+  "sec": 0.5,
+  "loop": false,
+  "file": "S12_snow_step_b.wav",
+  "prompt": "One tiny kitten paw lands in slightly packed snow beside a warm bakery. A single soft muted cushion of snow grains, a little denser than powder. Instant contact, brief velvety crunch, silent after 0.16 seconds. No gravel, hard snap, boot, second step, meow, bells or ambience."
+ },
+ {
+  "id": "S13",
+  "name": "눈길 발소리 C",
+  "sec": 0.5,
+  "loop": false,
+  "file": "S13_snow_step_c.wav",
+  "prompt": "A single light kitten pawstep on powder snow, a hushed puff with a fine brushing tail as loose flakes scatter. Very close. No second step, boots, meow, bell, wind or music."
+ },
+ {
+  "id": "S14",
+  "name": "돌길 발소리 A",
+  "sec": 0.5,
+  "loop": false,
+  "file": "S14_path_step_a.wav",
+  "prompt": "One soft padded kitten paw taps a smooth stone paver. Tiny rounded tup, light and low, very short dry decay. No claws, shoes, other steps, meow, bell, ambience or music."
+ },
+ {
+  "id": "S15",
+  "name": "돌길 발소리 B",
+  "sec": 0.5,
+  "loop": false,
+  "file": "S15_path_step_b.wav",
+  "prompt": "One tiny padded kitten paw lands on a stone path dusted with snow. A soft muted tap with a faint grainy brush. Close and dry. No claws, shoes, other steps, meow, bell or music."
+ },
+ {
+  "id": "S16",
+  "name": "치즈냥의 인사",
+  "sec": 0.8,
+  "loop": false,
+  "file": "S16_cat_chirp_a.wav",
+  "prompt": "One small kitten gives a single soft, curious “mrrp?” with a gentle upward inflection. Natural close recording, warm and friendly. No human voice, no collar bell, no music, no room noise."
+ },
+ {
+  "id": "S17",
+  "name": "치즈냥의 반가운 대답",
+  "sec": 0.9,
+  "loop": false,
+  "file": "S17_cat_chirp_b.wav",
+  "prompt": "A small kitten gives one happy, soft, closed-mouth greeting trill that ends in a tiny purr. Young, gentle and relaxed, natural close recording. No human voice, collar bell, music or room noise."
+ },
+ {
+  "id": "S18",
+  "name": "우유 획득",
+  "sec": 0.5,
+  "loop": false,
+  "file": "S18_pickup_milk.wav",
+  "prompt": "One small glass milk bottle lifted from a felt-lined wooden crate, one rounded delicate glass clink with a trace of muffled liquid inside. Light, clean and cozy, close microphone, instant attack, decay under 0.25 seconds. No gulp, gurgle, pouring, body sounds, mouth, voice, other bottles or music."
+ },
+ {
+  "id": "S19",
+  "name": "치즈 획득",
+  "sec": 0.5,
+  "loop": false,
+  "file": "S19_pickup_cheese.wav",
+  "prompt": "A little wedge of springy cheese lands on a wooden board with one soft, bouncy plop and a tiny wax paper crinkle. Warm, tactile game pickup, close and dry. No voices or music."
+ },
+ {
+  "id": "S20",
+  "name": "딸기 획득",
+  "sec": 0.5,
+  "loop": false,
+  "file": "S20_pickup_strawberry.wav",
+  "prompt": "One ripe strawberry plucked from its stem, a tiny crisp green snap and a bright, soft bubble pop in one quick gesture. Delicate dry game pickup. No chewing, speech or music."
+ },
+ {
+  "id": "S21",
+  "name": "꿀 획득",
+  "sec": 0.6,
+  "loop": false,
+  "file": "S21_pickup_honey.wav",
+  "prompt": "A single plump drop of golden honey falls into soft honey in a tiny ceramic jar. One low, smooth, viscous bloop gently bending down, short warm tail. Immediate, quiet, close and dry. No repeated drips, hand clap, slap, glass tap, running water, bees, voices or music."
+ },
+ {
+  "id": "S22",
+  "name": "사과 획득",
+  "sec": 0.6,
+  "loop": false,
+  "file": "S22_pickup_apple.wav",
+  "prompt": "A single apple stem snaps, then the firm fruit lands softly in a small wicker basket with a hollow tok. One quick satisfying pickup gesture, close and dry. No bite, voices or music."
+ },
+ {
+  "id": "S23",
+  "name": "별빛 버터 획득",
+  "sec": 1.2,
+  "loop": false,
+  "file": "S23_pickup_star_butter.wav",
+  "prompt": "A tiny pat of butter lands softly, then three clear ascending crystal droplets sparkle like a star. Rare magical pickup in a cozy Christmas bakery game. Soft treble, neat ending, no voices or backing music."
+ },
+ {
+  "id": "S24",
+  "name": "별빛 버터 재등장",
+  "sec": 1.0,
+  "loop": false,
+  "file": "S24_star_butter_return.wav",
+  "prompt": "Two distant, airy glass chimes answer each other with a gentle shimmer, as a new little star appears across a snowy village. Soft discovery cue, subtle and short. No wind, speech or backing music."
+ },
+ {
+  "id": "S25",
+  "name": "마을 오븐 열기",
+  "sec": 0.8,
+  "loop": false,
+  "file": "S25_oven_open.wav",
+  "prompt": "A little cast-iron bakery oven door opens. A light latch tick, a short smooth hinge movement and a soft breath of warm air. One cozy close-up gesture, no squeal, fire bed, speech or music."
+ },
+ {
+  "id": "S26",
+  "name": "일반 재료 넣기",
+  "sec": 0.5,
+  "loop": false,
+  "file": "S26_add_mix.wav",
+  "prompt": "One small ingredient drops into soft dough in a wooden mixing bowl. A round, springy plop with a quiet wooden resonance, short and satisfying on repeat. Dry, no splashes, speech or music."
+ },
+ {
+  "id": "S27",
+  "name": "재료 빼기",
+  "sec": 0.5,
+  "loop": false,
+  "file": "S27_remove_mix.wav",
+  "prompt": "One tiny piece is gently lifted out of soft dough. A short, elastic suction pop that ends abruptly, light and clean. No wet slurping, extra clicks, music or voices."
+ },
+ {
+  "id": "S28",
+  "name": "별빛 버터 넣기",
+  "sec": 0.8,
+  "loop": false,
+  "file": "S28_add_butter.wav",
+  "prompt": "A soft pat of butter sinks into dough with one pillowy plop, followed by a single bright glass twinkle. Tiny, tactile and magical. Clean quick tail, no voices or backing music."
+ },
+ {
+  "id": "S29",
+  "name": "오븐 문 닫기",
+  "sec": 0.5,
+  "loop": false,
+  "file": "S29_oven_shut.wav",
+  "prompt": "One small, heavy iron oven door closes with a cushioned low clunk and a tight latch click in one motion. Immediate and compact. No slam, timer, fire, music or speech."
+ },
+ {
+  "id": "S30",
+  "name": "오븐 불과 빵 굽기",
+  "sec": 1.8,
+  "loop": false,
+  "file": "S30_oven_heat.wav",
+  "prompt": "Inside a tiny warm brick bread oven, a gentle breath of flame begins immediately and settles into soft, fine, uneven wood embers for the whole 1.8 seconds. Intimate, warm, rounded and quiet. Ease out in the last 0.15 seconds. No door, impact, latch, whoosh blast, fan, motor, hum, beeps, bells, voices or music."
+ },
+ {
+  "id": "S31",
+  "name": "일반 빵 완성",
+  "sec": 1.0,
+  "loop": false,
+  "file": "S31_bread_ready.wav",
+  "prompt": "One warm, rounded mechanical oven timer ding followed by a faint crisp crackle of fresh bread crust. Small, satisfying bakery game reward, short clean decay. No digital beeps, speech or music."
+ },
+ {
+  "id": "S32",
+  "name": "황금 빵 완성",
+  "sec": 1.4,
+  "loop": false,
+  "file": "S32_golden_ready.wav",
+  "prompt": "One warm oven timer ding blooms into two higher sparkling celesta notes, like a golden crust catching the light. Luminous but gentle bakery reward, clean finish. No speech or backing music."
+ },
+ {
+  "id": "S33",
+  "name": "꽝을 황금 빵으로 구제",
+  "sec": 1.1,
+  "loop": false,
+  "file": "S33_butter_rescue.wav",
+  "prompt": "One soft, pillowy dough bounce with a tiny upward pitch bend resolves immediately into one warm, rounded brass oven bell. The feeling is relief and a smile in a cozy kitten bakery. Quiet, close, dry, short decay. No spring boing, electronic vibrato, descending buzz, alarm, voice or backing music."
+ },
+ {
+  "id": "S34",
+  "name": "H01 치즈냥 버터쿠키",
+  "sec": 1.5,
+  "loop": false,
+  "file": "S34_hidden_cat_cookie.wav",
+  "prompt": "A wooden paw-shaped cookie stamp goes pat, a delicate buttery biscuit snaps, then a tiny brass cat collar bell gives one happy double jingle. Warm secret bakery reward. No meow, speech or music."
+ },
+ {
+  "id": "S35",
+  "name": "H02 첫눈 딸기 치즈케이크",
+  "sec": 1.3,
+  "loop": false,
+  "file": "S35_hidden_snow_cake.wav",
+  "prompt": "Three very soft, clear descending celesta notes like snowflakes landing on a strawberry cheesecake. One delicate porcelain plate tap underneath the first note, muted glassy warmth, light and airy, quick start, neat short ending. No hiss, spray, cymbal, crash, metal scrape, wind, voices or backing music."
+ },
+ {
+  "id": "S36",
+  "name": "H03 별빛 트리 빵",
+  "sec": 1.8,
+  "loop": false,
+  "file": "S36_hidden_star_tree.wav",
+  "prompt": "Four tiny celesta notes light up in a quick upward staircase, ending in one bright sustained crystal star chime. Cozy Christmas tree bread reveal. Gentle high end, no speech or backing music."
+ },
+ {
+  "id": "S37",
+  "name": "H04 산타 모자 케이크",
+  "sec": 1.6,
+  "loop": false,
+  "file": "S37_hidden_santa_hat.wav",
+  "prompt": "A little puff of whipped cream lands with a soft poof, then a playful pair of small sleigh bells bounces twice. Cheerful Santa hat dessert reveal. Close and light, no laughter, speech or backing music."
+ },
+ {
+  "id": "S38",
+  "name": "H05 사과꿀 부쉬 드 노엘",
+  "sec": 1.9,
+  "loop": false,
+  "file": "S38_hidden_yule_log.wav",
+  "prompt": "A tiny log rolls once on a wooden board with two mellow knocks, a brief cozy hearth crackle and a warm low marimba flourish. Special Yule log cake reveal. No speech or music bed."
+ },
+ {
+  "id": "S39",
+  "name": "H06 성탄절 과일 리스",
+  "sec": 1.8,
+  "loop": false,
+  "file": "S39_hidden_fruit_wreath.wav",
+  "prompt": "A quick swirl of delicate leaf rustle, three rounded berry pops, then a bright little handbell resolves the gesture. Joyful Christmas fruit wreath reward, centered and clear. No speech or backing music."
+ },
+ {
+  "id": "S40",
+  "name": "F01 넘쳐 버린 우유빵",
+  "sec": 1.0,
+  "loop": false,
+  "file": "S40_fail_milk.wav",
+  "prompt": "Milk foam suddenly bubbles up and flops over the rim of a tiny bowl, two bubbly blups and a deflated puff. Cute, gentle kitchen mishap. No big spill, alarm, speech or music."
+ },
+ {
+  "id": "S41",
+  "name": "F02 돌덩이 치즈빵",
+  "sec": 0.9,
+  "loop": false,
+  "file": "S41_fail_cheese.wav",
+  "prompt": "A comically rock-hard little bread roll drops on a wooden board with a solid low thunk, then one much smaller stone-like bounce. Dry, playful and safe. No smashing, speech or music."
+ },
+ {
+  "id": "S42",
+  "name": "F03 터진 딸기빵",
+  "sec": 0.9,
+  "loop": false,
+  "file": "S42_fail_strawberry.wav",
+  "prompt": "One overfilled strawberry bun gives a tiny squeak, pops, and ends in a soft jam splat. Gentle slapstick bakery game sound, close and clean. No loud bang, alarm, speech or music."
+ },
+ {
+  "id": "S43",
+  "name": "F04 새까만 꿀빵",
+  "sec": 1.1,
+  "loop": false,
+  "file": "S43_fail_honey.wav",
+  "prompt": "A short caramel sizzle quickly fizzles into a tiny dry puff of smoke and a faint brittle crackle. A mildly comic burnt honey bun mishap. No fire alarm, coughing, speech or music."
+ },
+ {
+  "id": "S44",
+  "name": "F05 축축한 사과빵",
+  "sec": 1.0,
+  "loop": false,
+  "file": "S44_fail_apple.wav",
+  "prompt": "One soggy little apple bun sags with a soft squish on a plate, then a solitary low juice drip lands. Cute, understated kitchen mishap, no chewing, speech or music."
+ },
+ {
+  "id": "S45",
+  "name": "새 레시피 등록",
+  "sec": 0.6,
+  "loop": false,
+  "file": "S45_recipe_new.wav",
+  "prompt": "A short, satisfying rubber stamp presses onto a thick recipe card with one padded ka-chunk and a tiny paper rebound. Warm, dry and quiet enough after a reward. No bells, voices or music."
+ },
+ {
+  "id": "S46",
+  "name": "트리 집 배달",
+  "sec": 1.1,
+  "loop": false,
+  "file": "S46_delivery.wav",
+  "prompt": "A paper-wrapped bread parcel rustles as it lands on a wooden doorstep, followed by a friendly little brass doorbell chime. Cozy, clear delivery reward. No footsteps, voices or backing music."
+ },
+ {
+  "id": "S47",
+  "name": "트리 집에 불 켜기",
+  "sec": 0.7,
+  "loop": false,
+  "file": "S47_light_on.wav",
+  "prompt": "One tiny switch clicks and a warm, soft glass ping glows briefly like a Christmas light coming on. Small and gentle, clean short tail. No electrical hum, voices or music."
+ },
+ {
+  "id": "S48",
+  "name": "크리스마스 빵 축제",
+  "sec": 2.8,
+  "loop": false,
+  "file": "S48_festival.wav",
+  "prompt": "A joyful Christmas bakery victory sting. A tiny parcel thump opens into rising sleigh bells, three bright handbell chords and a soft paper confetti flutter. Original, warm, decisive ending. No crowd, voices or song."
+ },
+ {
+  "id": "S49",
+  "name": "제빵 명장 달성",
+  "sec": 2.5,
+  "loop": false,
+  "file": "S49_book_complete.wav",
+  "prompt": "A firm wooden stamp seals a recipe book, then a proud four-note celesta flourish resolves with one golden brass bell. Intimate, magical master baker achievement cue. No cheering, speech or backing track."
+ },
+ {
+  "id": "S50",
+  "name": "눈꽃 마을 환경음",
+  "sec": 20.0,
+  "loop": true,
+  "file": "S50_village_winter.wav",
+  "prompt": "A seamless stereo loop of very soft, sheltered winter air in a snow-covered pine grove at dusk. A quiet continuous, fine, velvety rustle with an even level and no identifiable events. Match the beginning and end exactly. No footsteps, snow crunches, birds, wildlife, gusts, water, vehicles, traffic, low rumble, drone, machinery, bells, voices or music."
+ }
+]
