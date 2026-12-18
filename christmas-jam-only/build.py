@@ -112,6 +112,9 @@ notes = {int(k): parse_js_object(v) for k, v in re.findall(r'(\d+):(\{[^}]*\})',
 items = {i['id']: i for i in json.loads((JAM / 'sfx_items.json').read_text(encoding='utf-8'))}
 GAME.mkdir(exist_ok=True)
 played, log = {}, []
+# Volume changes after listening (dB, applied on top of the ElevenLabs match).
+# 2026-12-18, 냥펭 on compare.html: S18 too loud, S11 too quiet.
+EAR_DB = {'S18': -5, 'S11': 5}
 
 for n in range(1, 50):
     sid = 'S%02d' % n
@@ -132,7 +135,7 @@ for n in range(1, 50):
     clip = va[onset:onset + frames]
     if len(clip) < frames:
         clip = np.vstack([clip, np.zeros((frames - len(clip), 1), np.float32)])
-    gain = target / max(active_rms(clip), 1e-9)
+    gain = target / max(active_rms(clip), 1e-9) * 10 ** (EAR_DB.get(sid, 0) / 20)
     clip = clip * gain
     peak = np.abs(clip).max()
     if peak > .89:
@@ -212,9 +215,9 @@ html = html.replace('<head>\n', '<head>\n' + notice + '<meta name="audio-license
 (JAM / 'index.html').write_text(html, encoding='utf-8')
 
 with open(VARCO / 'game' / 'build.tsv', 'w', encoding='utf-8') as f:
-    f.write('id\tvarco_start_s\tgame_length_s\tgain_db\tmp3_sha256\n')
+    f.write('id\tvarco_start_s\tgame_length_s\tgain_db\tear_db\tmp3_sha256\n')
     for sid, onset, length, gain in log:
         stem = originals.get(sid, sid)
         digest = hashlib.sha256((GAME / (stem + '.mp3')).read_bytes()).hexdigest()
-        f.write('%s\t%s\t%s\t%s\t%s\n' % (sid, onset, length, '' if gain is None else gain, digest))
+        f.write('%s\t%s\t%s\t%s\t%s\t%s\n' % (sid, onset, length, '' if gain is None else gain, EAR_DB.get(sid, ''), digest))
 print('jam edition written ·', len(originals), 'clips · loops', WIND, songs)
