@@ -3898,6 +3898,79 @@ h2,h3,h4,b,strong {font-weight:630}
   border-radius:14px;font-size:15px;box-shadow:none
 }
 #panel .switchLoaf:focus-visible {outline:3px solid #124d91;outline-offset:2px}
+/* Gift-set wrapping workshop */
+#panel:is([data-card=wrap],[data-card=wrapFans],[data-card=wrapThanks]) {width:min(96vw,540px);padding:18px clamp(10px,3.4vw,22px) 20px}
+.wrapBench {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;align-items:center}
+.wrapBench.thanks {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.giftArt {position:relative;width:100%;aspect-ratio:240/176;margin:auto}
+.giftArt svg {position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.giftArt text {font-family:inherit;letter-spacing:-.04em}
+.giftLoaves {position:absolute;left:18%;right:18%;top:23%;height:44%;display:flex;justify-content:center;align-items:flex-end}
+.giftLoaves img {width:44%;max-width:none;aspect-ratio:1;object-fit:contain;margin-inline:-6%;filter:drop-shadow(0 3px 2px #5a332240)}
+.giftLoaves img:nth-child(2) {transform:translateY(-14%);z-index:1}
+.giftLoaves[data-count="1"] img {width:62%;transform:none}
+.giftLoaves[data-count="2"] img {width:52%;transform:none}
+.wrapBench.done .giftArt.sealed {animation:wrapTie .55s ease-out both}
+@keyframes wrapTie {0% {transform:scale(.9) rotate(-2deg)} 60% {transform:scale(1.04) rotate(1deg)} 100% {transform:none}}
+.wrapTools {display:flex;flex-direction:column;gap:7px;min-width:0}
+.wrapRow {display:grid;grid-template-columns:44px 1fr;align-items:center;gap:5px}
+.wrapRow>div {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.wrapLabel {font-size:13px;font-weight:700;color:#743322}
+#panel .wrapChip {display:flex;flex-direction:column;align-items:center;gap:1px;min-height:58px;padding:4px 2px;margin:0;
+  background:#fff8ea;color:#5b3423;border:2px solid #e2c39a;border-radius:12px;box-shadow:0 2px #d9b78a;font-size:11.5px;line-height:1.15;letter-spacing:-.05em;word-break:keep-all;white-space:normal;height:auto;min-width:0}
+#panel .wrapChip[aria-pressed=true] {background:#ffe39d;border-color:#b0562b;box-shadow:0 2px #8f4421;color:#5a1e12}
+#panel .wrapChip[aria-pressed=true]::after {content:"";position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:#bc3937}
+.wrapChip .swatch {width:34px;height:26px}
+.wrapForecast {display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:14px;background:#fff1d5;border:1.5px dashed #c98a4f}
+.wrapForecast .guestFace {width:44px;height:44px}
+#panel .wrapForecast p {margin:0;font-size:13.5px;line-height:1.35}
+.wrapForecast span {color:#6c4a2c}
+.wrapForecast small {display:block;color:#8a5a33;font-size:12px}
+#panel .wrapStatus {text-align:center;font-size:13.5px;margin:10px 0 0;color:#5d3a26}
+.wrapSticker {display:inline-grid;place-items:center;width:46px;height:46px;flex:none;border-radius:50%;background:#fffaf0;
+  border:2.5px solid #e9b44d;box-shadow:0 2px 0 #b9773a}
+.wrapSticker .mould {width:36px;height:36px}
+.wrapSticker.locked {filter:grayscale(1) opacity(.45);border-style:dashed}
+.giftParcel .wrapSticker {width:62px;height:62px}
+.giftParcel .wrapSticker .mould {width:48px;height:48px}
+.giftParcel.justOpened .wrapSticker {animation:unpackMould .5s ease-out both}
+.wrapFans {list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.wrapFans li {display:grid;grid-template-columns:44px minmax(0,1fr) 46px 76px;align-items:center;gap:8px;padding:5px 8px;border-radius:14px;background:#fff8ea;border:1.5px solid #ecd2ad}
+.wrapFans li.aimed {background:#fff0c4;border-color:#c46a31}
+.wrapFans li.got {background:#f3f7e8;border-color:#b9cf9e}
+.wrapFans .guestFace {width:44px;height:44px}
+.wrapFans b {display:block;font-size:15px}
+.wrapFans small {display:block;font-size:12.5px;line-height:1.3;color:#5d3a26;word-break:keep-all}
+.wrapFans em {font-style:normal;text-align:center;font-weight:700;color:#2a7157;font-size:13px}
+#panel .wrapAim {margin:0;height:34px;padding:0 4px;font-size:12.5px;border-radius:10px;background:#fff;color:#743322;border:1.5px solid #c98a4f;box-shadow:0 2px #d9b78a}
+#panel .wrapAim[aria-pressed=true] {background:#2a7157;color:#fff7dd;border-color:#224738;box-shadow:0 2px #224738}
+.wrapAlbum {list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.wrapAlbum li {padding:6px;border-radius:14px;background:#fff8ea;border:1.5px solid #ecd2ad;font-size:12.5px;text-align:center}
+.wrapAlbum .giftArt {width:88%}
+.wrapAlbum b {display:block;font-size:13.5px}
+.wrapAlbum span {display:flex;align-items:center;justify-content:center;gap:4px;font-weight:600}
+.wrapAlbum .guestFace {width:26px;height:26px}
+.wrapAlbum small {display:block;color:#6c4a2c;word-break:keep-all}
+#panel .wrapEmpty {text-align:center;margin:22px 0}
+.wrapLink .wrapIcon {width:30px;height:30px;object-fit:contain}
+.wrapLink .wrapSticker {width:30px;height:30px;border-width:2px;box-shadow:none}
+.wrapLink .wrapSticker .mould {width:24px;height:24px}
+@media(max-width:470px) {
+  .wrapBench,.wrapBench.thanks {grid-template-columns:1fr;gap:6px}
+  .wrapStage {width:min(72%,250px)}
+  #panel .wrapChip {min-height:50px;font-size:11px}
+  .wrapChip .swatch {width:28px;height:21px}
+  .wrapFans li {grid-template-columns:38px minmax(0,1fr) 40px 68px;gap:6px;padding:4px 6px}
+  .wrapFans .guestFace {width:38px;height:38px}
+  .wrapFans .wrapSticker {width:40px;height:40px}
+  .wrapFans .wrapSticker .mould {width:30px;height:30px}
+}
+@media(max-height:700px) and (max-width:470px) {
+  .wrapStage {width:min(52%,190px)}
+}
+@media(prefers-reduced-motion:reduce) {
+  .wrapBench.done .giftArt.sealed,.giftParcel.justOpened .wrapSticker {animation:none}
+}
 </style>
 </head>
 <body>
@@ -7003,7 +7076,8 @@ function usePen(a) {
 function patternBook(pages=false) {
   const book=profile.icing,n=patternCount(book.earned);
   const tabs=button('designList','도안 '+n+'/9','leafTab','aria-pressed="'+!pages+'"')+
-    button('myPages','작품집 '+book.count,'leafTab','aria-pressed="'+pages+'"');
+    button('myPages','작품집 '+book.count,'leafTab','aria-pressed="'+pages+'"')+
+    button('wrapFans','포장 '+giftWrap.stickers()+'/9','leafTab','aria-pressed="false" aria-keyshortcuts="O"');
   let tiles='',caption='';
   if(pages) {
     caption=book.count?'최근 배달한 작품을 아홉 개까지 간직해요.':'꾸민 빵을 배달하면 한 장씩 채워져요.';
@@ -11104,6 +11178,306 @@ const carol=(()=>{
   return {clean,invitation,newPlayer,back,shortcut,command,leave,pulse,bakery,focusLost,switchAudio,onStreet,activePage,march};
 })();
 
+// Gift-set wrapping for the carried box. The box, paper, ribbon and card
+// only choose who opens the parcel and grant one sticker star per guest.
+// Loaf stars, letter stamps and festival counts are settled as before.
+const giftWrap=(()=>{
+  const choices={
+    box:{label:'상자',names:['바구니','종이 상자','틴 케이스'],suffix:''},
+    paper:{label:'포장지',names:['빨간 체크','초록 홀리','금빛 별'],suffix:' 포장지'},
+    ribbon:{label:'리본',names:['빨강 리본','금색 리본','하양 리본'],suffix:''},
+    tag:{label:'카드',names:['메리 크리스마스!','따끈할 때 드세요','함께 나눠 먹어요'],suffix:' 카드'}
+  };
+  const fields=Object.keys(choices);
+  const ribbonInk=['#c7303a','#e8b33c','#fbf6ea'];
+  const ribbonEdge=['#7f1b25','#9a6a18','#a99a86'];
+  const tagReply=['카드는 우리 집 트리에 걸어 둘게.','따끈할 때 바로 한 입 먹었어!','이웃이랑 나눠 먹으러 다녀올게!'];
+  // Single wishes cover every box, paper and ribbon except the basket,
+  // check paper and gold ribbon, which Luna's pair completes.
+  const fans=[
+    {need:[['ribbon',2]],line:'하얀 리본이 첫눈처럼 소복해!',again:'리본을 풀다가 눈사람을 만들 뻔했어.'},
+    {need:[['box',1]],line:'종이 상자에서 갓 구운 냄새가 솔솔 나!',again:'상자는 동생 장난감 집으로 쓸게.'},
+    {need:[['ribbon',0]],line:'빨간 리본이 딸기처럼 탐스러워!',again:'오늘도 리본을 머리에 달아 볼래.'},
+    {need:[['box',2]],line:'틴 케이스에 눈송이가 비쳐서 반짝여!',again:'차가운 상자 속에서도 빵은 따뜻하네.'},
+    {need:[['paper',2]],line:'포장지 별이 하나씩 켜지는 것 같아!',again:'별 포장지는 창문에 붙여 둘게.'},
+    {need:[['paper',1]],line:'초록 잎 사이로 빨간 열매가 콕콕!',again:'포장지로 작은 리스를 접어 봐야지.'},
+    {need:[['paper',0],['mixed',1]],line:'체크무늬 안에 서로 다른 빵이 셋이나!',again:'하나씩 맛보며 줄무늬 목도리를 떴어.'},
+    {need:[['box',0],['ribbon',1]],line:'금색 리본을 단 바구니가 보름달 같아!',again:'바구니는 달빛 아래 두고 먹을게.'},
+    {need:[['three',1],['tag',0]],line:'빵 세 개에 카드까지, 진짜 산타 선물이야!',again:'카드는 선물 상자 맨 위에 꽂아 둘게.'}
+  ];
+  const all=(1<<fans.length)-1;
+  const has=(mask,i)=>i>=0&&!!(mask&(1<<i));
+  const tally=mask=>fans.filter((_,i)=>has(mask,i)).length;
+  const valid=v=>Number.isInteger(v)&&v>=0&&v<3;
+  const name=i=>visitors[i].name;
+  const subject=word=>{
+    const c=word.charCodeAt(word.length-1)-0xac00;
+    return word+(c>=0&&c<11172&&c%28?'이':'가');
+  };
+  let uid=0,after=null,from='';
+
+  function cleanPick(raw) {
+    const pick={};
+    for(const f of fields) pick[f]=valid(raw?.[f])?raw[f]:f==='box'?1:0;
+    return pick;
+  }
+  function clean(s,raw) {
+    const earned=Number.isInteger(raw?.earned)?raw.earned&all:0;
+    const album=[];
+    if(Array.isArray(raw?.album)) for(const a of raw.album) {
+      if(album.length===9) break;
+      if(!a||!Number.isInteger(a.guest)||a.guest<0||a.guest>=fans.length||!Number.isSafeInteger(a.no)||a.no<1) continue;
+      if(!Array.isArray(a.codes)||!a.codes.length||a.codes.length>3) continue;
+      const codes=a.codes.filter(c=>typeof c==='string'&&c[0]!=='F'&&recipes.some(r=>r.code===c));
+      if(codes.length!==a.codes.length||album.some(b=>b.no===a.no)) continue;
+      album.push({no:a.no,guest:a.guest,pick:cleanPick(a.pick),codes});
+    }
+    album.sort((a,b)=>b.no-a.no);
+    const newest=album[0]?.no||0;
+    const count=Number.isSafeInteger(raw?.count)&&raw.count>=newest?raw.count:newest;
+    const aim=Number.isInteger(raw?.aim)&&raw.aim>=0&&raw.aim<fans.length&&!has(earned,raw.aim)?raw.aim:-1;
+    return {pick:cleanPick(raw?.pick),last:fields.includes(raw?.last)?raw.last:'',
+      sealed:raw?.sealed===true&&!!s.carry,earned,aim,album,count};
+  }
+  function fits(i,pick,loaves) {
+    return fans[i].need.every(([k,v])=>k==='three'?loaves.length===3:
+      k==='mixed'?loaves.length===3&&new Set(loaves.map(r=>r.code)).size===3:pick[k]===v);
+  }
+  // A chosen hint wins while it still has a sticker. Otherwise new stickers
+  // come before repeat visits, pairs before singles, then the newest choice.
+  function match(pick,loaves,aim=-1,earned=0,last='') {
+    if(aim>=0&&!has(earned,aim)&&fits(aim,pick,loaves)) return aim;
+    let best=-1,rank=-1;
+    fans.forEach((f,i)=>{
+      if(!fits(i,pick,loaves)) return;
+      const score=(has(earned,i)?0:100)+f.need.length*10+(f.need.some(([k])=>k===last)?1:0);
+      if(score>rank) {best=i;rank=score;}
+    });
+    return best;
+  }
+  function wish(i) {
+    return fans[i].need.map(([k,v])=>k==='three'?'빵 세 개':k==='mixed'?'서로 다른 빵 세 개':
+      choices[k].names[v]+choices[k].suffix).join(' + ');
+  }
+  function settle(loaves) {
+    const w=profile.wrap;
+    if(!w.sealed||!loaves.length) {w.sealed=false;return null;}
+    const guest=match(w.pick,loaves,w.aim,w.earned,w.last);
+    const first=!has(w.earned,guest);
+    if(first) {w.earned|=1<<guest;profile.stars++;}
+    if(has(w.earned,w.aim)) w.aim=-1;
+    w.count++;
+    const entry={no:w.count,guest,pick:{...w.pick},codes:loaves.map(r=>r.code)};
+    w.album.unshift(entry);
+    w.album.length=Math.min(w.album.length,9);
+    w.sealed=false;
+    return {...entry,first,stickers:tally(w.earned)};
+  }
+
+  // Drawings. Each SVG gets its own pattern id, because the album shows
+  // several parcels at once and ids are shared across the document.
+  function paperDefs(id,paper) {
+    const tiles=[
+      '<pattern id="'+id+'" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#fbf1e2"/>'+
+        '<rect width="16" height="8" fill="#c7303a" opacity=".5"/><rect width="8" height="16" fill="#c7303a" opacity=".5"/></pattern>',
+      '<pattern id="'+id+'" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#2d7550"/>'+
+        '<path d="M4 12q6-9 13-1q-7 6-13 1zM16 25q6-9 13-1q-7 6-13 1z" fill="#1d5a3b"/>'+
+        '<circle cx="18" cy="9" r="2.6" fill="#d93a43"/><circle cx="21" cy="12" r="2.3" fill="#d93a43"/><circle cx="6" cy="24" r="2.3" fill="#d93a43"/>'+
+        '<circle cx="26" cy="3" r="1.1" fill="#f6f0dc"/><circle cx="10" cy="4" r="1" fill="#f6f0dc"/></pattern>',
+      '<pattern id="'+id+'" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#952638"/>'+
+        '<path d="M8 2l1.8 3.9 4.2.4-3.2 2.8 1 4.1L8 11l-3.8 2.2 1-4.1L2 6.3l4.2-.4z" fill="#f6c34f"/>'+
+        '<path d="M21 15l1.4 3 3.2.3-2.4 2.1.7 3.1-2.9-1.7-2.9 1.7.7-3.1-2.4-2.1 3.2-.3z" fill="#f6c34f"/>'+
+        '<circle cx="23" cy="5" r="1.1" fill="#ffe7a1"/><circle cx="6" cy="22" r="1" fill="#ffe7a1"/></pattern>'
+    ];
+    return tiles[paper];
+  }
+  function bow(x,y,k,ribbon) {
+    const fill=ribbonInk[ribbon],edge=ribbonEdge[ribbon];
+    return '<g transform="translate('+x+' '+y+') scale('+k+')" stroke="'+edge+'" stroke-width="2" stroke-linejoin="round" fill="'+fill+'">'+
+      '<path d="M-3 2l-12 26 9-3 4 8 6-29z"/><path d="M3 2l12 26-9-3-4 8-6-29z"/>'+
+      '<path d="M-2 0C-24-20-36-2-26 6S-8 6-2 0z"/><path d="M2 0C24-20 36-2 26 6S8 6 2 0z"/>'+
+      '<rect x="-6" y="-6" width="12" height="11" rx="4"/></g>';
+  }
+  function boxFront(box,paper,y0,y1) {
+    if(box===0) {
+      const weave=[0,1,2,3].map(n=>'<path d="M'+(36+n*2)+' '+(y0+14+n*13)+'H'+(204-n*2)+'" stroke="#8d5626" stroke-width="3" opacity=".55"/>').join('');
+      const ribs=[0,1,2,3,4,5,6].map(n=>{const x=52+n*23;return '<path d="M'+x+' '+(y0+6)+'L'+(x+(120-x)*.08)+' '+(y1-2)+'" stroke="#8d5626" stroke-width="2.4" opacity=".45"/>';}).join('');
+      return '<path d="M28 '+y0+'H212L196 '+y1+'H44Z" fill="#c4874a" stroke="#7a4820" stroke-width="3" stroke-linejoin="round"/>'+weave+ribs+
+        '<rect x="24" y="'+(y0-6)+'" width="192" height="13" rx="6.5" fill="#d79b5c" stroke="#7a4820" stroke-width="3"/>';
+    }
+    if(box===1) return '<rect x="34" y="'+y0+'" width="172" height="'+(y1-y0)+'" rx="5" fill="#c89a63" stroke="#7b5432" stroke-width="3"/>'+
+      '<path d="M34 '+(y0+12)+'H206" stroke="#a37744" stroke-width="3"/><path d="M48 '+(y1-14)+'h26" stroke="#e7c493" stroke-width="3" stroke-linecap="round"/>';
+    return '<rect x="32" y="'+y0+'" width="176" height="'+(y1-y0)+'" rx="16" fill="#a8bfd0" stroke="#4d6577" stroke-width="3"/>'+
+      '<rect x="28" y="'+(y0-6)+'" width="184" height="15" rx="7.5" fill="#c9d8e3" stroke="#4d6577" stroke-width="3"/>'+
+      '<path d="M50 '+(y0+18)+'q-6 '+((y1-y0)/2-10)+' 4 '+(y1-y0-30)+'" stroke="#eef6fb" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>';
+  }
+  function giftArt(pick,codes,sealed,cls='') {
+    const id='wrapPaper'+(++uid),fill='url(#'+id+')';
+    const {box,paper,ribbon,tag}=pick;
+    const ink=ribbonInk[ribbon],edge=ribbonEdge[ribbon];
+    const label=choices.box.names[box]+', '+choices.paper.names[paper]+' 포장지, '+choices.ribbon.names[ribbon]+
+      (sealed?', '+choices.tag.names[tag]+' 카드를 단 선물세트':'으로 꾸민 열린 상자');
+    if(sealed) {
+      const body=box===0?'<path d="M42 154H198L210 92Q120 34 30 92Z" fill="'+fill+'" stroke="#5a3322" stroke-width="3" stroke-linejoin="round"/>'+
+          '<path d="M48 104C60 30 180 30 192 104" fill="none" stroke="#8a5428" stroke-width="7" stroke-linecap="round"/>'+
+          '<path d="M36 150H204L198 166H42Z" fill="#c4874a" stroke="#7a4820" stroke-width="3"/>':
+        box===1?'<rect x="40" y="82" width="160" height="80" rx="4" fill="'+fill+'" stroke="#5a3322" stroke-width="3"/>'+
+          '<rect x="34" y="66" width="172" height="22" rx="4" fill="'+fill+'" stroke="#5a3322" stroke-width="3"/>'+
+          '<path d="M36 88H204" stroke="#3b2018" stroke-width="2" opacity=".35"/>':
+          '<rect x="38" y="76" width="164" height="86" rx="20" fill="'+fill+'" stroke="#4d6577" stroke-width="3"/>'+
+          '<rect x="32" y="66" width="176" height="20" rx="10" fill="#c9d8e3" stroke="#4d6577" stroke-width="3"/>';
+      const top=box===0?60:box===1?66:66;
+      const band='<rect x="112" y="'+top+'" width="16" height="'+(164-top)+'" fill="'+ink+'" stroke="'+edge+'" stroke-width="2"/>'+
+        '<rect x="'+(box===0?40:36)+'" y="118" width="'+(box===0?160:168)+'" height="14" fill="'+ink+'" stroke="'+edge+'" stroke-width="2"/>';
+      const card='<g transform="rotate(-8 196 140)"><path d="M140 123h86l9 15-9 15h-86z" fill="#fff8e7" stroke="#8b5a3a" stroke-width="2.4"/>'+
+        '<circle cx="226" cy="138" r="3" fill="none" stroke="#8b5a3a" stroke-width="2"/>'+
+        '<text x="181" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="#7a2f23" textLength="72" lengthAdjust="spacingAndGlyphs">'+choices.tag.names[tag]+'</text></g>';
+      return '<div class="giftArt sealed '+cls+'" role="img" aria-label="'+label+'"><svg viewBox="0 0 240 176" aria-hidden="true"><defs>'+paperDefs(id,paper)+'</defs>'+
+        '<ellipse cx="120" cy="167" rx="98" ry="8" fill="#5a3322" opacity=".16"/>'+body+band+bow(120,top,1.12,ribbon)+card+'</svg></div>';
+    }
+    const back='<svg class="giftBack" viewBox="0 0 240 176" aria-hidden="true"><defs>'+paperDefs(id,paper)+'</defs>'+
+      '<ellipse cx="120" cy="167" rx="98" ry="8" fill="#5a3322" opacity=".16"/>'+
+      (box===0?'<path d="M48 110C60 22 180 22 192 110" fill="none" stroke="#8a5428" stroke-width="8" stroke-linecap="round"/>':
+        box===1?'<path d="M40 98L56 40H196L206 98Z" fill="#b98a55" stroke="#7b5432" stroke-width="3" stroke-linejoin="round"/>':'')+
+      '<path d="M38 104L48 68L66 84L84 58L102 80L120 54L138 80L156 58L174 84L192 68L202 104Z" fill="'+fill+'" stroke="#5a3322" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+    const loaves='<div class="giftLoaves" data-count="'+codes.length+'">'+codes.map(c=>pic(c)).join('')+'</div>';
+    const front='<svg class="giftFront" viewBox="0 0 240 176" aria-hidden="true">'+boxFront(box,paper,100,164)+
+      '<rect x="'+(box===2?32:34)+'" y="124" width="'+(box===2?176:172)+'" height="12" fill="'+ink+'" stroke="'+edge+'" stroke-width="2"/>'+
+      bow(box===0?60:58,130,.62,ribbon)+'</svg>';
+    return '<div class="giftArt '+cls+'" role="img" aria-label="'+label+'">'+back+loaves+front+'</div>';
+  }
+  function swatch(f,v) {
+    if(f==='ribbon') return '<svg class="swatch" viewBox="-40 -24 80 64" aria-hidden="true">'+bow(0,0,1,v)+'</svg>';
+    if(f==='paper') {
+      const id='wrapChip'+(++uid);
+      return '<svg class="swatch" viewBox="0 0 40 40" aria-hidden="true"><defs>'+paperDefs(id,v)+'</defs>'+
+        '<rect x="3" y="3" width="34" height="34" rx="9" fill="url(#'+id+')" stroke="#5a3322" stroke-width="2"/></svg>';
+    }
+    if(f==='box') return '<svg class="swatch" viewBox="20 30 200 140" aria-hidden="true">'+
+      (v===0?'<path d="M48 112C60 34 180 34 192 112" fill="none" stroke="#8a5428" stroke-width="10" stroke-linecap="round"/>':'')+boxFront(v,0,100,164)+'</svg>';
+    return '<svg class="swatch" viewBox="0 0 40 40" aria-hidden="true"><path d="M5 11h24l7 9-7 9H5z" fill="#fff8e7" stroke="#8b5a3a" stroke-width="2.4"/>'+
+      '<path d="M10 17h'+(10+v*2)+'M10 23h'+(14-v*3)+'" stroke="#b1223c" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  }
+  function sticker(i,cls='') {
+    return '<span class="wrapSticker '+cls+'">'+motif(i+6)+'</span>';
+  }
+
+  function workshop(focus='') {
+    if(!profile.carry) return fansPage(false);
+    const w=profile.wrap,loaves=parcelRecipes(),codes=loaves.map(r=>r.code);
+    const guest=match(w.pick,loaves,w.aim,w.earned,w.last),first=!has(w.earned,guest);
+    from='wrap';
+    const rows=fields.map(f=>{
+      const c=choices[f];
+      return '<div class="wrapRow" role="group" aria-label="'+c.label+'"><span class="wrapLabel">'+c.label+'</span><div>'+
+        c.names.map((n,v)=>button('wrap'+f+v,swatch(f,v)+'<span>'+n+'</span>','wrapChip',
+          'aria-pressed="'+(w.pick[f]===v)+'"'+(w.sealed?' disabled':''))).join('')+'</div></div>';
+    }).join('');
+    const aimNote=w.aim>=0&&w.aim!==guest&&!has(w.earned,w.aim)?
+      '<small>'+name(w.aim)+' 힌트: '+wish(w.aim)+'</small>':'';
+    const forecast='<div class="wrapForecast" id="wrapNote">'+motif(100+guest,'guestFace')+'<p><b>'+subject(name(guest))+'</b> '+
+      (w.sealed?'열어 볼 거예요.':'찾아올 거예요.')+'<br><span>'+(first?visitors[guest].gift+' 스티커와 별 +1':'다시 만나 반가워할 거예요')+'</span>'+aimNote+'</p></div>';
+    const status='<p class="wrapStatus">'+(w.sealed?'포장 완료! 트리 집에 가져가면 손님이 열어 봐요.':
+      '빵 '+codes.length+'개를 담았어요. 원래 받을 별 '+parcelStars()+'개와 주문 우표는 그대로예요.')+'</p>';
+    const actions=w.sealed?
+      '<div class="craftActions">'+button('wrapUndo','포장 풀기','secondary')+button('go7','트리 집 길 안내')+'</div>'+button('wrapFans','손님 취향표 · 스티커 '+tally(w.earned)+'/9','textlink'):
+      '<div class="craftActions">'+button('wrapFans','손님 취향표','secondary')+button('wrapSeal','포장하기')+'</div>';
+    show('wrap','선물세트 포장 공방','<div class="wrapBench'+(w.sealed?' done':'')+'">'+giftArt(w.pick,codes,w.sealed,'wrapStage')+
+      '<div class="wrapTools">'+rows+forecast+'</div></div>'+status+actions);
+    const target=focus&&panel.querySelector('[data-do="'+focus+'"]:not(:disabled)');
+    if(target) target.focus({preventScroll:true});
+  }
+  function fansPage(albumView=false,focus='') {
+    const w=profile.wrap;
+    if(modal!=='wrapFans') from=modal==='wrap'?'wrap':'';
+    const tabs='<div class="leafTabs" role="group" aria-label="선물세트 기록">'+
+      button('wrapFans','취향표 '+tally(w.earned)+'/9','leafTab','aria-pressed="'+!albumView+'"')+
+      button('wrapAlbum','앨범 '+w.count,'leafTab','aria-pressed="'+albumView+'"')+'</div>';
+    let body;
+    if(albumView) {
+      body=w.album.length?'<ol class="wrapAlbum">'+w.album.map(a=>'<li>'+giftArt(a.pick,a.codes,true,'mini')+
+        '<div><b>'+a.no+'번째 선물세트</b><span>'+motif(100+a.guest,'guestFace')+name(a.guest)+'</span>'+
+        '<small>'+a.codes.map(c=>getRecipe(c).name).join(' · ')+'</small></div></li>').join('')+'</ol>':
+        '<p class="wrapEmpty">빵을 포장해서 트리 집에 전하면 한 장씩 남아요.</p>';
+      body='<p class="bookCaption" id="wrapHint">최근 선물세트 아홉 개를 간직해요.</p>'+body;
+    } else {
+      body='<p class="bookCaption" id="wrapHint">'+(profile.carry?'손님을 골라 힌트를 켜면 조건이 맞을 때 그 손님이 먼저 와요.':
+        '빵을 들고 있을 때 가방이나 O로 포장 공방을 열어요.')+'</p><ul class="wrapFans">'+fans.map((f,i)=>{
+        const got=has(w.earned,i),aimed=w.aim===i;
+        const toggle=got?'<em>받음</em>':button('wrapAim'+i,aimed?'힌트 끄기':'힌트 켜기','wrapAim','aria-pressed="'+aimed+
+          '" aria-label="'+name(i)+' 힌트 '+(aimed?'끄기':'켜기')+'"');
+        return '<li class="'+(got?'got':'')+(aimed?' aimed':'')+'">'+motif(100+i,'guestFace')+
+          '<div><b>'+name(i)+'</b><small>'+wish(i)+'</small></div>'+sticker(i,got?'':'locked')+toggle+'</li>';
+      }).join('')+'</ul>';
+    }
+    const exit=profile.carry?button('wrapOpen','포장 공방으로','secondary'):button('close','닫기','secondary');
+    show('wrapFans','선물세트 손님',tabs+body+'<div class="windowPair">'+exit+'</div>');
+    panel.setAttribute('aria-describedby','wrapHint');
+    const target=focus&&panel.querySelector('[data-do="'+focus+'"]');
+    if(target) target.focus({preventScroll:true});
+  }
+  function thanks(result,next,nextLabel) {
+    after=next;
+    const g=result.guest,friend=fans[g];
+    const words=(result.first?friend.line:friend.again)+' '+tagReply[result.pick.tag];
+    const reward=result.first?'<div class="giftParcel justOpened">'+sticker(g)+'<div><small>스티커 '+result.stickers+'/9 · 별 +1</small><strong>'+
+      visitors[g].gift+' 스티커</strong></div></div>':'';
+    show('wrapThanks',result.first?'새 스티커를 받았어요!':'선물세트를 열어 봤어요',
+      '<div class="wrapBench thanks">'+giftArt(result.pick,result.codes,false,'wrapStage')+'<div class="wrapTools">'+
+      '<div class="kindWords">'+motif(100+g,'guestFace')+'<div><strong>'+name(g)+'</strong><p id="wrapReply">'+words+'</p></div></div>'+
+      reward+'</div></div>'+button('wrapNext',nextLabel));
+    panel.setAttribute('aria-describedby','wrapReply');
+  }
+  function proceed() {
+    const next=after;after=null;
+    if(next) next();else closePanel();
+  }
+  function open() {
+    if(mode!=='walk') return;
+    if(profile.carry) workshop();else fansPage(false);
+  }
+  function command(cmd) {
+    const w=profile.wrap;
+    const choice=/^wrap(box|paper|ribbon|tag)([012])$/.exec(cmd);
+    if(choice) {
+      if(w.sealed||!profile.carry) return;
+      w.pick[choice[1]]=Number(choice[2]);w.last=choice[1];
+      save();cue(choice[1]==='paper'||choice[1]==='tag'?8:2);workshop(cmd);return;
+    }
+    const aim=/^wrapAim(\d)$/.exec(cmd);
+    if(aim) {
+      const i=Number(aim[1]);
+      if(has(w.earned,i)) return;
+      w.aim=w.aim===i?-1:i;save();cue(2);fansPage(false,cmd);return;
+    }
+    if(cmd==='wrapSeal'&&profile.carry&&!w.sealed) {w.sealed=true;save();cue(26);workshop('go7');}
+    else if(cmd==='wrapUndo'&&w.sealed) {w.sealed=false;save();cue(27);workshop('wrapSeal');}
+    else if(cmd==='wrapFans') {cue(8);fansPage(false,'wrapFans');}
+    else if(cmd==='wrapAlbum') {cue(8);fansPage(true,'wrapAlbum');}
+    else if(cmd==='wrapOpen') {cue(2);open();}
+    else if(cmd==='wrapNext') proceed();
+  }
+  function back() {
+    if(modal==='wrapThanks') {proceed();return true;}
+    if(modal==='wrapFans'&&from==='wrap'&&profile.carry) {cue(3);workshop('wrapFans');return true;}
+    return false;
+  }
+  function shortcut(e) {
+    if(e.code!=='KeyO'||e.metaKey||e.ctrlKey||e.altKey||e.isComposing||mode!=='walk') return false;
+    if(modal&&!['bag','carry','patterns','wrapFans'].includes(modal)) return false;
+    e.preventDefault();
+    if(!e.repeat) {cue(2);open();}
+    return true;
+  }
+  function link() {
+    if(!profile.carry) return '';
+    const w=profile.wrap;
+    return button('wrapOpen',(w.sealed?sticker(match(w.pick,parcelRecipes(),w.aim,w.earned,w.last)):pic('gift','wrapIcon'))+
+      '<span>선물세트 포장</span><small>'+(w.sealed?'포장 완료':'상자 · 포장지 · 리본')+'</small><b aria-hidden="true">›</b>','sugarLink wrapLink','aria-keyshortcuts="O"');
+  }
+  return {clean,match,fits,settle,wish,fans,choices,open,command,back,shortcut,thanks,link,
+    stickers:()=>tally(profile.wrap.earned),pages:['wrap','wrapFans','wrapThanks']};
+})();
 function fresh() {
   const s={picnic:cleanPicnic(null,0),scoops:0,post:cleanPost(null,0),bag:[0,0,0,0,0,0],found:[],deliveries:0,stars:0,carry:null,nextButter:0,spot:0,visited:1,starSeen:false,x:0,z:3.26};
   s.loaves=0;s.box=[];s.oven=freshOven();
@@ -11114,6 +11488,7 @@ function fresh() {
   s.sleigh=sleighMail.clean(s,null);
   s.carol=carol.clean(s,null);
   s.parade=carol.march.restore(s,null);
+  s.wrap=giftWrap.clean(s,null);
   return s;
 }
 function restore() {
@@ -11153,6 +11528,7 @@ function restore() {
   s.sleigh=sleighMail.clean(s,s.sleigh);
   s.carol=carol.clean(s,s.carol);
   s.parade=carol.march.restore(s,s.parade);
+  s.wrap=giftWrap.clean(s,s.wrap);
   s.scoops=Number.isSafeInteger(s.scoops)?limit(s.scoops,0,scoopLimit):0;
   return s;
 }
@@ -11434,12 +11810,18 @@ function deliver(sweet=false) {
   const reward=parcelStars()*(sweet?2:1);
   if(sweet) profile.hunt.spent++;
   const payment=finishLetters(loaves),bonus=finishPicnic();
+  const wrapped=giftWrap.settle(loaves);
   const {cards,lead}=sealBox();
   selected=-1;profile.deliveries++;profile.stars+=reward+bonus;
   const completedIntro=tutorial;tutorial=false;
   player.joy=.65;
   save();refreshHud();
   const summary=[code,reward,completedIntro,payment,bonus,sweet,!butterWasHere&&hasButter(),loaves.length];
+  if(wrapped) {
+    if(profile.deliveries!==GOAL) cue(46,'parcel');
+    const next=cards.length?()=>guestThanks(cards,summary,lead):()=>deliveryPanel(...summary,null,true);
+    return giftWrap.thanks(wrapped,next,cards.length?'다음 손님':profile.deliveries===GOAL?'축제 보기':'배달 결과 보기');
+  }
   if(cards.length) {
     if(profile.deliveries!==GOAL) cue(46,'parcel');
     return guestThanks(cards,summary,lead);
@@ -12571,6 +12953,7 @@ function closePanel(sound=modal==='pause'?5:3) {
   }
   if(carol.activePage()&&carol.back()) return;
   if(mailCards.includes(modal)&&sleighMail.back()) return;
+  if(giftWrap.pages.includes(modal)&&giftWrap.back()) return;
   if(shopCards.includes(modal)&&returnShelf()) return;
   if(craftCards.includes(modal)&&leaveCraft()) return;
   if(modal==='snow') save();
@@ -12729,7 +13112,7 @@ function openBag() {
   const extra=profile.scoops?'<p class="scoopNote">두 배 담기 '+profile.scoops+'회 · 7개 이하인 일반 재료만</p>':'';
   const craft=button('decorate',motif(carried?2:4)+(carried?'공방':'도안첩'),'bagCraft',
     'aria-keyshortcuts="C" aria-label="'+(carried?'들고 있는 빵 꾸미기':'공방 도안첩과 작품집')+'"');
-  show('bag','재료 가방',craft+cargo+mailButton()+snackLink()+sugarLink()+extra+
+  show('bag','재료 가방',craft+cargo+giftWrap.link()+mailButton()+snackLink()+sugarLink()+extra+
     '<div id="bag">'+list+'</div><p class="note">'+note+'</p>'+
     (total()&&!carried?button('go6','오븐 길 안내'):''));
 }
@@ -12799,6 +13182,7 @@ function help() {
     row('flat_lamp','받은 엽서에서 답장을 쓰고 썰매를 타요. 좌우로 밀거나 ← →로 방울을 모아요. 갈림길에서는 멈추니 천천히 골라도 돼요. R로 소인첩을 열어요.')+
     row('flat_station','소인첩에서 캐럴 합주회를 열거나 L을 눌러요. 소인을 악보에 찍고 P로 들어 보세요. 완성곡은 빵집 쇼윈도에서 연주할 수 있어요.')+
     row('flat_tree','빵집에 건 캐럴로 손님과 종 퍼레이드를 해요. K를 누르거나 쇼윈도에서 열어요. 손님이 친 여섯 칸을 보고 내 차례에 따라 쳐요.')+
+    row('gift','빵을 들고 있으면 가방이나 O로 선물세트 포장 공방을 열어요. 상자, 포장지, 리본, 카드에 따라 아홉 손님 중 한 명이 상자를 열어 보고, 처음 오면 스티커와 별 하나를 줘요.')+
     row('B17','공방에서는 1~6으로 도구를 고르고 방향키로 움직여요. 스페이스를 누른 채 그리거나 Enter로 찍어요. 한 번 되돌리려면 Ctrl + Z를 눌러요.')+
     row('B06','왼쪽 아래 레시피북에서 빵을 고르면 다음 재료 쪽을 화살표가 가리켜요. 처음에는 근처를 둘러보세요.')+
     row('butter','별빛 버터는 꽝을 막고 히든 빵을 열어요. 획득 후 '+(butterDelay()===1?'한':'두')+' 번 배달하면 다시 나타나요.')+
@@ -12807,7 +13191,7 @@ function help() {
     row('gift','배달 세 번 뒤 가방에서 간식 퍼즐을 열어요. 재료 수에 맞춰 빵 세 개를 담으면 선물로 별빛 버터를 받아요. 소풍에서 친구가 돌아오면 새 퍼즐이 열려요.')+
     row('gift','지도에서 보물찾기를 열고 사진 속 건물을 조사해요. 쪽지를 따라 눈을 털면 재료와 눈꽃 설탕을 찾아요. 사진은 ← →, 힌트는 H, 수색은 E예요. 힌트를 켜도 보상은 같아요.')+
     row('flat_snowcat','다섯 번째 배달 뒤 지도 왼쪽에서 소풍 단서를 봐요. 눈냥이 옆에서 이름이 뜨면 눌러 주세요. 다음 빵 배달까지 함께 걸어요.')+
-    '<p class="note">I 가방 · M 지도 · B 도감 · J 주문 · G 간식 · T 보물 · N 소풍 · P 또는 Esc 일시정지</p>'+button('close','알겠어요')+button('practice','불 조절 연습','secondary')+
+    '<p class="note">I 가방 · M 지도 · B 도감 · J 주문 · O 포장 · G 간식 · T 보물 · N 소풍 · P 또는 Esc 일시정지</p>'+button('close','알겠어요')+button('practice','불 조절 연습','secondary')+
     (mode==='walk'?button('replay','첫 배달 안내 다시 보기','textlink'):''));
 }
 function foodPortrait(code,extra=false) {
@@ -13417,7 +13801,8 @@ function showCarrying() {
     designed:(item===profile.carry?currentDesign():item.draft)?.lines.length,quality:item.reward===5?'히든':item.reward===3?'황금':'일반'
   })));
   show('carry',r.name,foodPortrait(r.code)+(rack||'<p>이 빵을 배달하고 다음 빵을 구워요.</p>')+
-    '<div class="craftActions">'+button('decorate','빵 꾸미기','secondary','aria-keyshortcuts="C"')+button('go7','트리 집 길 안내')+'</div>');
+    '<div class="craftActions">'+button('decorate','빵 꾸미기','secondary','aria-keyshortcuts="C"')+button('go7','트리 집 길 안내')+'</div>'+
+    button('wrapOpen',profile.wrap.sealed?'선물세트 포장 완료 · 다시 보기':'선물세트로 포장하기','textlink','aria-keyshortcuts="O"'));
 }
 // Five lamps are drawn into the postcard. The newest one lights to the chime.
 function postcardLights(n) {
@@ -13475,6 +13860,7 @@ panel.addEventListener('click',e=>{
   if(!cmd||modal==='baking') return;
   if(cmd==='practice') {openPractice();return;}
   if(cmd==='close') closePanel();
+  else if(cmd.startsWith('wrap')) giftWrap.command(cmd);
   else if(cmd==='carolOpen'||cmd==='marchOpen'||cmd==='ringAlbum'||carol.activePage()) carol.command(cmd,e);
   else if(cmd==='seals'||cmd==='reply'||mailCards.includes(modal)) sleighMail.command(cmd);
   else if(cmd==='shop') {cue(2);openWindow();}
@@ -13669,7 +14055,7 @@ function connectControls(canvas) {
   };
 }
 onkeydown=e=>{
-  if(carol.shortcut(e)||sleighMail.shortcut(e)||shopShortcut(e)||craftShortcut(e)||e.metaKey||e.altKey||e.ctrlKey) return;
+  if(carol.shortcut(e)||sleighMail.shortcut(e)||giftWrap.shortcut(e)||shopShortcut(e)||craftShortcut(e)||e.metaKey||e.altKey||e.ctrlKey) return;
   if(modal) {
     if(!e.isComposing&&!e.shiftKey&&/^[123]$/.test(e.key)&&
         (modal==='oven'||panel.querySelector('.plateRack'))) {
@@ -13701,7 +14087,7 @@ onkeydown=e=>{
       return;
     }
     // A held key must not activate the freshly focused result action.
-    if(['result','sprinkle','snow','hunt','delivered',...craftCards,...shopCards,...mailCards,...musicPages].includes(modal)&&e.repeat&&['Space','Enter','NumpadEnter'].includes(e.code)) {
+    if(['result','sprinkle','snow','hunt','delivered','wrapThanks',...craftCards,...shopCards,...mailCards,...musicPages].includes(modal)&&e.repeat&&['Space','Enter','NumpadEnter'].includes(e.code)) {
       e.preventDefault();return;
     }
     if(hotOven()&&['Space','Enter','NumpadEnter','KeyE'].includes(e.code)&&
