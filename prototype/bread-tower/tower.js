@@ -40,7 +40,9 @@
   };
   // Final delta · physics: θ'' = +k·sinθ − c·ω + u + w.
   // u is the drag: u = −u_max × stick (dragging toward the lean pushes back).
-  const INPUT = {uMax: 2.4, deadPx: 8, fullPx: 96, smooth: .06, release: .12};
+  // Tap (B안, confirmed): a touch lifted within 120 ms that moved less than
+  // 10 px is a tap (stick the bread); anything else is a drag.
+  const INPUT = {uMax: 2.4, deadPx: 8, fullPx: 96, smooth: .06, release: .12, tapMs: 120, tapPx: 10};
   // PROVISIONAL k·c table by layer count. k (rad/s²) grows and c (1/s) falls
   // as the tower grows, so each layer adds risk. Every row keeps
   // k·sin32° < u_max (a full drag still wins at the collapse edge).
@@ -58,6 +60,8 @@
     if (a <= INPUT.deadPx) return 0;
     return Math.sign(dx) * Math.min(1, (a - INPUT.deadPx) / (INPUT.fullPx - INPUT.deadPx));
   }
+  // Inside the 120 ms / 10 px boundary is a tap; on or past it is a drag.
+  const isTap = (ms, px) => ms < INPUT.tapMs && Math.abs(px) < INPUT.tapPx;
   // Five bread materials. mass/slip: kick of an off-centre landing; damp:
   // scales c; height: layer height on screen; stick: how much of the landing
   // offset the bread keeps.
@@ -368,7 +372,7 @@
     return 'calm';
   }
 
-  const api = {INPUT, KC, kcRow, stickFromDrag, CELLS, CELL_W, targetCell, ENV, envFor, COMBO_NOTES, MIX, CAMERA, LAYOUT, zoomFor, ready,
+  const api = {INPUT, KC, kcRow, stickFromDrag, isTap, CELLS, CELL_W, targetCell, ENV, envFor, COMBO_NOTES, MIX, CAMERA, LAYOUT, zoomFor, ready,
     isFirstBread, streakMult, TITLE, resultTicks, COMBOS, FACES, JUICE, face, RULES, MATERIALS, CUSTOMERS, JUDGE, PHYS, DEG,
     create, step, tap, restart, swingX, targetX, perfectWindow, customer, nextKind, avgDamp};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

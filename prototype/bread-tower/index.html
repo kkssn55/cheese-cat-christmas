@@ -157,7 +157,7 @@ window.__game={get best(){return best},get bestLayers(){return bestLayers},get s
 // --- input (final delta 10) · drag anywhere. The stick is the horizontal
 // distance from where the finger went down (dead zone 8 px, full at 96 px).
 // A 96 px ring shows at the touch start for 0.3 s. A quick touch (under
-// 0.25 s, under 12 px) sticks the bread. Any touch on the result card restarts.
+// 120 ms, under 10 px: T.isTap) sticks the bread. Any touch on the result card restarts.
 let ptr=null;
 cv.addEventListener('pointerdown',e=>{
   audio();
@@ -173,7 +173,7 @@ cv.addEventListener('pointermove',e=>{
 });
 function release(e){
   if(!ptr||e.pointerId!==ptr.id)return;
-  const quick=performance.now()-ptr.t<250&&ptr.moved<12;
+  const quick=T.isTap(performance.now()-ptr.t,ptr.moved);
   ptr=null;
   if(quick)press();
 }

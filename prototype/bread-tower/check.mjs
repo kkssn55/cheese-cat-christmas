@@ -205,6 +205,16 @@ ok(T.CUSTOMERS.every(c => c.side === 1 || c.side === -1), '손님은 화면 가�
   ok(/fig\.headY-bh/.test(html) && /fig\.side<0/.test(html), '말풍선은 손님 머리 위(가장자리 쪽)에만');
 }
 
+// ── tap boundary (B안: 120 ms · 10 px) ──
+{
+  ok(INPUT.tapMs === 120 && INPUT.tapPx === 10, '톡 판정 B안: 120 ms · 10 px', `tapMs ${INPUT.tapMs} · tapPx ${INPUT.tapPx}`);
+  const inside = [[0, 0], [60, 5], [119, 0], [119.9, 9], [0, 9.9], [119, -9]], outside = [[120, 0], [0, 10], [120, 10], [121, 3], [50, 11], [80, -10], [250, 0], [100, 12]];
+  ok(inside.every(([ms, px]) => T.isTap(ms, px)), '경계 안쪽(120 ms 미만이고 10 px 미만)은 톡', inside.map(v => v.join('ms/') + 'px').join(', '));
+  ok(outside.every(([ms, px]) => !T.isTap(ms, px)), '경계 바깥(120 ms 이상이거나 10 px 이상)은 드래그', outside.map(v => v.join('ms/') + 'px').join(', '));
+  ok(!T.isTap(250 - 1, 0) && !T.isTap(0, 12 - 1), '이전 기준(250 ms · 12 px)으로는 톡이던 249 ms·0 px, 0 ms·11 px도 이제 드래그');
+  ok(/const quick=T\.isTap\(performance\.now\(\)-ptr\.t,ptr\.moved\)/.test(html) && !/<250&&ptr\.moved<12/.test(html), '화면 코드가 T.isTap(120 ms · 10 px)으로 판정');
+}
+
 // ── first 5 seconds, no words (첫 플레이어블 점검) ──
 {
   ok(RULES.startTilt === 8 * DEG && near(T.create().theta / DEG, 8), '시작 기울기 실제 값 8°');
