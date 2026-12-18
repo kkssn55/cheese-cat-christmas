@@ -208,5 +208,37 @@ function play(customer, {skill = 1, aim = .015, seed = 7, until = () => false} =
   ok(T.TITLE === '한 층만 더' && /<title>한 층만 더<\/title>/.test(html) && !/빵 탑 배달 v2\.0 ·/.test(html), '제목 "한 층만 더"');
 }
 
+// 6th delta · preview
+{
+  const s = T.create();
+  const pv = T.preview(s), order = T.CUSTOMERS[0].order;
+  ok(pv.next.length === 3 && pv.next.every((k, i) => k === order[i]) && pv.next[0] === T.nextKind(s), '예고: 다음 빵 3개가 실제 순서와 같음', pv.next.join(', '));
+  ok(pv.checkpointIn === 5 && pv.nextCustomer.name === T.CUSTOMERS[1].name, '예고: 70% 저장까지 5구간 · 다음 손님 ' + pv.nextCustomer.name);
+  const n = T.create({customer: 1});
+  ok(T.preview(n).nextTarget === 'right', '예고: 니콜 다음 표적 방향(오른쪽)');
+  const c = T.create(); c.layers[2].kind = 'milk'; T.CUSTOMERS[0].order[0] = 'cheese';
+  const pc = T.preview(c); T.CUSTOMERS[0].order[0] = 'milk';
+  ok(pc.combo === '치즈 밀크' && pc.comboBonus === 150, '예고: 다음 빵이 조합이면 미리 알림');
+  const last = T.create({customer: 4}); last.leg = 6;
+  ok(T.preview(last).next.length === 1 && T.preview(last).nextCustomer === null, '예고: 마지막 구간·마지막 손님에서 남은 것만 보여 줌(엔들리스 없음)');
+  const lucky = play(0, {until: s => s.leg === 5 && s.phase === 'catch'});
+  ok(T.preview(lucky).checkpointIn === 0, '예고: 70% 저장 뒤 "저장됨"');
+}
+// 6th delta · mix
+{
+  const M = T.MIX, b = M.buses, names = Object.keys(b);
+  const byPrio = names.slice().sort((x, y) => b[y].priority - b[x].priority);
+  const louderFirst = byPrio.every((k, i) => i === 0 || b[k].db <= b[byPrio[i - 1]].db);
+  ok(names.length === 5 && louderFirst, '믹스: 버스 5개, 우선순위 높을수록 크게', byPrio.map(k => `${k} ${b[k].db}dB`).join(' / '));
+  ok(M.master <= -1 && M.limiter.threshold < 0 && M.limiter.ratio >= 10, '믹스: 마스터 -3 dB + 리미터', `threshold ${M.limiter.threshold} dB, ${M.limiter.ratio}:1`);
+  ok(M.duck.by.every(k => b[k]) && M.duck.targets.every(k => b[k] && !M.duck.by.includes(k)) && M.duck.db < 0, '믹스: 보상·실패음이 걸음·UI·전구를 덕킹', M.duck.db + ' dB');
+  ok(M.voices === 6, '믹스: 동시 6음 제한');
+  const s = T.create(); T.tap(s); let steps = 0;
+  while (s.phase === 'walk') { T.step(s, dt, 1.6 * s.theta + .55 * s.omega); steps += s.events.filter(e => e.type === 'step').length; }
+  ok(steps === 3, '믹스: 2초 걷기에 걸음 소리 3번(0.5·1.0·1.5초)', steps + '번');
+  const src = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
+  ok(!/<audio|audio\/mpeg|\.mp3|\.ogg|bgm|music/i.test(src.replace(/No music here\./, '')), '믹스: 배경음악·외부 소리 파일 없음');
+}
+
 console.log(failed ? `\n${failed} FAILED` : '\nALL PASS');
 process.exit(failed ? 1 : 0);

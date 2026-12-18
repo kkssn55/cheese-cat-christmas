@@ -125,6 +125,40 @@
   const customer = s => CUSTOMERS[s.customer % CUSTOMERS.length];
   const nextKind = s => customer(s).order[s.leg % customer(s).order.length];
 
+  // 6th delta · preview: what comes next, so the player can plan one layer ahead.
+  function preview(s) {
+    const c = customer(s), legsLeft = RULES.legs - s.leg;
+    const next = [];
+    for (let i = 0; i < Math.min(3, legsLeft); i++) next.push(c.order[(s.leg + i) % c.order.length]);
+    const top = s.layers[s.layers.length - 1].kind;
+    const combo = next.length ? COMBOS.find(k => k.pair.includes(next[0]) && k.pair.includes(top) && next[0] !== top) : null;
+    const cpLeg = Math.ceil(RULES.legs * RULES.resumeAt - 1e-9);
+    const nextTarget = s.leg + 1 < RULES.legs ? c.target(s.leg + 1, s.time) : null;
+    const nc = s.customer + 1 < CUSTOMERS.length ? CUSTOMERS[s.customer + 1] : null;
+    return {
+      next, combo: combo ? combo.name : null, comboBonus: combo ? combo.bonus : 0,
+      checkpointIn: s.checkpoint ? 0 : Math.max(0, cpLeg - s.leg),
+      nextTarget: nextTarget == null ? null : nextTarget < -.04 ? 'left' : nextTarget > .04 ? 'right' : 'center',
+      legsLeft,
+      nextCustomer: nc ? {name: nc.name, rule: nc.rule} : null,
+    };
+  }
+
+  // 6th delta · mix. Synth sounds go through buses into a limiter. Levels are
+  // dB at the bus. Big moments duck the steady layers so they read clearly.
+  const MIX = {
+    master: -3, limiter: {threshold: -6, ratio: 12, attack: .003, release: .12},
+    buses: {
+      fail: {db: -4, priority: 5},       // collapse, Miss, heartbeat
+      reward: {db: -6, priority: 4},     // Perfect, combo, fever, delivered
+      bulb: {db: -10, priority: 3},      // tree arrival chime
+      ui: {db: -12, priority: 2},        // Good, restart, intro
+      walk: {db: -22, priority: 1},      // footsteps in the snow
+    },
+    duck: {by: ['fail', 'reward'], targets: ['walk', 'ui', 'bulb'], db: -9, attack: .02, hold: .18, release: .25},
+    voices: 6,
+  };
+
   function stats(s) {
     let mass = 0, moment = 0, offset = 0, damp = 0, y = 0;
     for (const l of s.layers) {
@@ -164,6 +198,7 @@
       // A bump in the snow path twice a second.
       if (Math.floor((s.phaseTime - dt) / .5) !== Math.floor(s.phaseTime / .5)) {
         s.omega += (s.rand() < .5 ? -1 : 1) * PHYS.bump * (.6 + .4 * s.rand());
+        s.events.push({type: 'step'});
       }
     }
     const row = controlRow(s);
@@ -275,7 +310,7 @@
     return 'calm';
   }
 
-  const api = {TITLE, CONTROL, controlRow, resultTicks, COMBOS, FACES, JUICE, face, RULES, MATERIALS, CUSTOMERS, JUDGE, PHYS, DEG, create, step, tap, restart, stats, swingX, targetX, perfectWindow, customer, nextKind};
+  const api = {preview, MIX, TITLE, CONTROL, controlRow, resultTicks, COMBOS, FACES, JUICE, face, RULES, MATERIALS, CUSTOMERS, JUDGE, PHYS, DEG, create, step, tap, restart, stats, swingX, targetX, perfectWindow, customer, nextKind};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BreadTower = api;
 })(this);
