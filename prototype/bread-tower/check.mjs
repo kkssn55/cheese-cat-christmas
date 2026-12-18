@@ -217,7 +217,7 @@ ok(T.CUSTOMERS.every(c => c.side === 1 || c.side === -1), '손님은 화면 가�
 
 // ── first 5 seconds, no words (첫 플레이어블 점검) ──
 {
-  ok(RULES.startTilt === 8 * DEG && near(T.create().theta / DEG, 8), '시작 기울기 실제 값 8°');
+  ok(RULES.startTilt === 20 * DEG && near(T.create().theta / DEG, 20), '시작 기울기 실제 값 20°(확정)', (T.create().theta / DEG).toFixed(1) + '°');
   ok(!/fillText\('어디서나 좌우로/.test(html), '무설명: 첫 화면 설명 글귀 없음');
   ok(/function tutorial\(u\)/.test(html) && /if\(s\.time<1\)\{\s*scene\.tutorial='drag'/.test(html) && /for\(const d of \[-1,1\]\)/.test(html) && /hand\(W\/2\+Math\.sin\(s\.time\*Math\.PI\*2\)/.test(html), '튜토리얼: 기운 3층 + 좌우 화살표 + 손가락 1초');
   ok(/T\.ready\(s\)&&s\.cells>=T\.RULES\.cellsSweep\)\{\s*scene\.tutorial='tap'/.test(html) && /sx\(T\.CELLS\[T\.targetCell\(s\)\]\)/.test(html) && /s\.customer!==0\|\|s\.resumed\|\|s\.leg!==0\|\|s\.judgments\.length/.test(html), '튜토리얼: 포슬 표적 칸 위 톡 아이콘(첫 꽂기까지)');
@@ -228,7 +228,7 @@ ok(T.CUSTOMERS.every(c => c.side === 1 || c.side === -1), '손님은 화면 가�
 // ── kept from earlier deltas ──
 {
   const s = T.create();
-  ok(s.layers.length === 3 && near(s.theta, 8 * DEG), '빵 3층·기울어진 시작', `${s.layers.length}층, ${(s.theta / DEG).toFixed(1)}°`);
+  ok(s.layers.length === 3 && near(s.theta, 20 * DEG), '빵 3층·20° 기울어진 시작', `${s.layers.length}층, ${(s.theta / DEG).toFixed(1)}°`);
   toReady(s); lineUp(s); T.tap(s);
   let t = 0; while (s.phase === 'walk') { T.step(s, dt, pd(s), true); t += dt; }
   ok(near(t, 2, dt * 1.5), '탭 후 2초 걷기', t.toFixed(3) + '초');

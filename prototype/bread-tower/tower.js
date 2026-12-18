@@ -10,7 +10,7 @@
   'use strict';
   const DEG = Math.PI / 180;
   const RULES = {
-    startTilt: 8 * DEG,          // the tower starts leaning
+    startTilt: 20 * DEG,         // the tower starts leaning (confirmed 20°)
     startLayers: 3,
     legs: 7,                     // breads to stick per customer
     walkSeconds: 2,              // after each catch, 2 s of walking
