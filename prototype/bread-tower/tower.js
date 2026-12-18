@@ -43,16 +43,22 @@
   // Tap (B안, confirmed): a touch lifted within 120 ms that moved less than
   // 10 px is a tap (stick the bread); anything else is a drag.
   const INPUT = {uMax: 2.4, deadPx: 8, fullPx: 96, smooth: .06, release: .12, tapMs: 120, tapPx: 10};
-  // PROVISIONAL k·c table by layer count. k (rad/s²) grows and c (1/s) falls
-  // as the tower grows, so each layer adds risk. Every row keeps
-  // k·sin32° < u_max (a full drag still wins at the collapse edge).
-  const KC = [
-    {from: 1, to: 4, k: 1.6, c: 1.4},
-    {from: 5, to: 6, k: 1.9, c: 1.25},
-    {from: 7, to: 8, k: 2.2, c: 1.1},
-    {from: 9, to: 10, k: 2.5, c: .95},
+  // CONFIRMED k·u_max table by layer count n (커밋 큐 C):
+  //   k:     n 1~5  2.2 + 0.2·(n−1)   (2.2 → 3.0)
+  //          n 6~9  3.35 + 0.35·(n−6) (3.35 → 4.4)
+  //          n 10+  4.8 + 0.5·(n−10)
+  //   u_max: n 1~9  2.4;  n 10+  2.4 + 0.06·(n−9)
+  const kAt = n => n <= 5 ? 2.2 + .2 * (Math.max(1, n) - 1) : n <= 9 ? 3.35 + .35 * (n - 6) : 4.8 + .5 * (n - 10);
+  const uMaxAt = n => n <= 9 ? INPUT.uMax : INPUT.uMax + .06 * (n - 9);
+  // c is not in the confirmed table: these c rows are still PROVISIONAL.
+  const C_ROWS = [
+    {from: 1, to: 4, c: 1.4},
+    {from: 5, to: 6, c: 1.25},
+    {from: 7, to: 8, c: 1.1},
+    {from: 9, to: Infinity, c: .95},
   ];
-  const kcRow = s => KC.find(r => s.layers.length >= r.from && s.layers.length <= r.to) || KC[KC.length - 1];
+  const cAt = n => (C_ROWS.find(r => n >= r.from && n <= r.to) || C_ROWS[C_ROWS.length - 1]).c;
+  const kcRow = s => { const n = s.layers.length; return {n, k: kAt(n), c: cAt(n), uMax: uMaxAt(n)}; };
   // Drag distance (px from the touch start) → stick in [-1, 1]: dead zone ±8 px,
   // full input from |dx| ≥ 96 px.
   function stickFromDrag(dx) {
@@ -194,7 +200,7 @@
     const target = Math.max(-1, Math.min(1, stick));
     if (held) s.stick += (target - s.stick) * (1 - Math.exp(-dt / INPUT.smooth));
     else s.stick = Math.sign(s.stick) * Math.max(0, Math.abs(s.stick) - dt / INPUT.release);
-    s.u = -INPUT.uMax * s.stick;
+    s.u = -uMaxAt(s.layers.length) * s.stick;
 
     // customer approach (final delta 5), then the lure (final delta 6)
     if (s.approach > 0) {
@@ -372,7 +378,7 @@
     return 'calm';
   }
 
-  const api = {INPUT, KC, kcRow, stickFromDrag, isTap, CELLS, CELL_W, targetCell, ENV, envFor, COMBO_NOTES, MIX, CAMERA, LAYOUT, zoomFor, ready,
+  const api = {INPUT, kAt, uMaxAt, cAt, C_ROWS, kcRow, stickFromDrag, isTap, CELLS, CELL_W, targetCell, ENV, envFor, COMBO_NOTES, MIX, CAMERA, LAYOUT, zoomFor, ready,
     isFirstBread, streakMult, TITLE, resultTicks, COMBOS, FACES, JUICE, face, RULES, MATERIALS, CUSTOMERS, JUDGE, PHYS, DEG,
     create, step, tap, restart, swingX, targetX, perfectWindow, customer, nextKind, avgDamp};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

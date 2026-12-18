@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 const require = createRequire(import.meta.url);
 const T = require('./tower.js');
-const {RULES, DEG, INPUT, KC, MIX, CAMERA, LAYOUT} = T;
+const {RULES, DEG, INPUT, MIX, CAMERA, LAYOUT} = T;
 const here = new URL('.', import.meta.url);
 const src = f => readFileSync(new URL(f, here), 'utf8');
 const towerSrc = src('tower.js'), html = src('index.html');
@@ -12,7 +12,7 @@ const dt = 1 / 120;
 let failed = 0, count = 0;
 const ok = (cond, label, extra = '') => { count++; console.log((cond ? 'PASS ' : 'FAIL ') + label + (extra ? ' · ' + extra : '')); if (!cond) failed++; };
 const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
-const pd = s => Math.max(-1, Math.min(1, 1.6 * s.theta + .55 * s.omega));
+const pd = s => Math.max(-1, Math.min(1, 2.5 * s.theta + .8 * s.omega));   // a careful player (stronger since the confirmed k)
 // step until a condition (or a time limit), collecting events
 function run(s, secs, stick = pd, until = () => false) {
   const evs = []; let t = 0;
@@ -63,16 +63,27 @@ ok(T.stickFromDrag(8) === 0 && T.stickFromDrag(-8) === 0 && T.stickFromDrag(9) >
   ok(a.phase !== 'result', '32° 초과 0.29초는 버팀');
   run(a, .05, 0); ok(a.phase === 'result' && !a.result.delivered, '32° 초과 0.3초면 붕괴');
 }
-// k·c table (PROVISIONAL)
+// k·u_max table (CONFIRMED, 커밋 큐 C) · boundary values by layer count
 {
-  let cont = KC[0].from === 1, mono = true, wins = true;
-  KC.forEach((r, i) => { if (i) { cont = cont && r.from === KC[i - 1].to + 1; mono = mono && r.k > KC[i - 1].k && r.c < KC[i - 1].c; } wins = wins && r.k * Math.sin(RULES.collapseAngle) < INPUT.uMax; });
-  ok(cont && KC[KC.length - 1].to >= RULES.startLayers + RULES.legs, 'k·c 표: 1~10층을 빈틈없이', KC.map(r => `${r.from}-${r.to}층 k${r.k} c${r.c}`).join(' / '));
-  ok(mono, 'k·c 표: 층이 높을수록 k↑ c↓');
-  ok(wins, 'k·c 표: 모든 줄에서 k·sin32° < u_max(끝까지 끌면 버틸 수 있음)', KC.map(r => (r.k * Math.sin(RULES.collapseAngle)).toFixed(2)).join(', '));
-  ok(/PROVISIONAL k·c table/.test(towerSrc), 'k·c 표는 잠정값으로 표시(확정 아님)');
-  const s = T.create(); ok(T.kcRow(s) === KC[0], '3층 시작은 k·c 첫 줄');
-  s.layers.length = 10; ok(T.kcRow(s) === KC[KC.length - 1], '10층은 k·c 마지막 줄');
+  const K = {1: 2.2, 2: 2.4, 5: 3.0, 6: 3.35, 7: 3.7, 9: 4.4, 10: 4.8, 11: 5.3, 12: 5.8};
+  ok(Object.entries(K).every(([n, k]) => near(T.kAt(+n), k, 1e-9)), 'k 경계: 1층 2.2 · 5층 3.0 · 6층 3.35 · 9층 4.4 · 10층 4.8 · 11층 5.3', Object.keys(K).map(n => `${n}층 ${T.kAt(+n).toFixed(2)}`).join(' '));
+  const step = (a, b) => { const d = []; for (let n = a; n < b; n++) d.push(+(T.kAt(n + 1) - T.kAt(n)).toFixed(9)); return d; };
+  ok(step(1, 5).every(d => near(d, .2, 1e-9)), 'k 1~5층: 층마다 +0.2', step(1, 5).join(','));
+  ok(step(6, 9).every(d => near(d, .35, 1e-9)), 'k 6~9층: 층마다 +0.35', step(6, 9).join(','));
+  ok(step(10, 14).every(d => near(d, .5, 1e-9)), 'k 10층부터: 층마다 +0.5', step(10, 14).join(','));
+  ok(near(T.kAt(6) - T.kAt(5), .35, 1e-9) && near(T.kAt(10) - T.kAt(9), .4, 1e-9), 'k 구간 경계: 5→6층 +0.35, 9→10층 +0.4(표 그대로)');
+  ok([1, 5, 6, 8, 9].every(n => T.uMaxAt(n) === 2.4), 'u_max 1~9층 2.4 고정', [1, 5, 6, 8, 9].map(n => T.uMaxAt(n)).join(','));
+  ok(near(T.uMaxAt(10), 2.46, 1e-9) && near(T.uMaxAt(11), 2.52, 1e-9) && near(T.uMaxAt(15), 2.76, 1e-9), 'u_max 10층부터 2.4 + 0.06·(층−9)', `10층 ${T.uMaxAt(10).toFixed(2)} · 11층 ${T.uMaxAt(11).toFixed(2)} · 15층 ${T.uMaxAt(15).toFixed(2)}`);
+  ok(/CONFIRMED k·u_max table/.test(towerSrc) && /c is not in the confirmed table: these c rows are still PROVISIONAL/.test(towerSrc), 'k·u_max는 확정값, c는 확정 표에 없어 잠정값으로 표시');
+  const s = T.create(); ok(near(T.kcRow(s).k, 2.6, 1e-9) && T.kcRow(s).uMax === 2.4, '3층 시작: k 2.6 · u_max 2.4');
+  // the step really uses the table: 6 layers, and full drag at 10 layers
+  const a = T.create(); a.approach = 0; a.layers = Array.from({length: 6}, () => ({kind: 'milk', offset: 0})); a.theta = 10 * DEG; a.omega = 0; a.stick = 0;
+  T.step(a, dt, 0, false); ok(near(a.omega, T.kAt(6) * Math.sin(10 * DEG) * dt, 1e-9), '물리 계산이 층수별 k를 씀(6층 k 3.35)');
+  const b = T.create(); b.layers = Array.from({length: 10}, () => ({kind: 'milk', offset: 0})); let t = 0;
+  while (t < 1) { b.theta = 0; b.omega = 0; T.step(b, dt, 1, true); t += dt; }
+  ok(near(b.u, -2.46, 3e-3), '10층에서 끝까지 끌면 u = −2.46', b.u.toFixed(3));
+  const hold = n => Math.asin(Math.min(1, T.uMaxAt(n) / T.kAt(n))) / DEG;
+  ok([1, 3, 5, 6, 9].every(n => hold(n) > 32), '1~9층: 32°에서도 끝까지 끌면 되돌릴 수 있음', [3, 6, 9].map(n => `${n}층 ${hold(n).toFixed(1)}°까지`).join(' · '));
 }
 {
   const s = T.create(); run(s, 20, 0);
