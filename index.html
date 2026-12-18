@@ -11615,15 +11615,77 @@ const rush=(()=>{
   // line in front of the tree house and the oven's warmth by reputation.
   function draw(t,unit) {
     const r=profile.rush;if(!r) return;
-    const tree=places[TREE],lit=Math.min(r.served,bulbs);
-    const colors=['#ff3655','#fff281','#58ffc8','#ff9629','#ff498d','#7fd2ff'];
-    for(let j=0;j<bulbs;j++) {
-      const h=.8+j/bulbs*3.9,ang=j*2.4+.6,w=(1-j/bulbs)*.95+.18;
-      const [x,y]=project(tree.x+Math.cos(ang)*w,tree.z+Math.sin(ang)*w*.6,h);
-      if(j<lit) light(x,y,unit*(j===lit-1&&last?.lights===lit?.12:.085)*(1+(reduceMotion.matches?0:.12*Math.sin(t*3+j))),colors[j%colors.length]);
-      else {fx.beginPath();fx.arc(x,y,unit*.035,0,7);fx.fillStyle='#ffffff70';fx.fill();}
+    const tree=places[TREE],lit=Math.min(r.served,bulbs),glow=lit/bulbs;
+    const at=h=>project(tree.x,tree.z,h);
+    // Dusk on the tree at first: a cool shade over the crown that lifts as
+    // the customers' bulbs come on, replaced by a warm glow.
+    const [cx,cy]=at(2.75),[,top]=at(4.6),[,low]=at(.9);
+    const rx=unit*2.05,ry=Math.max(unit,(low-top)*.62);
+    fx.save();fx.translate(cx,cy);fx.scale(1,ry/rx);
+    const shade=fx.createRadialGradient(0,0,0,0,0,rx);
+    const dark=.4*(1-glow);
+    shade.addColorStop(0,'rgba(24,32,66,'+dark+')');shade.addColorStop(.72,'rgba(24,32,66,'+dark*.8+')');shade.addColorStop(1,'rgba(24,32,66,0)');
+    fx.fillStyle=shade;fx.fillRect(-rx,-rx,rx*2,rx*2);
+    if(lit) {
+      const warm=fx.createRadialGradient(0,0,0,0,0,rx*1.25);
+      warm.addColorStop(0,'rgba(255,214,120,'+.3*glow+')');warm.addColorStop(1,'rgba(255,214,120,0)');
+      fx.fillStyle=warm;fx.fillRect(-rx*1.25,-rx*1.25,rx*2.5,rx*2.5);
     }
-    if(lit===bulbs) {const [x,y]=project(tree.x,tree.z,5.45);shine(x,y,unit*1.3,'#fff4a0c8');light(x,y,unit*.2,'#ffd84a');}
+    fx.restore();
+    // A garland draped across the front of the crown: four rows of five,
+    // lit from the bottom row up, on a dark wire so unlit sockets read as off.
+    const spots=[];
+    for(let row=0;row<4;row++) for(let k=0;k<5;k++) {
+      const i=row%2?4-k:k,ang=Math.PI*(.14+i*.18),w=1.26-row*.26;
+      spots.push(project(tree.x+Math.cos(ang)*w,tree.z+Math.sin(ang)*w*.62,1.5+row*.8));
+    }
+    fx.save();fx.lineCap='round';fx.lineJoin='round';
+    for(let j=1;j<bulbs;j++) {
+      const [ax,ay]=spots[j-1],[bx,by]=spots[j],sag=j%5?unit*.16:-unit*.05;
+      fx.beginPath();fx.moveTo(ax,ay);fx.quadraticCurveTo((ax+bx)/2,(ay+by)/2+sag,bx,by);
+      fx.strokeStyle=j<lit?'#6b4a2ad9':'#2f262099';fx.lineWidth=Math.max(1.5,unit*.035);fx.stroke();
+    }
+    fx.restore();
+    const warmth=['#fff1a8','#ffd36b','#ffe8c2','#ffc650'];
+    spots.forEach(([x,y],j)=>{
+      if(j<lit) {
+        const fresh=j===lit-1&&last?.lights===lit;
+        const pulse=1+(reduceMotion.matches?0:.1*Math.sin(t*2.6+j*1.7));
+        const size=unit*(fresh?.17:.13)*pulse;
+        shine(x,y,size*4.2,warmth[j%4]+'c4');
+        fx.beginPath();fx.arc(x,y,size*.62,0,7);fx.fillStyle='#fffbe6';fx.fill();
+        fx.lineWidth=Math.max(1,unit*.02);fx.strokeStyle=warmth[j%4];fx.stroke();
+      } else {
+        fx.beginPath();fx.arc(x,y,unit*.065,0,7);fx.fillStyle='#4a3b31';fx.fill();
+        fx.lineWidth=Math.max(1,unit*.018);fx.strokeStyle='#ffffff66';fx.stroke();
+      }
+    });
+    // The star on top stays grey until the twentieth customer, then shines.
+    const [starX,starY]=at(4.8),sx=starX-unit*.1,sy=starY-unit*.15,sr=unit*.5,tilt=-.16;
+    const star=(radius,fill)=>{
+      fx.beginPath();
+      for(let k=0;k<10;k++) {const a=tilt-Math.PI/2+k*Math.PI/5,d=k%2?radius*.46:radius;fx.lineTo(sx+Math.cos(a)*d,sy+Math.sin(a)*d);}
+      fx.closePath();fx.fillStyle=fill;fx.fill();
+    };
+    if(lit===bulbs) {
+      const spin=reduceMotion.matches?0:t*.35;
+      shine(sx,sy,unit*2.6,'#fff1a0b8');
+      fx.save();fx.translate(sx,sy);fx.rotate(spin);
+      for(let k=0;k<8;k++) {
+        fx.rotate(Math.PI/4);
+        const g=fx.createLinearGradient(0,0,0,-unit*(k%2?1.1:1.7));
+        g.addColorStop(0,'#fff6c2e6');g.addColorStop(1,'#fff6c200');
+        fx.beginPath();fx.moveTo(-unit*.07,0);fx.lineTo(0,-unit*(k%2?1.1:1.7));fx.lineTo(unit*.07,0);fx.fillStyle=g;fx.fill();
+      }
+      fx.restore();
+      star(sr*1.08,'#ffd23c');star(sr*.55,'#fffbe0');
+    } else {
+      // Unlit: the star sits in the same dusk as the tree, a soft veil
+      // rather than a painted shape, so it lines up at every camera angle.
+      const veil=fx.createRadialGradient(sx,sy,0,sx,sy,sr*1.55);
+      veil.addColorStop(0,'rgba(30,34,72,.5)');veil.addColorStop(.6,'rgba(30,34,72,.4)');veil.addColorStop(1,'rgba(30,34,72,0)');
+      fx.fillStyle=veil;fx.fillRect(sx-sr*1.6,sy-sr*1.6,sr*3.2,sr*3.2);
+    }
     const oven=tier(r.served);
     if(oven) {
       const [ox,oy]=project(places[OVEN].x,places[OVEN].z,2.2);
