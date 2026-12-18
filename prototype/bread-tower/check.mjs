@@ -240,5 +240,25 @@ function play(customer, {skill = 1, aim = .015, seed = 7, until = () => false} =
   ok(!/<audio|audio\/mpeg|\.mp3|\.ogg|bgm|music/i.test(src.replace(/No music here\./, '')), '믹스: 배경음악·외부 소리 파일 없음');
 }
 
+// Fun delta · near-save
+{
+  const lean = deg => { const s = T.create(); s.phase = 'walk'; s.phaseTime = -50; return s; };
+  const s = lean();
+  const set = d => { s.theta = d * DEG; s.omega = 0; s.over = 0; T.step(s, dt, 0); return s.events.filter(e => e.type === 'save'); };
+  set(20); set(6);
+  ok(s.saves === 0, '아슬아슬: 24° 미만에서 돌아오면 보너스 없음');
+  set(25); const mid = set(15); const got = set(6);
+  ok(mid.length === 0 && got.length === 1 && got[0].bonus === 80 && s.saves === 1, '아슬아슬: 24° 이상 → 8° 이하 복귀 +80');
+  set(5);
+  ok(s.saves === 1, '아슬아슬: 한 번 기울 때 한 번만');
+  s.fever = 3; set(-26); const f = set(-7);
+  ok(f[0] && f[0].bonus === 160, '아슬아슬: 피버 중 ×2');
+  const c = lean(); let t = 0;
+  c.theta = 33 * DEG; c.omega = 0;
+  while (c.phase !== 'result' && t < 1) { T.step(c, dt, 0); t += dt; }
+  ok(c.phase === 'result' && c.saves === 0 && c.result.saves === 0, '아슬아슬: 32°·0.3초 붕괴 규칙은 그대로');
+  ok(T.JUICE.length === 2, '아슬아슬은 점수 규칙 · 뽕맛은 여전히 2개');
+}
+
 console.log(failed ? `\n${failed} FAILED` : '\nALL PASS');
 process.exit(failed ? 1 : 0);

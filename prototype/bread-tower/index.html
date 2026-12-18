@@ -143,6 +143,7 @@ function handle(){
     if(ev.type==='checkpoint'){popups.push({text:'70% 지점 저장',kind:'check',t:0});blip(740,.16,'sine',.5,1.2,'ui');}
     if(ev.type==='step')blip(140+Math.random()*40,.06,'triangle',.7,.6,'walk');
     if(ev.type==='arrive')scene.arrive=.0001;
+    if(ev.type==='save'){popups.push({text:'아슬아슬! +'+ev.bonus,kind:'save',t:0});blip(587,.16,'triangle',.55,1.5,'reward');}
   }
   s.events.length=0;
 }
@@ -369,7 +370,7 @@ function card(u){
   g.font=`800 ${Math.round(u*.36)}px system-ui`;g.fillText(shown+'점'+(r.bonus?` (보너스 +${r.bonus})`:''),W/2,y+u*1.45);
   g.font=`500 ${Math.round(u*.24)}px system-ui`;g.fillStyle='#7a5a44';
   g.fillText(`Perfect ${r.perfects} · Good ${r.goods} · Miss ${r.misses} · 최고 ${r.bestStreak}연속`,W/2,y+u*2.0);
-  g.fillText(`${r.delivered?'도착':'무너진'} 기울기 ${r.tilt}° · 진행 ${Math.round(r.progress*100)}%`+(r.fevers?` · 피버 ${r.fevers}번`:''),W/2,y+u*2.4);
+  g.fillText(`${r.delivered?'도착':'무너진'} 기울기 ${r.tilt}° · 진행 ${Math.round(r.progress*100)}%`+(r.fevers?` · 피버 ${r.fevers}번`:'')+(r.saves?` · 아슬아슬 ${r.saves}번`:''),W/2,y+u*2.4);
   if(r.combos.length)g.fillText('조합 '+r.combos.join(' · '),W/2,y+u*2.8);
   // ticks: walk legs with the 70 % mark, and the tilt scale
   const tk=T.resultTicks(r),rx=x+w*.1,rw=w*.8;
@@ -435,7 +436,7 @@ function frame(now){
   for(const p of popups){p.t+=dt;if(p.t<0)continue;g.globalAlpha=Math.max(0,1-p.t/.9);g.textAlign='center';
     g.font=`900 ${Math.round(u*(p.kind==='fever'?.7:.5))}px system-ui`;
     if(p.t<0)continue;
-    g.fillStyle=p.kind==='combo'?'#ffb3d1':p.kind==='perfect'?'#ffd23c':p.kind==='good'?'#7ef0a8':p.kind==='fever'?'#ff8a3c':p.kind==='check'?'#bfe3ff':'#ff8a8a';
+    g.fillStyle=p.kind==='combo'?'#ffb3d1':p.kind==='perfect'?'#ffd23c':p.kind==='good'?'#7ef0a8':p.kind==='fever'?'#ff8a3c':p.kind==='check'?'#bfe3ff':p.kind==='save'?'#ffb15c':'#ff8a8a';
     g.strokeStyle='#4a2b18';g.lineWidth=5;const y=H*.36-p.t*u*.6;g.strokeText(p.text,W/2,y);g.fillText(p.text,W/2,y);g.globalAlpha=1;}
   popups=popups.filter(p=>p.t<.9);
   danger();hud(u);previewBox(u);intro(u);arriveBanner(u);title(u);

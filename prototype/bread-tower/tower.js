@@ -19,6 +19,9 @@
     feverAfter: 5,               // five Perfects in a row
     feverSeconds: 6,
     autoDrop: 5,                 // a bread left swinging drops on its own
+    // Fun delta · near-save: lean into the red zone (24 deg, the card's red
+    // ticks), then bring it back under 8 deg without falling: +80 (x2 fever).
+    saveFrom: 24 * DEG, saveTo: 8 * DEG, saveBonus: 80,
   };
   // Five bread materials. mass: weight of an off-centre landing; height: layer
   // height (taller raises the centre of mass); damp: how quickly wobble dies;
@@ -93,7 +96,7 @@
       phase: 'catch', time: 0, phaseTime: 0,
       theta: 0, omega: 0, over: 0,
       layers: [], leg: 0, score: 0, streak: 0, bestStreak: 0, fever: 0, feverCount: 0,
-      perfects: 0, goods: 0, misses: 0, judgments: [],
+      perfects: 0, goods: 0, misses: 0, judgments: [], saves: 0, edge: false,
       swing: 0, lit: 0, arriveAt: 0, result: null, checkpoint: null, resumed: false,
       events: [], combos: [], faceUntil: 0, faceHit: '', served: 0,
     };
@@ -108,7 +111,7 @@
     s.layers = [];
     for (let i = 0; i < RULES.startLayers; i++) s.layers.push({kind: i === 1 ? 'cheese' : 'milk', offset: 0});
     s.leg = 0; s.score = 0; s.streak = 0; s.bestStreak = 0; s.fever = 0; s.feverCount = 0;
-    s.perfects = 0; s.goods = 0; s.misses = 0; s.judgments = [];
+    s.perfects = 0; s.goods = 0; s.misses = 0; s.judgments = []; s.saves = 0; s.edge = false;
     s.swing = 0; s.lit = 0; s.arriveAt = 0; s.result = null; s.resumed = false; s.events = [];
     s.combos = []; s.faceUntil = 0; s.faceHit = '';
     if (from) {
@@ -214,6 +217,13 @@
       s.over += dt;
       if (s.over >= RULES.collapseHold - 1e-9) { finish(s, false); return s; }
     } else s.over = 0;
+    const lean = Math.abs(s.theta);
+    if (lean >= RULES.saveFrom) s.edge = true;
+    else if (s.edge && lean <= RULES.saveTo) {
+      s.edge = false; s.saves++;
+      const bonus = RULES.saveBonus * (s.fever > 0 ? 2 : 1);
+      s.score += bonus; s.events.push({type: 'save', bonus});
+    }
     if (s.phase === 'catch') {
       s.swing += dt;
       if (s.phaseTime >= RULES.autoDrop) tap(s);
@@ -278,7 +288,7 @@
     const progress = Math.min(1, s.leg / RULES.legs);
     const resume = !delivered && progress >= RULES.resumeAt && s.checkpoint;
     s.result = {delivered, score: s.score, bonus, tilt: +tilt.toFixed(1), progress: +progress.toFixed(2),
-      perfects: s.perfects, goods: s.goods, misses: s.misses, bestStreak: s.bestStreak, fevers: s.feverCount,
+      perfects: s.perfects, goods: s.goods, misses: s.misses, bestStreak: s.bestStreak, fevers: s.feverCount, saves: s.saves,
       combos: s.combos.slice(),
       restartFrom: delivered ? (s.customer === CUSTOMERS.length - 1 ? 'day' : 'next') : resume ? 'checkpoint' : 'start'};
     if (delivered) s.served = Math.max(s.served, s.customer + 1);
