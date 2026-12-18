@@ -205,6 +205,16 @@ ok(T.CUSTOMERS.every(c => c.side === 1 || c.side === -1), '손님은 화면 가�
   ok(/fig\.headY-bh/.test(html) && /fig\.side<0/.test(html), '말풍선은 손님 머리 위(가장자리 쪽)에만');
 }
 
+// ── first 5 seconds, no words (첫 플레이어블 점검) ──
+{
+  ok(RULES.startTilt === 8 * DEG && near(T.create().theta / DEG, 8), '시작 기울기 실제 값 8°');
+  ok(!/fillText\('어디서나 좌우로/.test(html), '무설명: 첫 화면 설명 글귀 없음');
+  ok(/function tutorial\(u\)/.test(html) && /if\(s\.time<1\)\{\s*scene\.tutorial='drag'/.test(html) && /for\(const d of \[-1,1\]\)/.test(html) && /hand\(W\/2\+Math\.sin\(s\.time\*Math\.PI\*2\)/.test(html), '튜토리얼: 기운 3층 + 좌우 화살표 + 손가락 1초');
+  ok(/T\.ready\(s\)&&s\.cells>=T\.RULES\.cellsSweep\)\{\s*scene\.tutorial='tap'/.test(html) && /sx\(T\.CELLS\[T\.targetCell\(s\)\]\)/.test(html) && /s\.customer!==0\|\|s\.resumed\|\|s\.leg!==0\|\|s\.judgments\.length/.test(html), '튜토리얼: 포슬 표적 칸 위 톡 아이콘(첫 꽂기까지)');
+  const s = T.create(); run(s, 5, pd, T.ready);
+  ok(T.ready(s) && s.time < 5 && T.customer(s).name === '포슬', '톡 아이콘이 뜨는 첫 표적은 5초 안(포슬)', s.time.toFixed(2) + '초');
+}
+
 // ── kept from earlier deltas ──
 {
   const s = T.create();

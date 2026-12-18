@@ -566,8 +566,37 @@ function title(u){
   if(!a)return;
   g.save();g.globalAlpha=a;
   outlined(T.TITLE,W/2,H*.3,u*.7,'#ffd45a','#4a2b18');
-  g.font=`700 ${Math.round(u*.22)}px system-ui`;g.fillStyle='#fff';g.textAlign='center';g.fillText('어디서나 좌우로 끌어 균형 · 톡 쳐서 꽂기',W/2,H*.3+u*.5);
   g.restore();
+}
+// First 5 seconds, no words: a leaning 3-layer tower, left/right arrows and a
+// finger swiping for 1 s; then a "tap" finger over 포슬's target cell until
+// the first bread is stuck.
+function hand(x,y,size,down){
+  g.save();g.translate(x,y);if(down)g.rotate(Math.PI);
+  g.fillStyle='#fff';g.strokeStyle='#4a2b18';g.lineWidth=Math.max(2,size*.07);
+  rr(-size*.13,-size*.62,size*.26,size*.62,size*.13);g.fill();g.stroke();          // index finger
+  rr(-size*.32,-size*.12,size*.64,size*.5,size*.18);g.fill();g.stroke();            // palm
+  g.restore();
+}
+function tutorial(u){
+  if(s.customer!==0||s.resumed||s.leg!==0||s.judgments.length||s.phase!=='catch')return null;
+  const [tx,ty]=topAt,feetY=H*L.feet,midY=(ty+feetY-BASE*u*scene.zoom)/2;
+  if(s.time<1){
+    scene.tutorial='drag';
+    const a=reduce?1:Math.min(1,s.time/.15,(1-s.time)/.15),bw=u*1.45*scene.zoom;
+    g.save();g.globalAlpha=a;g.fillStyle='#fff';g.strokeStyle='#4a2b18';g.lineWidth=3;
+    for(const d of [-1,1]){const ax=W/2+d*(bw*.5+u*.55);g.beginPath();g.moveTo(ax+d*u*.32,midY);g.lineTo(ax-d*u*.06,midY-u*.26);g.lineTo(ax-d*u*.06,midY+u*.26);g.closePath();g.fill();g.stroke();}
+    hand(W/2+Math.sin(s.time*Math.PI*2)*u*.9,feetY+u*.75,u*.9,false);
+    g.restore();return 'drag';
+  }
+  if(T.ready(s)&&s.cells>=T.RULES.cellsSweep){
+    scene.tutorial='tap';
+    const cx=sx(T.CELLS[T.targetCell(s)]),cy=scene.rects.cells?scene.rects.cells[1]:ty-H*.04;
+    const k=reduce?0:(s.time*2)%1;
+    g.save();g.strokeStyle=`rgba(255,255,255,${1-k})`;g.lineWidth=3;g.beginPath();g.arc(cx,cy,u*(.15+.35*k),0,7);g.stroke();
+    hand(cx,cy-u*.8*.62-u*.06-(reduce?0:Math.abs(Math.sin(s.time*Math.PI*2))*u*.18),u*.8,true);g.restore();return 'tap';
+  }
+  return null;
 }
 
 let last=performance.now();
@@ -606,6 +635,7 @@ function frame(now){
     outlined(p.text,W/2,H*.4-p.t*u*.5,u*(p.kind==='fever'?.6:.42),col,'#4a2b18');g.globalAlpha=1;}
   popups=popups.filter(p=>p.t<.9);
   bubble(fig,u);
+  scene.tutorial=null;tutorial(u);
   danger();hud(u);gauge(u);arriveBanner(u);title(u);
   ring(dt);
   if(s.phase==='result')card(uc);
