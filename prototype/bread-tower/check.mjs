@@ -347,5 +347,16 @@ ok(T.TITLE === '한 층만 더' && /<title>한 층만 더<\/title>/.test(html), 
     && html.indexOf('stats.reset()') > html.indexOf("get('stats')==='1'") && html.indexOf('confirm(') > html.indexOf("get('stats')==='1'"), '오버레이·초기화(한 번 더 확인)는 ?stats=1에서만');
 }
 
+// ── 로우폴리 빵 에셋 (assets/bread-<종류>.png · assets/models/*.glb) ──
+{
+  const {existsSync, statSync} = await import('node:fs');
+  const kinds = Object.keys(T.MATERIALS);
+  const png = kinds.map(k => new URL('assets/bread-' + k + '.png', here)), glb = kinds.map(k => new URL('assets/models/bread-' + k + '-lowpoly.glb', here));
+  const head = (u, n) => readFileSync(u).subarray(0, n);
+  ok(kinds.length === 5 && png.every(u => existsSync(u) && head(u, 4).toString('hex') === '89504e47' && statSync(u).size < 100000), '빵 그림 5장(PNG, 각 100KB 미만)', kinds.join(','));
+  ok(glb.every(u => existsSync(u) && head(u, 4).toString() === 'glTF' && statSync(u).size < 300000), '로우폴리 모델 5개(GLB, 각 300KB 미만)');
+  ok(/im\.complete&&im\.naturalWidth\)\{g\.drawImage\(im,/.test(html) && /rr\(-w\/2,-h,w,h,h\*\.35\)/.test(html), '빵 그리기: 그림을 같은 칸에 그리고, 못 불러오면 기존 그림으로 그림');
+}
+
 console.log(failed ? `\n${failed}/${count} FAILED` : `\nALL PASS (${count})`);
 process.exit(failed ? 1 : 0);

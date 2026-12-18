@@ -282,8 +282,14 @@ function updateCamera(u,dt){
 // logic x (cells at −.2, 0, .2) → screen: the 3 cells span 60 % of the width
 const sx=x=>W/2+x*W;
 
+// low-poly bread sprites (assets/bread-<kind>.png, rendered from assets/models/*.glb).
+// Same box as before; until a sprite loads, the drawn bread below is used.
+const BREAD_IMG={};
+for(const k of Object.keys(T.MATERIALS)){const im=new Image();im.src='assets/bread-'+k+'.png';BREAD_IMG[k]=im;}
 function bread(kind,x,y,w,h,alpha=1){
   const m=T.MATERIALS[kind];g.save();g.globalAlpha=alpha;g.translate(x,y);
+  const im=BREAD_IMG[kind];
+  if(im&&im.complete&&im.naturalWidth){g.drawImage(im,-w*.53,-h*1.1,w*1.06,h*1.14);g.restore();return;}
   if(kind==='apple'){g.fillStyle=m.color;g.beginPath();g.ellipse(0,-h/2,w*.5,h*.55,0,0,7);g.fill();g.fillStyle=m.crust;g.beginPath();g.ellipse(0,-h*.62,w*.46,h*.36,0,Math.PI,0);g.fill();g.fillStyle='#4f9a3c';g.beginPath();g.ellipse(w*.08,-h*1.05,w*.08,h*.12,.6,0,7);g.fill();}
   else{
     rr(-w/2,-h,w,h,h*.35);g.fillStyle=m.color;g.fill();

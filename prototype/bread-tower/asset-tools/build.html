@@ -1,0 +1,110 @@
+<!doctype html><html><body style="margin:0;background:transparent">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
+// Low-poly breads modelled by hand: few hundred triangles each, smooth shading,
+// baked colour by height (pale crumb at the bottom → baked crust on top).
+const col=h=>new THREE.Color(h);
+// value noise (deterministic) for dough bumps and uneven browning
+const hsh=(x,y,z)=>{let h=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return h-Math.floor(h);};
+const lerp=(a,b,t)=>a+(b-a)*t, sm=t=>t*t*(3-2*t);
+function vnoise(x,y,z){const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),fx=sm(x-X),fy=sm(y-Y),fz=sm(z-Z);
+  const n=(i,j,k)=>hsh(X+i,Y+j,Z+k);
+  return lerp(lerp(lerp(n(0,0,0),n(1,0,0),fx),lerp(n(0,1,0),n(1,1,0),fx),fy),lerp(lerp(n(0,0,1),n(1,0,1),fx),lerp(n(0,1,1),n(1,1,1),fx),fy),fz);}
+const fbm=(x,y,z)=>.55*vnoise(x,y,z)+.3*vnoise(x*2.1,y*2.1,z*2.1)+.15*vnoise(x*4.3,y*4.3,z*4.3);
+// palette: crumb → golden → baked → dark crust
+const PAL={bread:['#f8e6c0','#efbf74','#d98a3c','#9c4f18'],castella:['#fff2c8','#ffe39a','#c9772c','#8a4214'],pale:['#fff7e6','#f6deb2','#e6b277','#b8763a']};
+function palette(p,t){t=Math.min(1,Math.max(0,t));const n=p.length-1,i=Math.min(n-1,Math.floor(t*n)),f=t*n-i;return new THREE.Color(p[i]).lerp(new THREE.Color(p[i+1]),f);}
+// bake: displace along normal by noise (dough), colour by height + noise (uneven oven browning) + toasted specks
+// worldY(): height of a vertex in the bread's frame, given the mesh transform
+function bake(geo0,{pal='bread',y0=0,y1=1,bump=.02,freq=5,brown=.3,speck=.12,lift=0,soft=1,tf=null}={}){
+  let geo=geo0;geo.deleteAttribute('uv');geo.deleteAttribute('normal');geo=mergeVertices(geo,1e-4);geo.computeVertexNormals();
+  const P=geo.attributes.position,N=geo.attributes.normal,C=new Float32Array(P.count*3),v=new THREE.Vector3(),w=new THREE.Vector3();
+  for(let i=0;i<P.count;i++){
+    v.fromBufferAttribute(P,i);w.copy(v);if(tf)w.applyMatrix4(tf);
+    const n=fbm(w.x*freq+11,w.y*freq+3,w.z*freq+7);
+    const d=(n-.5)*2*bump;P.setXYZ(i,v.x+N.getX(i)*d,v.y+N.getY(i)*d,v.z+N.getZ(i)*d);
+    let t=(w.y-y0)/(y1-y0);t=Math.min(1,Math.max(0,t));t=Math.pow(sm(t),soft);
+    t=t*.85+lift+(n-.5)*brown*2;
+    const sp=vnoise(w.x*38,w.y*38,w.z*38);if(sp>1-speck*.5&&t>.45)t+=.25;   // toasted specks on the crust
+    const c=palette(PAL[pal],t);C.set([c.r,c.g,c.b],i*3);}
+  geo.computeVertexNormals();geo.setAttribute('color',new THREE.BufferAttribute(C,3));return geo;}
+function shade(geo,bottom,top,y0,y1,soft=1){
+  if(!geo.attributes.normal)geo.computeVertexNormals();
+  const p=geo.attributes.position,c=new Float32Array(p.count*3),a=new THREE.Color(bottom),b=new THREE.Color(top),t=new THREE.Color();
+  for(let i=0;i<p.count;i++){let k=(p.getY(i)-y0)/(y1-y0);k=Math.min(1,Math.max(0,k));k=k*k*(3-2*k);k=Math.pow(k,soft);t.copy(a).lerp(b,k);c.set([t.r,t.g,t.b],i*3);}
+  geo.setAttribute('color',new THREE.BufferAttribute(c,3));return geo;}
+const tf=(x,y,z,sx,sy,sz)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion(),new THREE.Vector3(sx,sy,sz));
+const M=(gloss=.0)=>new THREE.MeshPhysicalMaterial({vertexColors:true,envMapIntensity:.55,roughness:.58,metalness:0,clearcoat:gloss,clearcoatRoughness:.35});
+const add=(g,geo,m,x=0,y=0,z=0,sx=1,sy=1,sz=1,ry=0,rz=0,rx=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.rotation.set(rx,ry,rz);g.add(o);return o;};
+const sph=(w=28,h=18)=>new THREE.SphereGeometry(.5,w,h);
+const flat=(geo,c)=>shade(geo,c,c,0,1);
+const B={};
+const merge=g=>g;
+// sugar / sesame specks
+function specks(g,n,c,r,yAt,seed,sz=.018){for(let i=0;i<n;i++){const a=hsh(i,seed,1)*6.283,d=Math.sqrt(hsh(i,seed,2))*r;const x=Math.cos(a)*d,z=Math.sin(a)*d*.8;
+  add(g,shade(new THREE.IcosahedronGeometry(sz,0),c,c,0,1),M(.2),x,yAt(x,z),z,1,.6,1,hsh(i,seed,3)*3);}}
+// 우유빵: pull-apart milk loaf — three egg-washed buns rising from one pan loaf, pale splits between them
+B.milk=()=>{const g=new THREE.Group();
+  add(g,bake(new RoundedBoxGeometry(1.1,.36,.62,6,.13),{pal:'pale',y0:-.18,y1:.18,bump:.012,brown:.18,soft:.8,lift:.05,tf:tf(0,.18,0,1,1,1)}),M(.15),0,.18,0);
+  for(const [i,x] of [[0,-.35],[1,0],[2,.35]]) add(g,bake(new THREE.SphereGeometry(.5,40,26),{y0:-.3,y1:.5,bump:.025,brown:.3,soft:.7,lift:.12,tf:tf(x,.4,0,.42,.4,.62)}),M(.55),x,.4,0,.42,.4,.62);
+  return g;};
+// 치즈빵: domed bun with cheese baked on top — blistered, browned at the edges, a few drips
+B.cheese=()=>{const g=new THREE.Group();
+  add(g,bake(new THREE.SphereGeometry(.5,44,28),{y0:-.25,y1:.45,bump:.03,brown:.32,soft:.6,lift:.1,tf:tf(0,.26,0,1.02,.56,.82)}),M(.3),0,.26,0,1.02,.56,.82);
+  const cap=new THREE.SphereGeometry(.5,36,14,0,Math.PI*2,0,Math.PI*.36);
+  const cg=bake(cap,{pal:'castella',y0:.3,y1:.5,bump:.025,freq:9,brown:.45,speck:.4,lift:-.05,tf:tf(0,.29,0,.9,.66,.74)});
+  // recolour the cap as cheese: yellow, blistered brown where noise is high
+  {const P=cg.attributes.position,C=cg.attributes.color,v=new THREE.Vector3();for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);const n=fbm(v.x*9,v.y*9,v.z*9);const c=new THREE.Color('#ffc928').lerp(new THREE.Color('#d9771e'),Math.max(0,(n-.55)*2.6));C.setXYZ(i,c.r,c.g,c.b);}}
+  add(g,cg,M(.7),0,.29,0,.9,.66,.74);
+  for(const [a,l] of [[.4,.12],[1.6,.09],[2.7,.14],[4.1,.1],[5.2,.12]]) add(g,shade(new THREE.CapsuleGeometry(.032,l,4,10),'#ffc928','#ffd84a',0,1),M(.7),Math.cos(a)*.43,.41-l/2,Math.sin(a)*.35);
+  return g;};
+// 딸기빵: soft bun, egg-washed, strawberry jam pressed into the middle, pearl sugar
+B.berry=()=>{const g=new THREE.Group();
+  add(g,bake(new THREE.SphereGeometry(.5,44,28),{y0:-.25,y1:.45,bump:.028,brown:.3,soft:.6,lift:.1,tf:tf(0,.25,0,1.04,.54,.84)}),M(.4),0,.25,0,1.04,.54,.84);
+  add(g,bake(new THREE.SphereGeometry(.5,24,12),{pal:'pale',y0:-.5,y1:.5,bump:.01,brown:.1,lift:-.2,tf:tf(0,.49,0,.5,.13,.44)}),M(.2),0,.49,0,.5,.13,.44);
+  {const jg=new THREE.SphereGeometry(.5,24,12);const o=add(g,shade(jg,'#e0304a','#ff5d73',-.5,.5),M(1),0,.52,0,.36,.12,.32);}
+  specks(g,18,'#fffaf2',.4,(x,z)=>.25+.54*.5*Math.sqrt(Math.max(0,1-(x/.52)**2-(z/.42)**2))*1.0+.0,7,.016);
+  return g;};
+// 꿀빵: honey castella — springy cream crumb, dark baked top, honey glaze and drips
+B.honey=()=>{const g=new THREE.Group();
+  add(g,bake(new RoundedBoxGeometry(1,.44,.64,6,.07),{pal:'castella',y0:-.22,y1:.22,bump:.008,freq:8,brown:.06,speck:0,soft:3,lift:-.02,tf:tf(0,.22,0,1,1,1)}),M(),0,.22,0);
+  add(g,bake(new RoundedBoxGeometry(1.02,.1,.66,4,.05),{pal:'castella',y0:-1,y1:-.9,bump:.01,freq:8,brown:.12,speck:.2,lift:.7,tf:tf(0,.45,0,1,1,1)}),M(.3),0,.45,0);
+  add(g,shade(new RoundedBoxGeometry(.78,.03,.46,2,.014),'#f0a01c','#f7b52c',0,1),M(1),0,.51,0);
+  for(const [x,l] of [[-.32,.14],[-.06,.22],[.22,.1]]) add(g,shade(new THREE.CapsuleGeometry(.032,l,4,10),'#f0a01c','#f7b52c',0,1),M(1),x,.44-l/2,.33);
+  // crumb pores on the sides
+  for(let i=0;i<26;i++){const x=(hsh(i,4,1)-.5)*.9,y=.06+hsh(i,4,2)*.3;add(g,shade(new THREE.CircleGeometry(.012+hsh(i,4,3)*.01,6),'#e8c97a','#e8c97a',0,1),M(),x,y,.3215);}
+  return g;};
+// 사과빵: apple hand pie — puffed half-moon, egg-wash gloss, fork-crimped edge, slits showing apple
+B.apple=()=>{const g=new THREE.Group();
+  const sh=new THREE.Shape();sh.absarc(0,0,.5,0,Math.PI,false);sh.lineTo(.5,0);
+  const ge=new THREE.ExtrudeGeometry(sh,{depth:.16,bevelEnabled:true,bevelThickness:.13,bevelSize:.08,bevelSegments:8,curveSegments:40,steps:2});
+  ge.rotateX(-Math.PI/2);ge.rotateY(Math.PI);ge.translate(0,.13,-.25);ge.computeVertexNormals();
+  add(g,bake(ge,{y0:0,y1:.42,bump:.015,freq:5,brown:.28,speck:.1,soft:.6,lift:.1}),M(.6),0,0,0);
+  for(let i=0;i<=12;i++){const a=Math.PI*i/12;add(g,bake(new THREE.SphereGeometry(.5,12,8),{y0:-.5,y1:.5,bump:0,brown:.2,lift:.15,tf:tf(Math.cos(a)*.57,.2,Math.sin(a)*.57-.25,.12,.1,.12)}),M(.4),Math.cos(a)*.57,.2,Math.sin(a)*.57-.25,.12,.1,.12);}
+  for(const x of [-.15,0,.15]) add(g,shade(new THREE.CapsuleGeometry(.026,.12,4,10),'#b8302e','#d9485a',0,1),M(.6),x,.41,.0,1,1,1,0,0,Math.PI/2);
+  specks(g,14,'#fff4dc',.32,(x,z)=>.42,3,.014);
+  return g;};
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setSize(768,768);R.setClearColor(0,0);
+R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=1.0;document.body.appendChild(R.domElement);
+const ENV=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;
+window.make=async(kind,elev)=>{
+  const sc=new THREE.Scene();sc.environment=ENV;
+  sc.add(new THREE.HemisphereLight(0xfff6ea,0xb08060,.5));
+  const d=new THREE.DirectionalLight(0xfff0d8,1.3);d.position.set(-1.2,2.6,2.4);sc.add(d);
+  const o=B[kind]();o.name='bread_'+kind;const yaw=window.YAW??-.42;const piv=new THREE.Group();piv.add(o);piv.rotation.y=yaw;sc.add(piv);
+  piv.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(piv),c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3());
+  const r=Math.max(s.x,s.y,s.z)*.62;const cam=new THREE.OrthographicCamera(-r,r,r,-r,.01,100);
+  const e=elev*Math.PI/180;cam.position.set(c.x,c.y+Math.sin(e)*10,c.z+Math.cos(e)*10);cam.lookAt(c);
+  R.render(sc,cam);const png=R.domElement.toDataURL('image/png');
+  let tris=0;o.traverse(m=>{if(m.isMesh)tris+=(m.geometry.index?m.geometry.index.count:m.geometry.attributes.position.count)/3;});
+  const glb=await new GLTFExporter().parseAsync(o,{binary:true});
+  const bytes=new Uint8Array(glb);let bin='';for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+  return {png,glb:btoa(bin),tris};
+};
+window.ready=true;
+</script></body></html>
