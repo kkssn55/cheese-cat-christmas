@@ -299,5 +299,53 @@ ok(T.TITLE === '한 층만 더' && /<title>한 층만 더<\/title>/.test(html), 
   ok(s.result.tip === Math.round(s.patience * RULES.tipMax) && s.result.height === s.layers.length && s.best === s.layers.length, '팁 = 인내심 × 200 · 결과에 탑 높이·최고 층');
 }
 
+// ── 재시작 카운터 (breadTowerStats.v1 · 12/22 판정 = 재시작 / 결과 카드 ≥ 70 %) ──
+{
+  const S = require('./stats.js');
+  const mkStore = () => { const m = new Map(); return {m, getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k)}; };
+  let tick = 0; const clock = () => `2026-12-18T00:00:${String(tick++).padStart(2, '0')}Z`;
+  ok(S.KEY === 'breadTowerStats.v1' && S.PASS === .7, '카운터 저장 키 breadTowerStats.v1 · 판정선 70%');
+  // a page: first run → card (drawn 3 times) → 1-tap restart → card → restart → card, no restart
+  const st = mkStore(), a = S.create(st, clock);
+  a.runStarted(); const first = [a.resultShown(), a.resultShown(), a.resultShown()];
+  ok(first[0] === true && first[1] === false && first[2] === false && a.get().resultsShown === 1, '중복 결과 카드 가드: 같은 판에서 3번 그려도 결과 카드 1', JSON.stringify(first));
+  ok(a.restarted() === true && a.restarted() === false, '같은 판 재시작은 1번만');
+  a.runStarted(); a.resultShown(); a.restarted(); a.runStarted(); a.resultShown();
+  const v = a.get(), saved = JSON.parse(st.getItem(S.KEY));
+  ok(v.runsStarted === 3 && v.resultsShown === 3 && v.restarts === 2, '판 시작 3 · 결과 카드 3 · 재시작 2', JSON.stringify([v.runsStarted, v.resultsShown, v.restarts]));
+  ok(Object.keys(saved).join() === 'runsStarted,resultsShown,restarts,firstAt,lastAt' && saved.firstAt === '2026-12-18T00:00:00Z' && saved.lastAt > saved.firstAt, '저장 값 { runsStarted, resultsShown, restarts, firstAt, lastAt }');
+  ok(near(v.ratio, 2 / 3) && v.pass === false && S.format(v) === '판 시작 3 · 결과 카드 3 · 재시작 2 · 비율 67%', '비율 = 재시작 / 결과 카드 = 2/3 → 67% (70% 미만 불통과)', S.format(v));
+  ok(S.ratio({restarts: 7, resultsShown: 10}) === .7 && S.ratio({restarts: 69, resultsShown: 100}) < S.PASS && S.ratio({restarts: 0, resultsShown: 0}) === null
+    && S.format({runsStarted: 0, resultsShown: 0, restarts: 0}) === '판 시작 0 · 결과 카드 0 · 재시작 0 · 비율 –%', '비율 경계: 7/10 = 70% 통과 · 69/100 불통과 · 결과 카드 0이면 비율 없음');
+  // reload: a new page on the same storage starts a run but no restart; a restart before any card is ignored
+  const b = S.create(st, clock); b.runStarted();
+  ok(b.restarted() === false && b.get().runsStarted === 4 && b.get().restarts === 2, '새로고침·첫 시작은 재시작이 아님(판 시작만 +1)');
+  // reset clears storage; the run under way stays uncounted
+  b.resultShown(); const r = b.reset();
+  ok(!st.m.has(S.KEY) && r.runsStarted === 0 && b.resultShown() === false && b.restarted() === false && b.get().restarts === 0, '초기화: 저장 값 삭제 · 진행 중인 판은 세지 않음');
+  // no localStorage, or one that throws: memory values, no throw
+  const bad = {getItem() { throw new Error('denied'); }, setItem() { throw new Error('denied'); }, removeItem() { throw new Error('denied'); }};
+  let threw = false, c, d;
+  try { c = S.create(bad); c.runStarted(); c.resultShown(); c.restarted(); c.reset(); c.runStarted(); d = S.create(null); d.runStarted(); } catch (e) { threw = true; }
+  ok(!threw && c.get().storage === 'memory' && c.get().runsStarted === 1 && d.get().storage === 'memory' && d.get().runsStarted === 1, 'localStorage를 못 쓰면 메모리로 떨어지고 멈추지 않음');
+  const full = {getItem: () => null, setItem() { throw new Error('quota'); }, removeItem() {}};
+  const q = S.create(full); q.runStarted(); q.runStarted();
+  ok(q.get().runsStarted === 2 && q.get().storage === 'memory', '저장 실패(용량 초과)도 메모리로 계속 셈');
+  // the rules' own run → result → restart, with the same hooks as index.html
+  const g = S.create(mkStore()); const s = T.create(); g.runStarted();
+  const hook = evs => { for (const e of evs) if (e.type === 'collapse' || e.type === 'delivered') g.resultShown(); };
+  hook(run(s, 10, 0)); hook([{type: 'collapse'}]);   // the card drawn again: same run
+  const r1 = T.tap(s); if (r1 && r1.restart) { g.restarted(); g.runStarted(); }
+  ok(s.phase !== 'result' && r1.restart && JSON.stringify([g.get().runsStarted, g.get().resultsShown, g.get().restarts]) === '[2,1,1]', '규칙 흐름: 무너짐 → 결과 카드 → 1탭 재시작 = 판 2 · 카드 1 · 재시작 1');
+  // index.html: hooks in place, overlay and reset only behind ?stats=1
+  const ovl = html.slice(html.indexOf("get('stats')==='1'"));
+  ok(/<script src="stats\.js"><\/script>/.test(html) && /window\.__breadTowerStats=\(\)=>stats\.get\(\)/.test(html)
+    && /if\(r&&r\.restart\)\{stats\.restarted\(\);stats\.runStarted\(\);/.test(html)
+    && /'collapse'\)\{stats\.resultShown\(\);/.test(html) && /'delivered'\)\{stats\.resultShown\(\);/.test(html)
+    && (html.match(/stats\.runStarted\(\)/g) || []).length === 2, 'index.html: 판 시작·결과 카드·재시작 훅과 window.__breadTowerStats');
+  ok(html.includes("if(new URLSearchParams(location.search).get('stats')==='1'){") && /confirm\(/.test(ovl) && /stats\.reset\(\)/.test(ovl)
+    && html.indexOf('stats.reset()') > html.indexOf("get('stats')==='1'") && html.indexOf('confirm(') > html.indexOf("get('stats')==='1'"), '오버레이·초기화(한 번 더 확인)는 ?stats=1에서만');
+}
+
 console.log(failed ? `\n${failed}/${count} FAILED` : `\nALL PASS (${count})`);
 process.exit(failed ? 1 : 0);
