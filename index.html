@@ -3971,6 +3971,22 @@ h2,h3,h4,b,strong {font-weight:630}
 @media(prefers-reduced-motion:reduce) {
   .wrapBench.done .giftArt.sealed,.giftParcel.justOpened .wrapSticker {animation:none}
 }
+
+/* Waiting line chip */
+#rush {position:absolute;top:calc(var(--top) + 50px);left:var(--left);display:flex;align-items:center;gap:4px;height:36px;padding:0 10px 0 6px;
+  border-radius:13px;background:#fff5db;border:var(--thread);box-shadow:inset 0 2px 0 #fffffff2,var(--raise);color:var(--ink);font-size:14px;font-weight:600;overflow:hidden;pointer-events:none}
+#rush[hidden] {display:none}
+#rush img {width:24px;height:24px}
+#rush .rushText {display:flex;align-items:center;gap:5px;padding-bottom:3px}
+#rush em {font-style:normal;color:#fff8e0;background:#c2452c;border-radius:9px;padding:1px 6px;font-size:12.5px}
+#rush .rushBar {position:absolute;left:6px;right:6px;bottom:3px;height:4px;border-radius:3px;background:#ecd4ac}
+#rush .rushBar::after {content:"";position:absolute;inset:0;width:calc(var(--patience,0)*100%);border-radius:inherit;background:#3aa96b;transition:width .3s linear}
+#rush.urgent {border-color:#c2312e}
+#rush.urgent .rushBar::after {background:#e0383e}
+@media(prefers-reduced-motion:no-preference) {#rush.urgent {animation:rushPulse .9s ease-in-out infinite}}
+@keyframes rushPulse {50% {background:#ffe1d6}}
+@media(max-width:760px) {#rush {top:auto;bottom:calc(var(--bottom) + 66px);height:34px;font-size:13px}}
+#cardInfo .rushNote {display:block;margin:1px 0 0;font-size:12.5px;line-height:1.2;font-weight:650;color:#9b3b1d}
 </style>
 </head>
 <body>
@@ -4009,6 +4025,7 @@ h2,h3,h4,b,strong {font-weight:630}
       <span class="parcelCount"><i class="sketch gift" aria-hidden="true"></i>배달 <b id="count"></b></span>
       <span class="starCount"><i class="sketch star" aria-hidden="true"></i><span class="spoken">별</span><b id="stars">0</b></span>
     </div>
+    <div id="rush" role="img" hidden></div>
     <div class="menus">
     <nav id="villageMenu" aria-label="마을 메뉴">
       <button id="satchel" title="재료 가방 (I)" aria-label="재료 가방 열기" aria-haspopup="dialog" hidden>
@@ -11478,6 +11495,177 @@ const giftWrap=(()=>{
   return {clean,match,fits,settle,wish,fans,choices,open,command,back,shortcut,thanks,link,
     stickers:()=>tally(profile.wrap.earned),pages:['wrap','wrapFans','wrapThanks']};
 })();
+// The core loop: neighbours queue at the tree house and wait for bread.
+// Serving before their patience runs out builds a combo and tips. Each
+// served guest lights one more bulb on the village tree and lengthens the
+// line, so a good bake is visible in the village, not only in a menu.
+const rush=(()=>{
+  const bulbs=20,lineMax=4;
+  let chip='',warned=-1,last=null;
+  // A small deterministic generator keeps reloads from rerolling a guest.
+  const roll=s=>{s.seed=(Math.imul(s.seed^s.seed>>>15,2246822519)+0x9e3779b9)>>>0;return s.seed/4294967296;};
+  const capacity=served=>Math.min(lineMax,1+Math.floor(served/3));
+  const patience=(served,wish)=>Math.max(42,82-served*1.6)+(wish.length>1?24:0);
+  const tier=served=>served>=14?3:served>=8?2:served>=3?1:0;
+  function known(s) {
+    const out=[0];
+    for(let i=1;i<5;i++) if(s.visited&(1<<i)) out.push(i);
+    return out;
+  }
+  function guest(s,r) {
+    const pool=known(s);
+    let wish=[s.rush.served||s.rush.queue.length||s.deliveries?pool[Math.floor(roll(r)*pool.length)]:0];
+    if(s.rush.served>=6&&pool.length>1&&roll(r)<.35) {
+      const other=pool.filter(i=>i!==wish[0]);
+      wish.push(other[Math.floor(roll(r)*other.length)]);
+      wish.sort();
+    }
+    const used=new Set(s.rush.queue.map(q=>q.guest));
+    let g=Math.floor(roll(r)*visitors.length);
+    for(let k=0;k<visitors.length&&used.has(g);k++) g=(g+1)%visitors.length;
+    const total=patience(s.rush.served,wish);
+    return {guest:g,wish,left:total,total};
+  }
+  function clean(s,raw) {
+    const int=(v,min,max,d)=>Number.isSafeInteger(v)?limit(v,min,max):d;
+    const r={served:int(raw?.served,0,1e6,0),combo:0,best:0,missed:int(raw?.missed,0,1e6,0),
+      seed:int(raw?.seed,0,4294967295,(Date.now()>>>0)||1),fresh:raw?.fresh===true,next:0,queue:[]};
+    r.combo=int(raw?.combo,0,r.served,0);r.best=int(raw?.best,r.combo,r.served,r.combo);
+    r.next=Number.isFinite(raw?.next)?limit(raw.next,0,30):0;
+    if(Array.isArray(raw?.queue)) for(const q of raw.queue.slice(0,lineMax)) {
+      if(!q||!Number.isInteger(q.guest)||q.guest<0||q.guest>=visitors.length||r.queue.some(p=>p.guest===q.guest)) continue;
+      if(!Array.isArray(q.wish)||!q.wish.length||q.wish.length>2||!q.wish.every(i=>Number.isInteger(i)&&i>=0&&i<5)) continue;
+      const wish=[...new Set(q.wish)].sort();
+      const total=Number.isFinite(q.total)&&q.total>0?Math.min(q.total,200):patience(r.served,wish);
+      r.queue.push({guest:q.guest,wish,total,left:Number.isFinite(q.left)?limit(q.left,0,total):total});
+    }
+    s.rush=r;
+    // Step into the village and the first neighbour is already waiting.
+    if(!r.queue.length&&!r.served) r.queue.push(guest(s,r));
+    return r;
+  }
+  function josa(w) {const c=w.charCodeAt(w.length-1)-0xac00;return w+(c>=0&&c<11172&&c%28?'이':'가');}
+  function wishName(wish) {return wish.map(i=>names[i]).join(' + ');}
+  function fits(q,recipe) {return recipe.code[0]!=='F'&&q.wish.every(i=>recipe.key.includes(String(i)));}
+  // Front of the line first. One loaf serves one guest.
+  function serve(loaves) {
+    const r=profile.rush,fresh=r.fresh,served=[];
+    for(const recipe of loaves) {
+      const at=r.queue.findIndex(q=>fits(q,recipe));
+      if(at<0) continue;
+      const [q]=r.queue.splice(at,1);
+      r.combo++;r.served++;r.best=Math.max(r.best,r.combo);
+      const quick=q.left/q.total>=.5;
+      const tip=1+(q.wish.length>1?1:0)+(quick?1:0)+(fresh?1:0)+(r.combo>=3?1:0);
+      profile.stars+=tip;
+      served.push({guest:q.guest,wish:q.wish,tip,quick,fresh,combo:r.combo});
+    }
+    r.fresh=false;
+    if(served.length&&r.queue.length<capacity(r.served)) r.next=Math.min(r.next||9,4);
+    last=served.length?{served,tips:served.reduce((n,s)=>n+s.tip,0),combo:r.combo,lights:Math.min(r.served,bulbs)}:null;
+    return last;
+  }
+  function update(dt) {
+    const r=profile.rush;
+    if(!r||mode!=='walk'||modal||document.hidden) return;
+    const first=profile.deliveries===0;
+    for(let i=r.queue.length-1;i>=0;i--) {
+      const q=r.queue[i];
+      q.left=Math.max(first?q.total*.3:0,q.left-dt);
+      if(q.left/q.total<.25&&warned!==q.guest&&i===0) {
+        warned=q.guest;say(visitors[q.guest].name+'의 인내심이 얼마 남지 않았어요!',2.4);
+      }
+      if(q.left>0) continue;
+      r.queue.splice(i,1);r.missed++;
+      if(r.combo) notices.push({x:places[TREE].x,z:places[TREE].z,label:'콤보 끊김',time:clock});
+      r.combo=0;cue(10);
+      say(josa(visitors[q.guest].name)+' 기다리다 돌아갔어요. 다음 손님은 놓치지 마세요!',3);
+      $('picked').textContent=visitors[q.guest].name+' 손님이 돌아갔어요. 콤보가 끊겼어요.';
+      save();
+    }
+    if(r.queue.length<capacity(r.served)) {
+      r.next-=dt;
+      if(r.next<=0) {
+        const q=guest(profile,r);
+        r.queue.push(q);r.next=8+roll(r)*7;
+        cue(16,'guide');
+        $('picked').textContent=visitors[q.guest].name+' 손님이 '+wishName(q.wish)+' 빵을 기다려요.';
+        save();
+      }
+    } else r.next=Math.max(r.next,3);
+    hud();
+  }
+  function hud() {
+    const r=profile.rush,el=$('rush');
+    if(!el||!r) return;
+    const q=r.queue[0];
+    const level=q?Math.ceil(q.left/q.total*10):0;
+    const key=r.queue.length+'|'+(q?q.guest+':'+q.wish+':'+level:'')+'|'+r.combo;
+    if(key===chip) return;
+    chip=key;
+    el.hidden=!q&&!r.served;
+    el.classList.toggle('urgent',!!q&&level<=2);
+    el.style.setProperty('--patience',q?(q.left/q.total).toFixed(2):0);
+    el.innerHTML=(q?'<img alt="" data-icon="'+icons[q.wish[0]]+'">'+(q.wish[1]!=null?'<img alt="" data-icon="'+icons[q.wish[1]]+'">':''):'')+
+      '<span class="rushText"><b>손님 '+r.queue.length+'</b>'+(r.combo>1?'<em>콤보 x'+r.combo+'</em>':'')+'</span><i class="rushBar" aria-hidden="true"></i>';
+    el.setAttribute('aria-label',q?'기다리는 손님 '+r.queue.length+'명, 맨 앞 '+visitors[q.guest].name+' '+wishName(q.wish)+' 빵, 인내심 '+level*10+'%'+(r.combo>1?', 콤보 '+r.combo:''):'손님 줄이 비었어요');
+    hydrate(el);
+  }
+  // Village drawing on the effects layer: bulbs on the tree, the waiting
+  // line in front of the tree house and the oven's warmth by reputation.
+  function draw(t,unit) {
+    const r=profile.rush;if(!r) return;
+    const tree=places[TREE],lit=Math.min(r.served,bulbs);
+    const colors=['#ff3655','#fff281','#58ffc8','#ff9629','#ff498d','#7fd2ff'];
+    for(let j=0;j<bulbs;j++) {
+      const h=.8+j/bulbs*3.9,ang=j*2.4+.6,w=(1-j/bulbs)*.95+.18;
+      const [x,y]=project(tree.x+Math.cos(ang)*w,tree.z+Math.sin(ang)*w*.6,h);
+      if(j<lit) light(x,y,unit*(j===lit-1&&last?.lights===lit?.12:.085)*(1+(reduceMotion.matches?0:.12*Math.sin(t*3+j))),colors[j%colors.length]);
+      else {fx.beginPath();fx.arc(x,y,unit*.035,0,7);fx.fillStyle='#ffffff70';fx.fill();}
+    }
+    if(lit===bulbs) {const [x,y]=project(tree.x,tree.z,5.45);shine(x,y,unit*1.3,'#fff4a0c8');light(x,y,unit*.2,'#ffd84a');}
+    const oven=tier(r.served);
+    if(oven) {
+      const [ox,oy]=project(places[OVEN].x,places[OVEN].z,2.2);
+      shine(ox,oy+unit*.6,unit*(1+oven*.45),'#ffb2389a');
+      if(oven>=2) for(let k=0;k<5;k++) {
+        const a=(t*.6+k/5)%1;
+        light(ox+Math.sin(k*2.1+t)*unit*.5,oy-a*unit*1.4,unit*.05*(1-a),'#ffe9a0');
+      }
+      if(oven>=3) {shine(ox,oy-unit*.9,unit*.7,'#fff3a3d0');light(ox,oy-unit*.9,unit*.14,'#ffd84a');}
+    }
+    const dx=places[OVEN].x-tree.x,dz=places[OVEN].z-tree.z,len=Math.hypot(dx,dz);
+    r.queue.forEach((q,k)=>{
+      const d=2.5+k*1.15,side=(k%2?.35:-.35);
+      const [x,y]=project(tree.x+dx/len*d-dz/len*side,tree.z+dz/len*d+dx/len*side,1.1);
+      const rad=unit*.36,p=q.left/q.total;
+      fx.save();
+      fx.beginPath();fx.arc(x,y,rad*1.18,0,7);fx.fillStyle='#fff8e8ee';fx.fill();
+      fx.lineWidth=Math.max(3,unit*.07);fx.lineCap='round';
+      fx.beginPath();fx.arc(x,y,rad*1.18,-Math.PI/2,-Math.PI/2+Math.PI*2*p);
+      fx.strokeStyle=p>.5?'#3aa96b':p>.25?'#f1b02c':'#e0383e';fx.stroke();
+      fx.beginPath();fx.arc(x,y,rad,0,7);fx.clip();
+      fx.drawImage(sugarTile(100+q.guest),x-rad,y-rad,rad*2,rad*2);
+      fx.restore();
+      q.wish.forEach((w,i)=>{
+        const ix=x+rad*.95+i*rad*.62,iy=y-rad*.95;
+        fx.beginPath();fx.arc(ix,iy,rad*.42,0,7);fx.fillStyle='#fffdf5';fx.fill();
+        fx.strokeStyle='#b8784c';fx.lineWidth=1.5;fx.stroke();
+        if(art[icons[w]]) fx.drawImage(art[icons[w]],ix-rad*.34,iy-rad*.34,rad*.68,rad*.68);
+      });
+      if(k===0&&p<.25&&!reduceMotion.matches&&Math.sin(t*8)>0) {fx.beginPath();fx.arc(x,y,rad*1.36,0,7);fx.strokeStyle='#e0383e88';fx.lineWidth=2;fx.stroke();}
+    });
+  }
+  function note() {
+    if(!last) return '';
+    const s=last;last=null;
+    return '<span class="rushNote"><span class="spoken">손님 '+s.served.length+'명에게 </span>팁 +'+s.tips+(s.combo>1?' · 콤보 x'+s.combo:'')+
+      ' · 불빛 '+s.lights+'/'+bulbs+'</span>';
+  }
+  function heat(hit) {profile.rush.fresh=hit;save();}
+  return {clean,serve,update,draw,hud,note,heat,fits,capacity,patience,tier,bulbs,wishName,
+    reset:()=>{chip='';warned=-1;last=null;},peek:()=>last};
+})();
 function fresh() {
   const s={picnic:cleanPicnic(null,0),scoops:0,post:cleanPost(null,0),bag:[0,0,0,0,0,0],found:[],deliveries:0,stars:0,carry:null,nextButter:0,spot:0,visited:1,starSeen:false,x:0,z:3.26};
   s.loaves=0;s.box=[];s.oven=freshOven();
@@ -11489,6 +11677,7 @@ function fresh() {
   s.carol=carol.clean(s,null);
   s.parade=carol.march.restore(s,null);
   s.wrap=giftWrap.clean(s,null);
+  rush.clean(s,null);
   return s;
 }
 function restore() {
@@ -11529,6 +11718,7 @@ function restore() {
   s.carol=carol.clean(s,s.carol);
   s.parade=carol.march.restore(s,s.parade);
   s.wrap=giftWrap.clean(s,s.wrap);
+  rush.clean(s,s.rush);
   s.scoops=Number.isSafeInteger(s.scoops)?limit(s.scoops,0,scoopLimit):0;
   return s;
 }
@@ -11675,6 +11865,7 @@ function bake() {
   if(!plan?.main) return;
   const {orders,cost,main}=plan;
   const butterWasHere=hasButter();
+  profile.rush.fresh=false;
   selected=-1;watch=null;
   profile.bag=profile.bag.map((n,i)=>n-cost[i]);
   profile.oven=freshOven();
@@ -11811,6 +12002,7 @@ function deliver(sweet=false) {
   if(sweet) profile.hunt.spent++;
   const payment=finishLetters(loaves),bonus=finishPicnic();
   const wrapped=giftWrap.settle(loaves);
+  rush.serve(loaves);
   const {cards,lead}=sealBox();
   selected=-1;profile.deliveries++;profile.stars+=reward+bonus;
   const completedIntro=tutorial;tutorial=false;
@@ -12582,6 +12774,7 @@ function drawEffects() {
     shine(tx,ty,unit*1.8,'#ffc73991');
     for(let i=0;i<9;i++) light(tx+Math.sin(i*4.7+t)*unit*1.9,ty+(i*.34+.12*Math.cos(t))*unit,unit*.06,'#fff794');
   }
+  rush.draw(t,unit);
   guestHearts(t);
   for(const p of decorations) if(p.model==='lamp') {
     const [x,y]=project(p.x,p.z,p.size*1.44);
@@ -12644,7 +12837,7 @@ function measureHud() {
   const stats=$('stats').getBoundingClientRect();
   const boxes=[];
   let head=stats.bottom+8, foot=10;
-  for(const el of [$('lesson'),$('stats'),$('objective'),...$('mast').querySelectorAll('nav button')]) {
+  for(const el of [$('lesson'),$('stats'),$('rush'),$('objective'),...$('mast').querySelectorAll('nav button')]) {
     if(el.hidden) continue;
     const r=el.getBoundingClientRect();
     boxes.push({l:r.left-6,r:r.right+6,t:r.top-5,b:r.bottom+9,bottom:el.parentNode.id==='villageMenu'});
@@ -13078,6 +13271,7 @@ function refreshHud() {
   $('satchel').setAttribute('aria-label','재료 가방 열기, 재료 '+sum+'개'+
     (unread().length?', 새 엽서 '+unread().length+'장':'')+
     (profile.scoops?', 두 배 담기 '+profile.scoops+'회':'')+(profile.carry?', '+parcelName()+' 배달 중':''));
+  rush.hud();
   refreshGuide();
   const target=guideTarget();
   for(let i=0;i<8;i++) {
@@ -13172,6 +13366,7 @@ function initHud() {
 function help() {
   const row=(img,text)=>'<div class="helpRow">'+pic(img)+'<p>'+text+'</p></div>';
   show('help','마을의 빵 배달부',
+    row('flat_tree','트리 집 앞에 손님이 줄을 서요. 인내심 고리가 다 줄기 전에 원하는 재료가 든 빵을 배달하면 콤보와 팁 별을 받고 트리에 불이 하나씩 켜져요.')+
     row('idle','길을 드래그하거나 방향키 · WASD로 걸어요. 손을 떼면 바로 멈춰요.')+
     row('milkIcon','가까이 가면 손 옆에 버튼이 떠요. 버튼이나 E · 스페이스로 재료를 담고 오븐을 열어요.')+
     row('flat_oven','오븐의 1·2·3번 칸을 눌러 빵을 하나씩 만들어요. 칸마다 재료 1~3개를 골라 한 번에 구워요.')+
@@ -13683,6 +13878,7 @@ function heatFeedback(run,verdict) {
   run.heat.verdict=verdict;
   const hit=verdict==='hit',practice=run===rehearsal;
   const full=profile.scoops>=scoopLimit;
+  if(!practice) rush.heat(hit);
   if(hit&&!practice&&!full) {
     profile.scoops++;
     save();
@@ -13692,7 +13888,7 @@ function heatFeedback(run,verdict) {
   $('heatCall').textContent=hit?'딱 맞았어요!':verdict==='early'?'조금만 더 기다려요.':'조금 더 일찍 눌러요.';
   $('heatTip').textContent=practice?
     (hit?'실전에서는 다음 채집이 두 배예요.':'다시 연습해도 재료는 그대로예요.'):
-    hit?(full?'두 배 담기가 가득 찼어요.':'두 배 담기 +1회 · 가방에 저장했어요.'):'빵과 별은 그대로예요.';
+    hit?(full?'따끈한 빵! 손님 팁 +1 · 두 배 담기는 가득 찼어요.':'따끈한 빵! 손님 팁 +1 · 두 배 담기 +1회'):'빵과 별은 그대로예요.';
   $('temper').textContent=practice?'다시 연습하기':hit?'불 조절 성공!':'치즈냥이 굽는 중';
   if(!practice) $('temper').setAttribute('aria-disabled','true');
 }
@@ -13834,7 +14030,7 @@ function deliveryPanel(code,reward,completedIntro=false,payment=0,bonus=0,sweet=
     '<div class="deliveredLoaf">'+breadLabel(count>1?'빵 상자':getRecipe(code).name)+
     '<span class="earned'+(sweet?' dusted':'')+'">'+sketch('star')+
     '<span class="spoken">'+(sweet?'눈꽃 설탕으로 두 배, ':'')+'별 </span>+'+reward+'</span></div>'+
-    '<span class="deliveryNote">'+message+'</span></div>';
+    '<span class="deliveryNote">'+message+'</span>'+rush.note()+'</div>';
   const next=bonus&&friendsHome()===7?button('picnic','소풍 완료','textlink'):
     payment?button('replies','답장 읽기','textlink'):
     festival||bonus?button('picnic','눈냥이 소풍','textlink'):
@@ -13877,7 +14073,7 @@ panel.addEventListener('click',e=>{
   else if(cmd==='soundDesk') soundDesk.open();
   else if(modal==='tuning') soundDesk.command(cmd);
   else if(cmd==='reset') resetPrompt();
-  else if(cmd==='restart') {profile=fresh();saveFresh();closePanel(0);start();}
+  else if(cmd==='restart') {rush.reset();profile=fresh();saveFresh();closePanel(0);start();}
   else if(cmd==='map') openMap();
   else if(cmd==='hunt'&&(modal==='map'||modal==='bag')) {
     const saved=modal==='bag'?profile.hunt.left.findIndex(Boolean):-1;
@@ -13993,7 +14189,7 @@ function home() {
   hush();winterOffset=0;
   mode='home';villageSound();stop();tutorial=false;$('mast').classList.remove('walking');$('game').hidden=true;
   $('titleScene').hidden=$('home').hidden=$('best').hidden=$('help').hidden=false;
-  $('satchel').hidden=$('stats').hidden=$('map').hidden=$('pause').hidden=true;
+  $('satchel').hidden=$('stats').hidden=$('map').hidden=$('pause').hidden=$('rush').hidden=true;
   $('record').textContent=profile.found.length+'/55';
   resizeAll();$('start').focus({preventScroll:true});
 }
@@ -14016,7 +14212,10 @@ function start() {
   last=performance.now();
   hush();winterOffset=0;cue(1,'entrance');villageSound();
   if(profile.carry) prepareDelivery();
-  if(profile.sleigh.last>=0) say('쉬고 있던 썰매는 가방의 우편길이나 R로 이어 타요.',4);
+  rush.reset();rush.hud();
+  const front=profile.rush.queue[0];
+  if(front&&!profile.deliveries) say(visitors[front.guest].name+' 손님이 '+rush.wishName(front.wish)+' 빵을 기다려요! 인내심이 줄기 전에 구워 가요.',4);
+  else if(profile.sleigh.last>=0) say('쉬고 있던 썰매는 가방의 우편길이나 R로 이어 타요.',4);
 }
 function petCat(x,y) {
   const [cx,cy]=project(player.x,player.z),height=camera.unit*petTargetSize();
@@ -14178,6 +14377,7 @@ function tick(now) {
         const step=Math.min(1/60,left);walk(step);left-=step;
       }
       follow(dt);
+      rush.update(dt);
     }
     if(!modal||dirty) {
       renderWorld();
