@@ -138,6 +138,20 @@
   const customer = s => CUSTOMERS[s.customer % CUSTOMERS.length];
   const nextKind = s => customer(s).order[s.leg % customer(s).order.length];
 
+  // First-minute delta 2 · the order slip: the customer's breads as slots that
+  // fill in as each one is stuck (perfect / good / miss / lost), the slot being
+  // swung now, and the slot after which the 70 % save happens.
+  function orderSlots(s) {
+    const c = customer(s), cp = Math.ceil(RULES.legs * RULES.resumeAt - 1e-9) - 1;
+    const slots = [];
+    for (let i = 0; i < RULES.legs; i++) {
+      const j = s.judgments.find(x => x.leg === i);
+      const state = j ? (j.lost ? 'lost' : j.judge) : i < s.leg ? 'done' : i === s.leg && s.phase === 'catch' ? 'now' : 'todo';
+      slots.push({kind: c.order[i % c.order.length], state, checkpoint: i === cp});
+    }
+    return slots;
+  }
+
   // 6th delta · preview: what comes next, so the player can plan one layer ahead.
   function preview(s) {
     const c = customer(s), legsLeft = RULES.legs - s.leg;
@@ -341,7 +355,7 @@
     return 'calm';
   }
 
-  const api = {isFirstBread, streakMult, preview, MIX, TITLE, CONTROL, controlRow, resultTicks, COMBOS, FACES, JUICE, face, RULES, MATERIALS, CUSTOMERS, JUDGE, PHYS, DEG, create, step, tap, restart, stats, swingX, targetX, perfectWindow, customer, nextKind};
+  const api = {orderSlots, isFirstBread, streakMult, preview, MIX, TITLE, CONTROL, controlRow, resultTicks, COMBOS, FACES, JUICE, face, RULES, MATERIALS, CUSTOMERS, JUDGE, PHYS, DEG, create, step, tap, restart, stats, swingX, targetX, perfectWindow, customer, nextKind};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BreadTower = api;
 })(this);

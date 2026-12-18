@@ -37,7 +37,7 @@ let control=0,keyControl=0,popups=[],shake=0,ground=0,collapseAnim=0,flash=0;
 // from the top and each Perfect in a row rings a step higher.
 // Juice 2 · arrivalCascade: bulbs pop on one by one (0.08 s) with a rising
 // chime, the star bursts, then the score counts up on the card.
-let sparks=[],squash=0,bulbPop=[],tally=0;
+let sparks=[],squash=0,bulbPop=[],tally=0,slotPop=[];
 // 6th delta · scene transitions: customer intro, result card rise, iris on restart, arrival banner.
 const scene={intro:-2.1,card:0,iris:0,arrive:0};
 let wasOver=0,dangerTick=0;
@@ -125,7 +125,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(['ArrowLeft','KeyA','ArrowRight','KeyD'].includes(e.code))keyControl=0;});
 function press(){
   const r=T.tap(s);
-  if(r&&r.restart){popups=[];sparks=[];collapseAnim=0;tally=0;blip(523,.12,'triangle',.5,1.5,'ui');scene.iris=.0001;scene.intro=.0001;scene.card=0;}
+  if(r&&r.restart){popups=[];sparks=[];slotPop=[];collapseAnim=0;tally=0;blip(523,.12,'triangle',.5,1.5,'ui');scene.iris=.0001;scene.intro=.0001;scene.card=0;}
   handle();
 }
 
@@ -287,7 +287,7 @@ function ruler(x,y,w,u,ticks,value,mark,col,unit){
 // target sits and how far the 70 % save is. Sits under the HUD, left side.
 function previewBox(u){
   if(s.phase==='result'||s.phase==='arrive')return;
-  const pv=T.preview(s),x=12,y=12+SAT+u*1.2,w=u*3.1,h=u*1.55,fw=Math.min(W-24,420);
+  const pv=T.preview(s),x=12,y=12+SAT+u*1.6,w=u*3.1,h=u*1.55,fw=Math.min(W-24,420);
   g.fillStyle='#0b123088';rr(x,y,fw,h,12);g.fill();
   g.fillStyle='#fff';g.textAlign='left';g.font=`800 ${Math.round(u*.2)}px system-ui`;g.fillText('다음',x+10,y+u*.28);
   pv.next.forEach((k,i)=>{const sc=i?.42:.56,bx=x+u*.55+i*u*.88+(i?u*.12:0),by=y+u*.95;
@@ -348,24 +348,34 @@ function iris(){
 }
 function hud(u){
   const c=T.customer(s),pad=12+SAT;
-  g.fillStyle='#fff8eccc';rr(pad,pad,Math.min(W-pad*2,420),u*1.05,14);g.fill();
+  g.fillStyle='#fff8eccc';rr(pad,pad,Math.min(W-pad*2,420),u*1.5,14);g.fill();
   g.fillStyle='#4a2b18';g.textAlign='left';g.font=`800 ${Math.round(u*.3)}px system-ui`;
   g.fillText(c.name+' 손님 · '+c.rule,pad+12,pad+u*.38);
-  g.font=`500 ${Math.round(u*.22)}px system-ui`;g.fillStyle='#7a5a44';g.fillText(c.note,pad+12,pad+u*.7);
-  // progress: legs, with the 70 % checkpoint marked
-  const bx=pad+12,bw=Math.min(W-pad*2,420)-24,by=pad+u*.86;
-  g.fillStyle='#e9d6bb';rr(bx,by,bw,6,3);g.fill();
-  const prog=s.phase==='arrive'||s.result?.delivered?1:(s.leg+(s.phase==='walk'?s.phaseTime/T.RULES.walkSeconds:0))/T.RULES.legs;
-  if(prog>.01){g.fillStyle='#d8312b';rr(bx,by,Math.max(6,bw*Math.min(1,prog)),6,3);g.fill();}
-  const cp=Math.ceil(T.RULES.legs*T.RULES.resumeAt)/T.RULES.legs;
-  g.fillStyle='#2f7a55';g.fillRect(bx+bw*cp-1,by-4,3,14);
-  // score, streak, fever
-  g.textAlign='right';g.font=`800 ${Math.round(u*.3)}px system-ui`;g.fillStyle='#fff';
-  const sy=pad+u*(s.phase==='result'||s.phase==='arrive'?1.5:3.15);
-  g.fillText(s.score+'점',W-pad,sy);
-  g.font=`700 ${Math.round(u*.22)}px system-ui`;
-  g.fillText('Perfect '+s.streak+'연속'+(s.streak>1?' ×'+T.streakMult(s.streak).toFixed(1):'')+(s.streak<5&&!s.fever?' · 피버까지 '+(5-s.streak):''),W-pad,sy+u*.32);
-  if(s.fever>0){g.fillStyle='#ffd23c';g.fillText('FEVER '+s.fever.toFixed(1)+'s · 점수 ×2 · 표적 넓게',W-pad,sy+u*.62);}
+  // score top-right of the card; line 2: the rule note for the first 3.5 s, then streak / fever
+  const hw=Math.min(W-pad*2,420);
+  g.textAlign='right';g.font=`900 ${Math.round(u*.3)}px system-ui`;g.fillText(s.score+'점',pad+hw-12,pad+u*.38);
+  g.textAlign='left';g.font=`600 ${Math.round(u*.22)}px system-ui`;
+  if(s.time<3.5&&!s.resumed&&s.phase!=='result'){g.fillStyle='#7a5a44';g.fillText(c.note,pad+12,pad+u*.7);}
+  else if(s.fever>0){g.fillStyle='#c2410c';g.fillText('FEVER '+s.fever.toFixed(1)+'s · 점수 ×2 · 표적 넓게',pad+12,pad+u*.7);}
+  else{g.fillStyle='#7a5a44';g.fillText('Perfect '+s.streak+'연속'+(s.streak>1?' ×'+T.streakMult(s.streak).toFixed(1):'')+(s.streak<5?' · 피버까지 '+(5-s.streak):''),pad+12,pad+u*.7);}
+  // order slip: one slot per bread of the order; a slot fills the moment that bread is stuck
+  const bx=pad+12,bw=Math.min(W-pad*2,420)-24,by=pad+u*.86,slots=T.orderSlots(s),sw=bw/slots.length;
+  slots.forEach((o,i)=>{
+    const sx=bx+i*sw,cxs=sx+sw/2,cys=by+u*.36,filled=o.state!=='todo'&&o.state!=='now';
+    if(filled&&slotPop[i]==null)slotPop[i]=0;
+    const pop=reduce||slotPop[i]==null?1:1+.5*Math.max(0,1-slotPop[i]/.22);
+    g.fillStyle=o.state==='perfect'?'#ffe9a8':o.state==='now'?'#ffffff':'#f1e2cc';
+    rr(sx+2,by,sw-4,u*.5,u*.12);g.fill();
+    if(o.state==='now'){g.lineWidth=2.5;g.strokeStyle=reduce?'#d8312b':`rgba(216,49,43,${.55+.45*Math.sin(s.time*8)})`;rr(sx+2,by,sw-4,u*.5,u*.12);g.stroke();}
+    if(o.state==='perfect'){g.lineWidth=2;g.strokeStyle='#e0a020';rr(sx+2,by,sw-4,u*.5,u*.12);g.stroke();}
+    const bw2=Math.min(sw*.72,u*.62)*pop,bh=u*.26*T.MATERIALS[o.kind].height*pop;
+    g.save();g.globalAlpha=filled?(o.state==='miss'?.55:1):o.state==='now'?.9:.3;
+    if(o.state==='lost'){g.strokeStyle='#d8312b';g.lineWidth=3;g.beginPath();g.moveTo(cxs-u*.12,cys-u*.12);g.lineTo(cxs+u*.12,cys+u*.12);g.moveTo(cxs+u*.12,cys-u*.12);g.lineTo(cxs-u*.12,cys+u*.12);g.stroke();}
+    else{g.translate(cxs,cys+bh/2);if(o.state==='miss')g.rotate(.25);bread(o.kind,0,0,bw2,bh);}
+    g.restore();
+    if(o.checkpoint){const fx=sx+sw;g.fillStyle='#2f7a55';g.fillRect(fx-1.5,by-u*.08,3,u*.66);
+      g.font=`800 ${Math.round(u*.15)}px system-ui`;g.textAlign='center';g.fillText('70%',fx,by-u*.1);}
+  });
 }
 function card(u){
   const r=s.result;if(!r)return;
@@ -423,6 +433,7 @@ function frame(now){
   shake=Math.max(0,shake-dt);flash=Math.max(0,flash-dt);squash=Math.max(0,squash-dt);
   bulbPop=bulbPop.map(v=>v?v+dt:v);if(tally>0)tally+=dt;
   for(const k of ['intro','iris','arrive'])if(scene[k])scene[k]+=dt;
+  slotPop=slotPop.map(v=>v==null?v:v+dt);
   if(scene.intro===0)scene.intro=.0001;
   if(s.phase==='result')scene.card+=dt;else scene.card=0;
   if(s.over>0&&!wasOver)blip(62,.22,'sine',.9,.7,'fail');               // heartbeat as the 0.3 s timer starts

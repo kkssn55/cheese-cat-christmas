@@ -314,5 +314,35 @@ function play(customer, {skill = 1, aim = .015, seed = 7, until = () => false} =
   ok(gains.join() === '100,110,120,130', '연속 Perfect 점수가 오름(조합 점수 제외)', gains.join(' → '));
 }
 
+// First-minute delta 2 · order slip
+{
+  const s = T.create(); const o0 = T.orderSlots(s);
+  ok(o0.length === RULES.legs && o0.every((o, i) => o.kind === T.CUSTOMERS[0].order[i]) && o0[0].state === 'now' && o0.slice(1).every(o => o.state === 'todo'),
+    '주문서: 손님 주문 7칸, 첫 칸이 지금', o0.map(o => T.MATERIALS[o.kind].name).join(' '));
+  ok(o0.filter(o => o.checkpoint).length === 1 && o0[4].checkpoint, '주문서: 70% 저장 표시는 5번째 칸 뒤');
+  while (Math.abs(T.swingX(s) - T.targetX(s)) > .01 || s.phaseTime < .2) T.step(s, dt, 1.6 * s.theta + .55 * s.omega);
+  T.tap(s);
+  ok(T.orderSlots(s)[0].state === 'perfect' && T.orderSlots(s)[1].state === 'todo', '주문서: 꽂는 순간 칸이 채워짐(걷는 중에도)');
+  while (s.phase === 'walk') T.step(s, dt, 1.6 * s.theta + .55 * s.omega);
+  while (Math.abs(T.swingX(s) - T.targetX(s) - .12) > .01 || s.phaseTime < .2) T.step(s, dt, 1.6 * s.theta + .55 * s.omega);
+  T.tap(s);
+  ok(T.orderSlots(s)[1].state === 'good' && T.orderSlots(s)[2].state === 'todo', '주문서: Good·Perfect를 칸마다 따로 표시');
+  const late = play(0, {until: s => s.leg >= 5 && s.phase === 'catch'});
+  T.tap(late); let tt = 0; while (late.phase !== 'result' && tt < 10) { T.step(late, dt, 0); tt += dt; }
+  T.tap(late);
+  const r = T.orderSlots(late);
+  ok(late.resumed && r.slice(0, 5).every(o => o.state === 'done') && r[5].state === 'now', '주문서: 70% 지점 재시작 때 쌓은 칸은 채운 채로');
+}
+// First-minute delta 2 · the first full order and its card fit in the first minute
+{
+  const s = T.create(); let t = 0, firstTap = -1;
+  while (s.phase !== 'result' && t < 90) {
+    T.step(s, dt, 1.6 * s.theta + .55 * s.omega); t += dt;
+    const lined = Math.abs(T.swingX(s) - T.targetX(s)) <= T.perfectWindow(s);
+    if (s.phase === 'catch' && lined && s.phaseTime > .2) { T.tap(s); if (firstTap < 0) firstTap = t; }
+  }
+  ok(s.result.delivered && firstTap < 10 && t < 60, '첫 1분: 첫 주문 → 첫 배달 카드까지 1분 안', `첫 꽂기 ${firstTap.toFixed(1)}s · 배달 카드 ${t.toFixed(1)}s`);
+}
+
 console.log(failed ? `\n${failed} FAILED` : '\nALL PASS');
 process.exit(failed ? 1 : 0);
