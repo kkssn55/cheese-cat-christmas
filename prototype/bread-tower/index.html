@@ -262,8 +262,10 @@ function outlined(text,x,y,size,fill,stroke='#111',weight=900,align='center'){
 // World unit u; the camera zooms the world about the feet point.
 const L=T.LAYOUT;
 function unit(){return Math.min(H/9.7,W/4.4);}
-function stackHeight(u){let h=u*.06;for(const l of s.layers)h+=u*.62*T.MATERIALS[l.kind].height;return h;}
-const BASE=1.15;   // tray height above the feet, in u
+// bread size in u: width and height per unit of MATERIALS[].height (was 1.45 / .62, now 65 %)
+const BREAD_SCALE=.65,LAYER_W=1.45*BREAD_SCALE,LAYER_H=.62*BREAD_SCALE;
+function stackHeight(u){let h=u*.06;for(const l of s.layers)h+=u*LAYER_H*T.MATERIALS[l.kind].height;return h;}
+const BASE=1.7;    // tray height above the feet, in u: the tray rests on the santa hat
 function towerTop(u,z){
   const h=(BASE*u+0)+stackHeight(u)-u*.06;
   const feetY=H*L.feet,cx=W/2,bx=cx,by=feetY-BASE*u*z;
@@ -301,7 +303,26 @@ function bread(kind,x,y,w,h,alpha=1){
   }
   g.restore();
 }
+// santa cheese cat sprites (assets/cat/*.webp, the original game's renders).
+// idle = calm, cheer = happy, ouch = cry; tense adds a sweat drop; walk uses run00–11
+// mirrored to face the walking direction. Until they load, the drawn cat below is used.
+const CAT_IMG={};
+for(const k of ['idle','cheer','ouch',...Array.from({length:12},(_,i)=>'run'+String(i).padStart(2,'0'))]){const im=new Image();im.src='assets/cat/'+k+'.webp';CAT_IMG[k]=im;}
+// [image size, hat tip y, feet y] in pixels
+const CAT_BOX={still:[420,18,394],run:[244,13,231]};
+function catSprite(x,y,u,walk,f){
+  const run=walk>0&&!reduce,key=run?'run'+String(Math.floor(walk*14)%12).padStart(2,'0'):f==='happy'?'cheer':f==='cry'?'ouch':'idle';
+  const im=CAT_IMG[key];if(!(im&&im.complete&&im.naturalWidth))return false;
+  const [size,top,feet]=CAT_BOX[run?'run':'still'],ch=BASE*u/.95,k=ch/(feet-top),d=size*k;   // hat tip touches the tray
+  const bob=reduce?0:Math.sin(walk*12)*u*.03;
+  g.save();g.translate(x,y+bob);
+  g.save();if(run)g.scale(-1,1);g.drawImage(im,-d/2,-feet*k,d,d);g.restore();
+  if(f==='tense'){g.fillStyle='#8fd3ff';g.beginPath();g.moveTo(ch*.3,-ch*.8);g.quadraticCurveTo(ch*.36,-ch*.7,ch*.3,-ch*.68);g.quadraticCurveTo(ch*.24,-ch*.7,ch*.3,-ch*.8);g.fill();}
+  if(f==='cry'){g.fillStyle='#8fd3ffdd';for(const sx of [-1,1]){g.beginPath();g.ellipse(sx*ch*.1,-ch*.48,ch*.025,ch*.06,0,0,7);g.fill();}}
+  g.restore();return true;
+}
 function cat(x,y,u,walk){
+  if(catSprite(x,y,u,walk,T.face(s)))return;
   const bob=reduce?0:Math.sin(walk*12)*u*.03;
   g.save();g.translate(x,y+bob);
   g.fillStyle='#ffb54a';g.beginPath();g.ellipse(0,-u*.55,u*.42,u*.5,0,0,7);g.fill();
@@ -364,9 +385,9 @@ function towerDraw(u,z){
   g.save();g.translate(cx,feetY);g.scale(z,z);
   cat(0,0,u*.95,s.phase==='walk'?s.time:0);
   g.translate(0,-BASE*u);g.rotate(s.theta+Math.sign(s.theta||1)*fall*1.2);
-  g.fillStyle='#b98a58';rr(-u*.95,-u*.06,u*1.9,u*.12,u*.06);g.fill();          // tray
-  let y=-u*.06;const n=s.layers.length,bw=u*1.45;
-  s.layers.forEach((l,i)=>{const m=T.MATERIALS[l.kind];let h=u*.62*m.height,w=bw;
+  let y=-u*.06;const n=s.layers.length,bw=u*LAYER_W;
+  g.fillStyle='#b98a58';rr(-bw*.655,-u*.06,bw*1.31,u*.12,u*.06);g.fill();          // tray
+  s.layers.forEach((l,i)=>{const m=T.MATERIALS[l.kind];let h=u*LAYER_H*m.height,w=bw;
     if(i===n-1&&squash>0&&!reduce){const k=Math.sin(squash/.35*Math.PI)*.28;h*=1-k;w*=1+k*.7;}
     bread(l.kind,l.offset*bw+(fall?Math.sin(i*2.1)*fall*u*.5*i:0),y-(fall?fall*i*u*.2:0),w,h);y-=h;});
   // final delta 3 · grace: the tower's edges brighten for 0.3 s
@@ -609,7 +630,7 @@ function tutorial(u){
   const [tx,ty]=topAt,feetY=H*L.feet,midY=(ty+feetY-BASE*u*scene.zoom)/2;
   if(s.time<1){
     scene.tutorial='drag';
-    const a=reduce?1:Math.min(1,s.time/.15,(1-s.time)/.15),bw=u*1.45*scene.zoom;
+    const a=reduce?1:Math.min(1,s.time/.15,(1-s.time)/.15),bw=u*LAYER_W*scene.zoom;
     g.save();g.globalAlpha=a;g.fillStyle='#fff';g.strokeStyle='#4a2b18';g.lineWidth=3;
     for(const d of [-1,1]){const ax=W/2+d*(bw*.5+u*.55);g.beginPath();g.moveTo(ax+d*u*.32,midY);g.lineTo(ax-d*u*.06,midY-u*.26);g.lineTo(ax-d*u*.06,midY+u*.26);g.closePath();g.fill();g.stroke();}
     hand(W/2+Math.sin(s.time*Math.PI*2)*u*.9,feetY+u*.75,u*.9,false);

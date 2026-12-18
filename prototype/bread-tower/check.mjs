@@ -356,6 +356,10 @@ ok(T.TITLE === '한 층만 더' && /<title>한 층만 더<\/title>/.test(html), 
   ok(kinds.length === 5 && png.every(u => existsSync(u) && head(u, 4).toString('hex') === '89504e47' && statSync(u).size < 100000), '빵 그림 5장(PNG, 각 100KB 미만)', kinds.join(','));
   ok(glb.every(u => existsSync(u) && head(u, 4).toString() === 'glTF' && statSync(u).size < 300000), '로우폴리 모델 5개(GLB, 각 300KB 미만)');
   ok(/im\.complete&&im\.naturalWidth\)\{g\.drawImage\(im,/.test(html) && /rr\(-w\/2,-h,w,h,h\*\.35\)/.test(html), '빵 그리기: 그림을 같은 칸에 그리고, 못 불러오면 기존 그림으로 그림');
+  const cats = ['idle', 'cheer', 'ouch', ...Array.from({length: 12}, (_, i) => 'run' + String(i).padStart(2, '0'))].map(k => new URL('assets/cat/' + k + '.webp', here));
+  ok(cats.every(u => existsSync(u) && head(u, 4).toString() === 'RIFF' && head(u, 12).subarray(8).toString() === 'WEBP' && statSync(u).size < 30000), '산타복 치즈캣 그림 15장(WEBP, 각 30KB 미만)');
+  ok(/if\(catSprite\(x,y,u,walk,T\.face\(s\)\)\)return;/.test(html) && /santa coat/.test(html) && /f==='happy'\?'cheer':f==='cry'\?'ouch':'idle'/.test(html), '고양이: 표정별 산타 치즈캣 그림, 못 불러오면 기존 그림');
+  ok(/const BREAD_SCALE=\.65,LAYER_W=1\.45\*BREAD_SCALE,LAYER_H=\.62\*BREAD_SCALE;/.test(html) && /h\+=u\*LAYER_H\*T\.MATERIALS/.test(html) && /bw=u\*LAYER_W;/.test(html), '빵 크기 65%: 그리기와 탑 높이(카메라)가 같은 값을 씀');
 }
 
 console.log(failed ? `\n${failed}/${count} FAILED` : `\nALL PASS (${count})`);
