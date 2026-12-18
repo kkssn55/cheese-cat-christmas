@@ -41,7 +41,15 @@ let sparks=[],squash=0,bulbPop=[],tally=0;
 // 6th delta · scene transitions: customer intro, result card rise, iris on restart, arrival banner.
 const scene={intro:-2.1,card:0,iris:0,arrive:0};
 let wasOver=0,dangerTick=0;
-window.__game={get state(){return s},T,mix:{get log(){return mixLog},get ducks(){return ducks},get voices(){return voices.length}},get scene(){return scene}};
+// First-minute delta · best score per customer, kept in this browser only.
+let best={score:0,isNew:false};
+function recordBest(r){
+  const key='hanCheungManDeo.best.'+s.customer;let old=0;
+  try{old=+localStorage.getItem(key)||0;}catch{}
+  best={score:Math.max(old,r.score),isNew:r.score>old&&r.score>0,old};
+  if(best.isNew)try{localStorage.setItem(key,String(r.score));}catch{}
+}
+window.__game={get best(){return best},get state(){return s},T,mix:{get log(){return mixLog},get ducks(){return ducks},get voices(){return voices.length}},get scene(){return scene}};
 
 // --- tiny synthesized sounds (prototype only) ---
 // 6th delta · mix: every sound goes to a bus from T.MIX, the buses into a
@@ -125,7 +133,7 @@ function press(){
 function handle(){
   for(const ev of s.events){
     if(ev.type==='judge'){
-      const label=ev.lost?'떨어졌어요':ev.judge==='perfect'?'PERFECT':ev.judge==='good'?'GOOD':'MISS';
+      const sm=T.streakMult(s.streak),label=ev.lost?'떨어졌어요':ev.judge==='perfect'?(sm>1?'PERFECT ×'+sm.toFixed(1):'PERFECT'):ev.judge==='good'?'GOOD':'MISS';
       popups.push({text:label,kind:ev.judge,t:0});
       if(ev.judge==='perfect'){
         blip(660*Math.pow(2,Math.min(s.streak,8)/12),.14,'triangle',.6,1.5,'reward');flash=.18;squash=.35;
@@ -138,11 +146,12 @@ function handle(){
     if(ev.type==='bulb'){blip(523*Math.pow(2,ev.index/12),.09,'sine',.6,0,'bulb');bulbPop[ev.index]=.0001;
       if(ev.index===T.RULES.bulbs-1)for(let i=0;i<26;i++){const a=Math.PI*2*i/26;sparks.push({x:0,y:0,vx:Math.cos(a)*220,vy:Math.sin(a)*220,t:0,star:true,c:i%2?'#ffd23c':'#fff'});}}
     if(ev.type==='combo'){popups.push({text:'조합! '+ev.name+' +'+ev.bonus,kind:'combo',t:-.25});blip(990,.2,'triangle',.6,1.33,'reward');}
-    if(ev.type==='collapse'){collapseAnim=.001;blip(120,.5,'sawtooth',.5,.4,'fail');flash=.12;}
-    if(ev.type==='delivered'){blip(784,.4,'triangle',.6,1.5,'reward');tally=.0001;}
+    if(ev.type==='collapse'){recordBest(ev.result);collapseAnim=.001;blip(120,.5,'sawtooth',.5,.4,'fail');flash=.12;}
+    if(ev.type==='delivered'){recordBest(ev.result);blip(784,.4,'triangle',.6,1.5,'reward');tally=.0001;}
     if(ev.type==='checkpoint'){popups.push({text:'70% 지점 저장',kind:'check',t:0});blip(740,.16,'sine',.5,1.2,'ui');}
     if(ev.type==='step')blip(140+Math.random()*40,.06,'triangle',.7,.6,'walk');
     if(ev.type==='arrive')scene.arrive=.0001;
+    if(ev.type==='impatient')blip(330,.12,'square',.3,.8,'ui');
     if(ev.type==='save'){popups.push({text:'아슬아슬! +'+ev.bonus,kind:'save',t:0});blip(587,.16,'triangle',.55,1.5,'reward');}
   }
   s.events.length=0;
@@ -355,13 +364,13 @@ function hud(u){
   const sy=pad+u*(s.phase==='result'||s.phase==='arrive'?1.5:3.15);
   g.fillText(s.score+'점',W-pad,sy);
   g.font=`700 ${Math.round(u*.22)}px system-ui`;
-  g.fillText('Perfect '+s.streak+'연속'+(s.streak<5&&!s.fever?' · 피버까지 '+(5-s.streak):''),W-pad,sy+u*.32);
+  g.fillText('Perfect '+s.streak+'연속'+(s.streak>1?' ×'+T.streakMult(s.streak).toFixed(1):'')+(s.streak<5&&!s.fever?' · 피버까지 '+(5-s.streak):''),W-pad,sy+u*.32);
   if(s.fever>0){g.fillStyle='#ffd23c';g.fillText('FEVER '+s.fever.toFixed(1)+'s · 점수 ×2 · 표적 넓게',W-pad,sy+u*.62);}
 }
 function card(u){
   const r=s.result;if(!r)return;
   const k=reduce?1:ease(scene.card/.38);
-  const w=Math.min(W*.92,400),h=u*7.2,x=(W-w)/2,y=H*.5-h/2+(1-k)*H*.6;
+  const w=Math.min(W*.92,400),h=u*8.05,x=(W-w)/2,y=H*.5-h/2+(1-k)*H*.6;
   g.fillStyle=`rgba(0,0,0,${.53*k})`;g.fillRect(0,0,W,H);
   g.fillStyle='#fff8ec';rr(x,y,w,h,22);g.fill();g.lineWidth=6;g.strokeStyle=r.delivered?'#2f7a55':'#d8312b';g.stroke();
   g.textAlign='center';g.fillStyle='#4a2b18';
@@ -372,12 +381,24 @@ function card(u){
   g.fillText(`Perfect ${r.perfects} · Good ${r.goods} · Miss ${r.misses} · 최고 ${r.bestStreak}연속`,W/2,y+u*2.0);
   g.fillText(`${r.delivered?'도착':'무너진'} 기울기 ${r.tilt}° · 진행 ${Math.round(r.progress*100)}%`+(r.fevers?` · 피버 ${r.fevers}번`:'')+(r.saves?` · 아슬아슬 ${r.saves}번`:''),W/2,y+u*2.4);
   if(r.combos.length)g.fillText('조합 '+r.combos.join(' · '),W/2,y+u*2.8);
+  // growth: the stack rebuilds layer by layer (0.07 s each), then height, tip and best score
+  const n=r.height||s.layers.length,shownN=reduce?n:Math.min(n,Math.floor(scene.card/.07));
+  const iw=Math.min(u*.42,w*.6/Math.max(1,n)),ix=x+w*.1,iy=y+u*3.45;
+  for(let i=0;i<shownN;i++){const kind=s.layers[i]?.kind||'milk',pop=reduce?1:1+.4*Math.max(0,1-(scene.card-i*.07)/.15);
+    bread(kind,ix+i*iw*1.05+iw/2,iy,iw*.95*pop,u*.26*pop);}
+  g.textAlign='right';g.fillStyle='#4a2b18';g.font=`900 ${Math.round(u*.3)}px system-ui`;
+  g.fillText(shownN+'층',x+w*.9,iy-u*.02);
+  g.font=`700 ${Math.round(u*.19)}px system-ui`;g.fillStyle=best.isNew?'#d8312b':'#7a5a44';
+  const tipTxt=r.delivered?`팁 +${r.tip} (인내심 ${Math.round(r.patience*100)}%) · `:'';
+  const bestTxt=best.isNew?'최고 기록!':`최고 ${best.score}점`;
+  if(shownN>=n){g.textAlign='center';g.fillText(tipTxt+bestTxt,W/2,iy+u*.42);}
+  const yo=u*.85;
   // ticks: walk legs with the 70 % mark, and the tilt scale
   const tk=T.resultTicks(r),rx=x+w*.1,rw=w*.8;
   g.textAlign='left';g.fillStyle='#7a5a44';g.font=`700 ${Math.round(u*.18)}px system-ui`;
-  g.fillText('진행',rx,y+u*3.3);g.fillText('기울기',rx,y+u*4.4);
-  ruler(rx,y+u*3.55,rw,u,tk.legs,tk.progress,tk.resume,r.delivered?'#2f7a55':'#e0a020','');
-  ruler(rx,y+u*4.65,rw,u,tk.tilt,tk.tiltValue,null,tk.tiltValue>=.75?'#d8312b':'#e0a020','°');
+  g.fillText('진행',rx,y+yo+u*3.3);g.fillText('기울기',rx,y+yo+u*4.4);
+  ruler(rx,y+yo+u*3.55,rw,u,tk.legs,tk.progress,tk.resume,r.delivered?'#2f7a55':'#e0a020','');
+  ruler(rx,y+yo+u*4.65,rw,u,tk.tilt,tk.tiltValue,null,tk.tiltValue>=.75?'#d8312b':'#e0a020','°');
   g.textAlign='center';
   // preview of what the tap brings
   const pv=T.preview(s),c=T.customer(s);
@@ -385,7 +406,7 @@ function card(u){
     :r.restartFrom==='day'?'오늘 손님 5명 끝 · 1탭이면 첫 손님부터'
     :r.restartFrom==='checkpoint'?`${c.name} 손님 · 쌓은 빵 그대로, 구간 ${Math.ceil(T.RULES.legs*T.RULES.resumeAt)+1}부터`
     :`${c.name} 손님 · 빵 3층부터 다시`;
-  g.fillStyle='#4a2b18';g.font=`700 ${Math.round(u*.21)}px system-ui`;g.fillText(ahead,W/2,y+u*5.55);
+  g.fillStyle='#4a2b18';g.font=`700 ${Math.round(u*.21)}px system-ui`;g.fillText(ahead,W/2,y+yo+u*5.55);
   const next=r.restartFrom==='day'?'처음 손님부터':r.restartFrom==='next'?'다음 손님':r.restartFrom==='checkpoint'?'70% 지점부터 다시':'처음부터 다시';
   g.fillStyle=r.delivered?'#2f7a55':'#d8312b';rr(x+w*.12,y+h-u*1.35,w*.76,u*.8,u*.4);g.fill();
   g.fillStyle='#fff';g.font=`800 ${Math.round(u*.3)}px system-ui`;g.fillText('탭 · '+next,W/2,y+h-u*.85);
@@ -425,7 +446,21 @@ function frame(now){
     g.fillStyle=s.fever>0?'#ffd23c88':'#7ef0a866';rr(px-pw,ty-8,pw*2,10,5);g.fill();
     g.fillStyle='#ffffffaa';rr(px-T.JUDGE.good*w,ty-4,T.JUDGE.good*w*2,3,2);g.fill();
     g.fillStyle='#fff';g.font=`700 ${Math.round(u*.22)}px system-ui`;g.textAlign='center';
-    g.fillText(T.MATERIALS[T.nextKind(s)].name+' · 탭해서 꽂기',cx,sy-u*1.0);
+    const tapNow=T.isFirstBread(s)&&Math.abs(T.swingX(s)-T.targetX(s))<=T.perfectWindow(s);
+    if(!tapNow)g.fillText(T.MATERIALS[T.nextKind(s)].name+' · 탭해서 꽂기',cx,sy-u*1.34);
+    // customer patience: 2 s grace, then it drains; the tip on delivery follows it
+    const pwid=u*2.2,pbx=cx-pwid/2,pby=sy-u*.9,pt=s.patience,low=pt<.3;
+    const blink=low&&!reduce?.55+.45*Math.sin(s.time*14):1;
+    g.fillStyle='#0b123066';rr(pbx,pby,pwid,u*.12,u*.06);g.fill();
+    g.globalAlpha=blink;g.fillStyle=pt>.6?'#7ef0a8':pt>.3?'#ffc44d':'#ff5a5a';rr(pbx,pby,Math.max(u*.12,pwid*pt),u*.12,u*.06);g.fill();g.globalAlpha=1;
+    g.font=`700 ${Math.round(u*.15)}px system-ui`;g.fillStyle=low?'#ffb3b3':'#ffffffcc';
+    g.fillText(low?'손님이 기다려요! · 팁 '+Math.round(pt*T.RULES.tipMax):'손님 인내심 · 팁 '+Math.round(pt*T.RULES.tipMax),cx,pby-u*.08);
+    // first bread of the day: a wider window and a "tap now" cue when it lines up
+    if(tapNow){
+      g.strokeStyle='#ffd23c';g.lineWidth=3;g.beginPath();g.arc(px,ty-3,pw*1.15,0,7);g.stroke();
+      g.save();g.textAlign='center';g.font=`900 ${Math.round(u*.46)}px system-ui`;g.lineWidth=u*.1;g.strokeStyle='#4a2b18';g.lineJoin='round';
+      g.strokeText('지금 톡!',cx,sy-u*1.24);g.fillStyle='#ffd23c';g.fillText('지금 톡!',cx,sy-u*1.24);g.restore();
+    }
   }
   for(const p of sparks){p.t+=dt;if(!p.ox){const [ox,oy]=p.star?starAt:topAt;p.ox=ox;p.oy=oy;}
     const x=p.ox+p.vx*p.t,y=p.oy+p.vy*p.t+300*p.t*p.t;g.globalAlpha=Math.max(0,1-p.t/.7);g.fillStyle=p.c;g.beginPath();g.arc(x,y,reduce?2:3.5,0,7);g.fill();g.globalAlpha=1;}

@@ -260,5 +260,59 @@ function play(customer, {skill = 1, aim = .015, seed = 7, until = () => false} =
   ok(T.JUICE.length === 2, '아슬아슬은 점수 규칙 · 뽕맛은 여전히 2개');
 }
 
+// First-minute delta · first order within 10 s
+{
+  const s = T.create(); const w0 = T.perfectWindow(s);
+  const n = T.create({customer: 1}); const l1 = T.create(); l1.leg = 1;
+  ok(near(w0, .06 * 1.8) && near(T.perfectWindow(n), .06) && near(T.perfectWindow(l1), .06), '첫 빵만 Perfect 폭 1.8배', `${w0.toFixed(3)} vs ${T.perfectWindow(l1)}`);
+  // a first-time player: balances, taps when the "tap now" cue shows
+  let t = 0, hintAt = -1, j = null;
+  while (!j && t < 10) {
+    T.step(s, dt, 1.6 * s.theta + .55 * s.omega); t += dt;
+    const lined = Math.abs(T.swingX(s) - T.targetX(s)) <= T.perfectWindow(s);
+    if (lined && hintAt < 0) hintAt = t;
+    if (lined && t > hintAt + .2) j = T.tap(s);       // 0.2 s reaction time
+  }
+  ok(j && j.judge === 'perfect' && t < 10, '첫 주문 10초 안에 진입(첫 Perfect)', `큐 ${hintAt.toFixed(2)}s · 꽂음 ${t.toFixed(2)}s`);
+  ok(RULES.autoDrop <= 10, '안 눌러도 5초면 첫 빵이 떨어짐');
+}
+// First-minute delta · customer patience and tip
+{
+  const s = T.create();
+  const hold = secs => { for (let i = 0; i < Math.round(secs / dt); i++) T.step(s, dt, 1.6 * s.theta + .55 * s.omega); };
+  hold(1.99);
+  ok(s.patience === 1, '인내심: 처음 2초는 그대로');
+  hold(2);
+  ok(near(s.patience, 1 - .22 * 2, .01), '인내심: 그 뒤 초당 0.22 감소', s.patience.toFixed(3));
+  s.swing = 0; while (Math.abs(T.swingX(s) - T.targetX(s)) > .01) T.step(s, dt, 1.6 * s.theta + .55 * s.omega);
+  const before = s.patience; const j = T.tap(s);
+  ok(j.judge === 'perfect' && near(s.patience - before, .15, .001), 'Perfect면 인내심 +0.15');
+  const p = T.create(); p.patience = .31; p.phaseTime = 3; let fired = 0;
+  for (let i = 0; i < 60; i++) { T.step(p, dt, 1.6 * p.theta + .55 * p.omega); fired += p.events.filter(e => e.type === 'impatient').length; }
+  ok(fired === 1, '인내심 30% 아래로 가면 경고 1번');
+  const slow = play(0, {aim: .002});           // a hesitant player: waits for a near-perfect line-up
+  const quick = play(0);
+  ok(slow.result.delivered && quick.result.delivered && slow.result.tip < quick.result.tip,
+    '망설이면 팁이 줄지만 배달은 성공', `팁 ${slow.result.tip} < ${quick.result.tip}`);
+  ok(quick.result.tip === Math.round(quick.result.patience * RULES.tipMax) && quick.result.height === quick.layers.length, '팁 = 인내심 × 200 · 결과에 탑 높이');
+  const fall = T.create(); let tt = 0; while (fall.phase !== 'result' && tt < 5) { T.step(fall, dt, 0); tt += dt; }
+  ok(fall.result.tip === 0, '무너지면 팁 없음');
+}
+// First-minute delta · Perfect streak multiplier
+{
+  const m = [1, 2, 3, 4, 5, 6, 7].map(T.streakMult).map(v => +v.toFixed(2));
+  ok(m.join() === '1,1.1,1.2,1.3,1.4,1.4,1.4', 'Perfect 연속 배수 ×1.0~×1.4', m.join(' '));
+  const s = T.create(); let gains = [];
+  while (s.leg < 4) {
+    T.step(s, dt, 1.6 * s.theta + .55 * s.omega);
+    if (s.phase === 'catch' && s.phaseTime > .2 && Math.abs(T.swingX(s) - T.targetX(s)) < .005) {
+      const b = s.score; T.tap(s);
+      const combo = s.events.filter(e => e.type === 'combo').reduce((a, e) => a + e.bonus, 0);
+      gains.push(s.score - b - combo);
+    }
+  }
+  ok(gains.join() === '100,110,120,130', '연속 Perfect 점수가 오름(조합 점수 제외)', gains.join(' → '));
+}
+
 console.log(failed ? `\n${failed} FAILED` : '\nALL PASS');
 process.exit(failed ? 1 : 0);

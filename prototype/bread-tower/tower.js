@@ -22,6 +22,16 @@
     // Fun delta · near-save: lean into the red zone (24 deg, the card's red
     // ticks), then bring it back under 8 deg without falling: +80 (x2 fever).
     saveFrom: 24 * DEG, saveTo: 8 * DEG, saveBonus: 80,
+    // First-minute delta.
+    // The day's very first bread gets a 1.8x Perfect window, so the first
+    // order lands (and usually lands Perfect) within the first seconds.
+    firstWindow: 1.8,
+    // Customer patience: each swinging bread gets a 2 s grace, then patience
+    // drains 0.22 per second. A Perfect gives back 0.15. On delivery the tip
+    // is patience x 200. It never fails a run; it only prices hesitation.
+    patienceGrace: 2, patienceDrain: .22, patienceRefill: .15, tipMax: 200,
+    // Perfect streak multiplier before Fever: +10 % per Perfect in a row, up to x1.4.
+    streakStep: .1, streakCap: 4,
   };
   // Five bread materials. mass: weight of an off-centre landing; height: layer
   // height (taller raises the centre of mass); damp: how quickly wobble dies;
@@ -96,7 +106,7 @@
       phase: 'catch', time: 0, phaseTime: 0,
       theta: 0, omega: 0, over: 0,
       layers: [], leg: 0, score: 0, streak: 0, bestStreak: 0, fever: 0, feverCount: 0,
-      perfects: 0, goods: 0, misses: 0, judgments: [], saves: 0, edge: false,
+      perfects: 0, goods: 0, misses: 0, judgments: [], saves: 0, edge: false, patience: 1, impatient: false,
       swing: 0, lit: 0, arriveAt: 0, result: null, checkpoint: null, resumed: false,
       events: [], combos: [], faceUntil: 0, faceHit: '', served: 0,
     };
@@ -111,7 +121,7 @@
     s.layers = [];
     for (let i = 0; i < RULES.startLayers; i++) s.layers.push({kind: i === 1 ? 'cheese' : 'milk', offset: 0});
     s.leg = 0; s.score = 0; s.streak = 0; s.bestStreak = 0; s.fever = 0; s.feverCount = 0;
-    s.perfects = 0; s.goods = 0; s.misses = 0; s.judgments = []; s.saves = 0; s.edge = false;
+    s.perfects = 0; s.goods = 0; s.misses = 0; s.judgments = []; s.saves = 0; s.edge = false; s.patience = 1; s.impatient = false;
     s.swing = 0; s.lit = 0; s.arriveAt = 0; s.result = null; s.resumed = false; s.events = [];
     s.combos = []; s.faceUntil = 0; s.faceHit = '';
     if (from) {
@@ -177,7 +187,10 @@
     return .45 * Math.sin(2 * Math.PI * s.swing / period);
   }
   function targetX(s) { return customer(s).target(s.leg, s.time); }
-  function perfectWindow(s) { return (customer(s).perfect) * (s.fever > 0 ? 1.6 : 1); }
+  const isFirstBread = s => s.customer === 0 && s.leg === 0 && !s.resumed;
+  function perfectWindow(s) { return customer(s).perfect * (s.fever > 0 ? 1.6 : 1) * (isFirstBread(s) ? RULES.firstWindow : 1); }
+  // Multiplier the next Perfect would score at (streak counts the Perfect itself).
+  const streakMult = streak => 1 + RULES.streakStep * Math.min(RULES.streakCap, Math.max(0, streak - 1));
 
   // control: drag speed in screen widths per second, + to the right.
   function step(s, dt, control = 0) {
@@ -226,6 +239,10 @@
     }
     if (s.phase === 'catch') {
       s.swing += dt;
+      if (s.phaseTime > RULES.patienceGrace) {
+        s.patience = Math.max(0, s.patience - RULES.patienceDrain * dt);
+        if (s.patience < .3 && !s.impatient) { s.impatient = true; s.events.push({type: 'impatient'}); }
+      }
       if (s.phaseTime >= RULES.autoDrop) tap(s);
     } else if (walking && s.phaseTime >= RULES.walkSeconds - 1e-9) {
       s.leg++;
@@ -260,7 +277,9 @@
     }
     const mult = s.fever > 0 ? 2 : 1;
     if (judge === 'perfect') {
-      s.perfects++; s.streak++; s.score += Math.round(100 * (c.perfectScore || 1) * mult);
+      s.perfects++; s.streak++; s.score += Math.round(100 * (c.perfectScore || 1) * mult * streakMult(s.streak));
+      s.patience = Math.min(1, s.patience + RULES.patienceRefill);
+      if (s.patience >= .3) s.impatient = false;
       if (s.streak >= RULES.feverAfter && s.fever === 0 && s.streak % RULES.feverAfter === 0) {
         s.fever = RULES.feverSeconds; s.feverCount++; s.events.push({type: 'fever'});
       }
@@ -284,11 +303,13 @@
       bonus += Math.max(0, Math.round((32 - tilt) * 5));
       if (c.arriveTilt && Math.abs(s.theta) <= c.arriveTilt) bonus += c.arriveBonus;
     }
+    const tip = delivered ? Math.round(s.patience * RULES.tipMax) : 0;
+    bonus += tip;
     s.score += bonus;
     const progress = Math.min(1, s.leg / RULES.legs);
     const resume = !delivered && progress >= RULES.resumeAt && s.checkpoint;
     s.result = {delivered, score: s.score, bonus, tilt: +tilt.toFixed(1), progress: +progress.toFixed(2),
-      perfects: s.perfects, goods: s.goods, misses: s.misses, bestStreak: s.bestStreak, fevers: s.feverCount, saves: s.saves,
+      perfects: s.perfects, goods: s.goods, misses: s.misses, bestStreak: s.bestStreak, fevers: s.feverCount, saves: s.saves, tip, patience: +s.patience.toFixed(2), height: s.layers.length,
       combos: s.combos.slice(),
       restartFrom: delivered ? (s.customer === CUSTOMERS.length - 1 ? 'day' : 'next') : resume ? 'checkpoint' : 'start'};
     if (delivered) s.served = Math.max(s.served, s.customer + 1);
@@ -320,7 +341,7 @@
     return 'calm';
   }
 
-  const api = {preview, MIX, TITLE, CONTROL, controlRow, resultTicks, COMBOS, FACES, JUICE, face, RULES, MATERIALS, CUSTOMERS, JUDGE, PHYS, DEG, create, step, tap, restart, stats, swingX, targetX, perfectWindow, customer, nextKind};
+  const api = {isFirstBread, streakMult, preview, MIX, TITLE, CONTROL, controlRow, resultTicks, COMBOS, FACES, JUICE, face, RULES, MATERIALS, CUSTOMERS, JUDGE, PHYS, DEG, create, step, tap, restart, stats, swingX, targetX, perfectWindow, customer, nextKind};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BreadTower = api;
 })(this);
