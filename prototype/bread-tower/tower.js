@@ -1,42 +1,66 @@
-// 한 층만 더 (빵 탑 배달 v2.0.1) · game rules without any drawing, so they can be tested.
-// One run: a 3-layer tower starts tilted. Each leg, a bread swings above the
-// tower; a tap drops it (timing stick), then the cat walks for 2 seconds while
-// the player drags to keep the tower upright. After the last leg the cat
-// reaches the tree house, the bulbs light one by one and a result card opens.
+// 한 층만 더 (빵 탑 배달 v2.0.1 · 피클 최종 델타) · game rules without any
+// drawing, so they can be tested.
+// One run: a 3-layer tower starts tilted. A customer approaches (1.5 s), then
+// tempts: a target of 3 cells appears above the tower top and a bread swings.
+// A tap drops it (timing stick); the cat walks 2 s while the player drags to
+// keep the tower upright. Ice plates and gusts are announced 1 s ahead.
+// After the last leg the cat reaches the tree house, bulbs light, a result
+// card opens. Values the final delta did not fix are marked PROVISIONAL.
 (function (root) {
   'use strict';
   const DEG = Math.PI / 180;
   const RULES = {
     startTilt: 8 * DEG,          // the tower starts leaning
     startLayers: 3,
-    legs: 7,                     // breads to stick on the way
+    legs: 7,                     // breads to stick per customer
     walkSeconds: 2,              // after each catch, 2 s of walking
-    collapseAngle: 32 * DEG,     // over this angle...
+    collapseAngle: 32 * DEG,     // |θ| over this angle...
     collapseHold: .3,            // ...for this long, the tower falls
     bulbs: 20,
     bulbInterval: .08,           // one bulb every 0.08 s at the tree house
     resumeAt: .7,                // restart rule: 70 % checkpoint
     feverAfter: 5,               // five Perfects in a row
-    feverSeconds: 6,
-    autoDrop: 5,                 // a bread left swinging drops on its own
-    // Fun delta · near-save: lean into the red zone (24 deg, the card's red
-    // ticks), then bring it back under 8 deg without falling: +80 (x2 fever).
+    feverSeconds: 5,             // final delta 7: BGM +2 semitones, tempo x1.1, for 5 s
+    autoDrop: 5,                 // lure timer: a bread left swinging drops on its own
+    // Final delta 5 · a customer approaches 1.5 s before tempting.
+    approachSeconds: 1.5, approachSteps: [0, .3, .6, .9, 1.2],   // S11..S15, closer each step
+    // Final delta 6 · lure: 0.08 s hit-stop, bubble pop (≤15 chars), 3 cells left→right in 0.15 s.
+    hitstop: .08, cellsSweep: .15, bubbleMax: 15,
+    // Final delta 1/2/4 · environment warning 1 s ahead; while it runs the
+    // next target is held and the lure timer stops.
+    warnSeconds: 1,
+    gust: {w: 1.8, seconds: .5},                 // final delta 2: w = ±1.8 rad/s² for 0.5 s
+    grace: {seconds: .3, damp: 1.5},             // final delta 3: c × 1.5 for 0.3 s after a gust
+    ice: {seconds: 1, damp: .5},                 // PROVISIONAL: the ice effect was not specified
+    // Kept from earlier deltas (no conflict with the final delta).
     saveFrom: 24 * DEG, saveTo: 8 * DEG, saveBonus: 80,
-    // First-minute delta.
-    // The day's very first bread gets a 1.8x Perfect window, so the first
-    // order lands (and usually lands Perfect) within the first seconds.
     firstWindow: 1.8,
-    // Customer patience: each swinging bread gets a 2 s grace, then patience
-    // drains 0.22 per second. A Perfect gives back 0.15. On delivery the tip
-    // is patience x 200. It never fails a run; it only prices hesitation.
     patienceGrace: 2, patienceDrain: .22, patienceRefill: .15, tipMax: 200,
-    // Perfect streak multiplier before Fever: +10 % per Perfect in a row, up to x1.4.
     streakStep: .1, streakCap: 4,
   };
-  // Five bread materials. mass: weight of an off-centre landing; height: layer
-  // height (taller raises the centre of mass); damp: how quickly wobble dies;
-  // slip: kick on landing; wobble: restless jiggle while walking; stick: how
-  // much of the landing offset the bread keeps.
+  // Final delta · physics: θ'' = +k·sinθ − c·ω + u + w.
+  // u is the drag: u = −u_max × stick (dragging toward the lean pushes back).
+  const INPUT = {uMax: 2.4, deadPx: 8, fullPx: 96, smooth: .06, release: .12};
+  // PROVISIONAL k·c table by layer count. k (rad/s²) grows and c (1/s) falls
+  // as the tower grows, so each layer adds risk. Every row keeps
+  // k·sin32° < u_max (a full drag still wins at the collapse edge).
+  const KC = [
+    {from: 1, to: 4, k: 1.6, c: 1.4},
+    {from: 5, to: 6, k: 1.9, c: 1.25},
+    {from: 7, to: 8, k: 2.2, c: 1.1},
+    {from: 9, to: 10, k: 2.5, c: .95},
+  ];
+  const kcRow = s => KC.find(r => s.layers.length >= r.from && s.layers.length <= r.to) || KC[KC.length - 1];
+  // Drag distance (px from the touch start) → stick in [-1, 1]: dead zone ±8 px,
+  // full input from |dx| ≥ 96 px.
+  function stickFromDrag(dx) {
+    const a = Math.abs(dx);
+    if (a <= INPUT.deadPx) return 0;
+    return Math.sign(dx) * Math.min(1, (a - INPUT.deadPx) / (INPUT.fullPx - INPUT.deadPx));
+  }
+  // Five bread materials. mass/slip: kick of an off-centre landing; damp:
+  // scales c; height: layer height on screen; stick: how much of the landing
+  // offset the bread keeps.
   const MATERIALS = {
     milk:   {name: '우유빵', mass: 1.0, height: .9, damp: 1.0, slip: 1.0, wobble: .2, stick: 1.0, color: '#fff3dc', crust: '#e9b872'},
     cheese: {name: '치즈빵', mass: 1.6, height: .7, damp: 1.2, slip: .7, wobble: .1, stick: 1.0, color: '#ffd45a', crust: '#e0a020'},
@@ -44,50 +68,57 @@
     honey:  {name: '꿀빵', mass: 1.1, height: .8, damp: 1.6, slip: .5, wobble: .15, stick: .6, color: '#ffcf7a', crust: '#c9862a'},
     apple:  {name: '사과빵', mass: 1.2, height: 1.1, damp: .9, slip: 1.5, wobble: .35, stick: 1.0, color: '#ffe0b0', crust: '#c94a3a'},
   };
-  // Customer target rules: where the stick target sits for each drop, how
-  // wide Perfect is, and what the customer asks for on arrival.
+  // Final delta 12 · the target is 3 cells right above the tower top.
+  const CELLS = [-.2, 0, .2], CELL_W = .2;
+  // Final delta 5 · six customers in this order. Target rules reuse the
+  // existing rule types (no new rules); side: the edge they come from.
   const CUSTOMERS = [
-    {name: '유키', rule: '가운데 표적', note: '표적이 늘 탑 한가운데예요.', order: ['milk', 'milk', 'berry', 'milk', 'cheese', 'milk', 'honey'],
-      target: () => 0, perfect: .06},
-    {name: '니콜', rule: '지그재그 표적', note: '표적이 왼쪽·오른쪽을 번갈아 가요. 기울기를 서로 상쇄해요.', order: ['cheese', 'milk', 'apple', 'milk', 'berry', 'honey', 'milk'],
-      target: i => (i % 2 ? .12 : -.12), perfect: .06},
-    {name: '메리', rule: '좁은 표적', note: 'Perfect 폭이 좁은 대신 Perfect 점수 1.5배.', order: ['berry', 'berry', 'milk', 'berry', 'honey', 'berry', 'milk'],
-      target: () => 0, perfect: .035, perfectScore: 1.5},
-    {name: '초롱', rule: '움직이는 표적', note: '표적이 탑 위를 천천히 미끄러져요.', order: ['honey', 'milk', 'honey', 'apple', 'milk', 'honey', 'cheese'],
-      target: (i, t) => .15 * Math.sin(t * 1.3), perfect: .06},
-    {name: '루나', rule: '무거운 가운데 표적', note: '무거운 빵뿐. 도착할 때 12° 안이면 보너스 300.', order: ['cheese', 'apple', 'cheese', 'apple', 'cheese', 'apple', 'cheese'],
-      target: () => 0, perfect: .06, arriveTilt: 12 * DEG, arriveBonus: 300},
+    {name: '포슬', rule: '가운데 표적', side: -1, bubble: '따끈한 빵 7개 부탁해요!', note: 'bell',
+      order: ['milk', 'milk', 'berry', 'milk', 'cheese', 'milk', 'honey'], target: () => 0, perfect: .06},
+    {name: '카카오', rule: '지그재그 표적', side: 1, bubble: '왼쪽 오른쪽 번갈아요!', note: 'dingdong',
+      order: ['cheese', 'milk', 'apple', 'milk', 'berry', 'honey', 'milk'], target: i => (i % 2 ? .2 : -.2), perfect: .06},
+    {name: '유키', rule: '가운데 표적', side: -1, bubble: '한가운데로 쏙!', note: 'chime',
+      order: ['milk', 'berry', 'milk', 'cheese', 'milk', 'berry', 'milk'], target: () => 0, perfect: .06},
+    {name: '푸름', rule: '무거운 가운데 표적', side: 1, bubble: '무거운 빵, 반듯하게요', note: 'holly',
+      order: ['cheese', 'apple', 'cheese', 'apple', 'cheese', 'apple', 'cheese'], target: () => 0, perfect: .06, arriveTilt: 12 * DEG, arriveBonus: 300},
+    {name: '메리', rule: '좁은 표적', side: -1, bubble: '딱 가운데만 받아요', note: 'candy',
+      order: ['berry', 'berry', 'milk', 'berry', 'honey', 'berry', 'milk'], target: () => 0, perfect: .035, perfectScore: 1.5},
+    {name: '초롱', rule: '움직이는 표적', side: 1, bubble: '표적이 살랑살랑!', note: 'star',
+      order: ['honey', 'milk', 'honey', 'apple', 'milk', 'honey', 'cheese'], target: (i, t) => .2 * Math.sin(t * 1.3), perfect: .06},
   ];
-  // v2.0.1 · exactly three combinations: two neighbouring breads that go
-  // together. A combo pays a bonus and settles the wobble (ω halves).
+  // PROVISIONAL schedule: which catch gets an environment event. The warning
+  // starts 0.5 s before the walk ends and holds the next target 0.5 s more.
+  // A gust blows from the customer's side.
+  const ENV = [{leg: 2, type: 'ice'}, {leg: 4, type: 'gust'}];
   const COMBOS = [
     {pair: ['milk', 'cheese'], name: '치즈 밀크', bonus: 150},
     {pair: ['milk', 'berry'], name: '딸기 우유', bonus: 150},
     {pair: ['honey', 'apple'], name: '꿀사과', bonus: 200},
   ];
-  // v2.0.1 · four faces for the cat.
   const FACES = ['calm', 'tense', 'happy', 'cry'];
-  // v2.0.1 · two juice moments, drawn by the page.
   const JUICE = ['perfectPop', 'arrivalCascade'];
   const JUDGE = {good: .2, lost: .42};
-  const PHYS = {g: .78, damp: .85, kick: 1.1, bump: .17};
+  const PHYS = {kick: 1.1};
   const TITLE = '한 층만 더';
-  // 5th delta · k·u_max table. k turns drag speed into torque, u_max caps
-  // drag speed (screen widths per second). A taller tower answers the thumb
-  // less and less, so each extra layer feels like a risk. Every row still
-  // holds back the heaviest possible tower at 32 degrees (checked in check.mjs).
-  const CONTROL = [
-    {from: 3, to: 4, k: 7.5, uMax: 1.6},
-    {from: 5, to: 6, k: 6.9, uMax: 1.5},
-    {from: 7, to: 8, k: 6.3, uMax: 1.4},
-    {from: 9, to: 10, k: 5.8, uMax: 1.3},
-  ];
-  function controlRow(s) {
-    const n = s.layers.length;
-    return CONTROL.find(r => n >= r.from && n <= r.to) || (n < 3 ? CONTROL[0] : CONTROL[CONTROL.length - 1]);
-  }
-  // 5th delta · ticks on the result card: one per walk leg with the 70 % mark,
-  // and the tilt scale 0-32 degrees every 4 degrees with the red zone from 24.
+  // Final delta 7 · combo notes for Perfect 1..4 in a row: do re mi fa (semitones above do).
+  const COMBO_NOTES = [0, 2, 4, 5];
+  // Final delta 8 · sound priority (high first) and ducking. dB levels are PROVISIONAL.
+  const MIX = {
+    order: ['warn', 'lure', 'perfect', 'ui', 'steps', 'bgm'],
+    buses: {warn: {db: -4, priority: 6}, lure: {db: -6, priority: 5}, perfect: {db: -6, priority: 4},
+      ui: {db: -10, priority: 3}, steps: {db: -14, priority: 2}, bgm: {db: -16, priority: 1}},
+    duck: {by: ['warn', 'lure'], target: 'bgm', db: -6, seconds: .5},
+    stepsOffAtCombo: 3,
+    fever: {semitones: 2, tempo: 1.1},
+    master: -3, limiter: {threshold: -6, ratio: 12, attack: .003, release: .12}, voices: 6,
+  };
+  // Final delta 11 · camera: feet fixed at 72 % of the height; once the top
+  // reaches 14 % from the top, zoom out 3 % per further layer, down to 0.65.
+  const CAMERA = {feet: .72, topLimit: .14, perLayer: .03, minZoom: .65};
+  // Final delta 10 · layout: the tower and the cat live between 12 % and 72 %;
+  // the bottom 28 % is a safe margin. The joystick ring is 96 px for 0.3 s.
+  const LAYOUT = {top: .12, feet: .72, safeBottom: .28, ring: 96, ringSeconds: .3};
+
   function resultTicks(r) {
     const legs = [];
     for (let i = 0; i <= RULES.legs; i++) legs.push({at: i / RULES.legs, label: i, reached: i / RULES.legs <= r.progress + 1e-9});
@@ -96,152 +127,118 @@
     return {legs, resume: RULES.resumeAt, progress: r.progress, tilt, tiltValue: Math.min(1, r.tilt / 32)};
   }
 
-  function rng(seed) {
-    return () => { seed = (1664525 * seed + 1013904223) >>> 0; return seed / 4294967296; };
-  }
-
   function create(opts = {}) {
-    const s = {
-      customer: opts.customer ?? 0, seed: opts.seed ?? 7, rand: null,
-      phase: 'catch', time: 0, phaseTime: 0,
-      theta: 0, omega: 0, over: 0,
-      layers: [], leg: 0, score: 0, streak: 0, bestStreak: 0, fever: 0, feverCount: 0,
-      perfects: 0, goods: 0, misses: 0, judgments: [], saves: 0, edge: false, patience: 1, impatient: false,
-      swing: 0, lit: 0, arriveAt: 0, result: null, checkpoint: null, resumed: false,
-      events: [], combos: [], faceUntil: 0, faceHit: '', served: 0,
-    };
+    const s = {customer: opts.customer ?? 0, seed: opts.seed ?? 7, served: 0, best: 0};
     reset(s, opts.from);
     return s;
   }
 
   function reset(s, from) {
-    s.rand = rng(s.seed + (s.customer + 1) * 101);
-    s.phase = 'catch'; s.time = 0; s.phaseTime = 0;
-    s.theta = RULES.startTilt; s.omega = 0; s.over = 0;
-    s.layers = [];
+    Object.assign(s, {
+      phase: 'catch', time: 0, phaseTime: 0, theta: RULES.startTilt, omega: 0, over: 0,
+      layers: [], leg: 0, score: 0, streak: 0, bestStreak: 0, fever: 0, feverCount: 0,
+      perfects: 0, goods: 0, misses: 0, judgments: [], saves: 0, edge: false, patience: 1, impatient: false,
+      swing: 0, lit: 0, arriveAt: 0, result: null, resumed: false, events: [], combos: [], faceUntil: 0, faceHit: '',
+      stick: 0, u: 0, w: 0, hitstop: 0, hold: 0, approach: 0, lure: 0, env: null, grace: 0, ice: 0, cells: 0,
+    });
     for (let i = 0; i < RULES.startLayers; i++) s.layers.push({kind: i === 1 ? 'cheese' : 'milk', offset: 0});
-    s.leg = 0; s.score = 0; s.streak = 0; s.bestStreak = 0; s.fever = 0; s.feverCount = 0;
-    s.perfects = 0; s.goods = 0; s.misses = 0; s.judgments = []; s.saves = 0; s.edge = false; s.patience = 1; s.impatient = false;
-    s.swing = 0; s.lit = 0; s.arriveAt = 0; s.result = null; s.resumed = false; s.events = [];
-    s.combos = []; s.faceUntil = 0; s.faceHit = '';
     if (from) {
-      // Resume at the 70 % checkpoint: the breads already stuck stay, the
-      // tower starts again at its starting tilt and the score is kept.
       s.layers = from.layers.map(l => ({...l}));
       s.leg = from.leg; s.score = from.score;
       s.perfects = from.perfects; s.goods = from.goods; s.misses = from.misses;
       s.resumed = true;
+      s.lure = 1;                            // the customer is already here: tempt again at once
+    } else {
+      s.approach = RULES.approachSeconds;    // a new customer walks in from the edge
+      s.events.push({type: 'approach', side: customer(s).side});
     }
     s.checkpoint = from ? {...from, layers: from.layers.map(l => ({...l}))} : null;
   }
 
   const customer = s => CUSTOMERS[s.customer % CUSTOMERS.length];
   const nextKind = s => customer(s).order[s.leg % customer(s).order.length];
+  const envFor = leg => ENV.find(e => e.leg === leg) || null;
 
-  // First-minute delta 2 · the order slip: the customer's breads as slots that
-  // fill in as each one is stuck (perfect / good / miss / lost), the slot being
-  // swung now, and the slot after which the 70 % save happens.
-  function orderSlots(s) {
-    const c = customer(s), cp = Math.ceil(RULES.legs * RULES.resumeAt - 1e-9) - 1;
-    const slots = [];
-    for (let i = 0; i < RULES.legs; i++) {
-      const j = s.judgments.find(x => x.leg === i);
-      const state = j ? (j.lost ? 'lost' : j.judge) : i < s.leg ? 'done' : i === s.leg && s.phase === 'catch' ? 'now' : 'todo';
-      slots.push({kind: c.order[i % c.order.length], state, checkpoint: i === cp});
-    }
-    return slots;
-  }
-
-  // 6th delta · preview: what comes next, so the player can plan one layer ahead.
-  function preview(s) {
-    const c = customer(s), legsLeft = RULES.legs - s.leg;
-    const next = [];
-    for (let i = 0; i < Math.min(3, legsLeft); i++) next.push(c.order[(s.leg + i) % c.order.length]);
-    const top = s.layers[s.layers.length - 1].kind;
-    const combo = next.length ? COMBOS.find(k => k.pair.includes(next[0]) && k.pair.includes(top) && next[0] !== top) : null;
-    const cpLeg = Math.ceil(RULES.legs * RULES.resumeAt - 1e-9);
-    const nextTarget = s.leg + 1 < RULES.legs ? c.target(s.leg + 1, s.time) : null;
-    const nc = s.customer + 1 < CUSTOMERS.length ? CUSTOMERS[s.customer + 1] : null;
-    return {
-      next, combo: combo ? combo.name : null, comboBonus: combo ? combo.bonus : 0,
-      checkpointIn: s.checkpoint ? 0 : Math.max(0, cpLeg - s.leg),
-      nextTarget: nextTarget == null ? null : nextTarget < -.04 ? 'left' : nextTarget > .04 ? 'right' : 'center',
-      legsLeft,
-      nextCustomer: nc ? {name: nc.name, rule: nc.rule} : null,
-    };
-  }
-
-  // 6th delta · mix. Synth sounds go through buses into a limiter. Levels are
-  // dB at the bus. Big moments duck the steady layers so they read clearly.
-  const MIX = {
-    master: -3, limiter: {threshold: -6, ratio: 12, attack: .003, release: .12},
-    buses: {
-      fail: {db: -4, priority: 5},       // collapse, Miss, heartbeat
-      reward: {db: -6, priority: 4},     // Perfect, combo, fever, delivered
-      bulb: {db: -10, priority: 3},      // tree arrival chime
-      ui: {db: -12, priority: 2},        // Good, restart, intro
-      walk: {db: -22, priority: 1},      // footsteps in the snow
-    },
-    duck: {by: ['fail', 'reward'], targets: ['walk', 'ui', 'bulb'], db: -9, attack: .02, hold: .18, release: .25},
-    voices: 6,
-  };
-
-  function stats(s) {
-    let mass = 0, moment = 0, offset = 0, damp = 0, y = 0;
-    for (const l of s.layers) {
-      const m = MATERIALS[l.kind], h = .22 * m.height;
-      mass += m.mass; moment += m.mass * (y + h / 2); offset += m.mass * l.offset * .25; damp += m.damp; y += h;
-    }
-    return {mass, height: Math.max(.3, moment / mass), offset: offset / mass, damp: damp / s.layers.length, top: y};
-  }
-
-  // Swinging bread position (fraction of bread width) and the stick target.
+  function avgDamp(s) { let d = 0; for (const l of s.layers) d += MATERIALS[l.kind].damp; return d / s.layers.length; }
   function swingX(s) {
     const period = Math.max(1.05, 1.7 - s.leg * .08);
     return .45 * Math.sin(2 * Math.PI * s.swing / period);
   }
   function targetX(s) { return customer(s).target(s.leg, s.time); }
+  // Which of the 3 cells holds the target (the one nearest to it).
+  function targetCell(s) { const x = targetX(s); let b = 0; CELLS.forEach((c, i) => { if (Math.abs(c - x) < Math.abs(CELLS[b] - x)) b = i; }); return b; }
   const isFirstBread = s => s.customer === 0 && s.leg === 0 && !s.resumed;
   function perfectWindow(s) { return customer(s).perfect * (s.fever > 0 ? 1.6 : 1) * (isFirstBread(s) ? RULES.firstWindow : 1); }
-  // Multiplier the next Perfect would score at (streak counts the Perfect itself).
   const streakMult = streak => 1 + RULES.streakStep * Math.min(RULES.streakCap, Math.max(0, streak - 1));
+  // Is the target on screen and the bread ready to be stuck?
+  const ready = s => s.phase === 'catch' && s.hold <= 0 && s.approach <= 0 && s.hitstop <= 0 && s.cells > 0;
 
-  // control: drag speed in screen widths per second, + to the right.
-  function step(s, dt, control = 0) {
+  // stick: [-1, 1] from stickFromDrag (+ = dragging right); held: a finger is down.
+  function step(s, dt, stick = 0, held = stick !== 0) {
     s.events.length = 0;
     if (s.phase === 'result') return s;
+    if (s.hitstop > 0) { s.hitstop = Math.max(0, s.hitstop - dt); return s; }   // final delta 6
     s.time += dt; s.phaseTime += dt;
-    if (s.fever > 0) { s.fever = Math.max(0, s.fever - dt); if (!s.fever) s.events.push({type: 'feverEnd'}); }
+    if (s.fever > 0) { s.fever = Math.max(0, s.fever - dt); if (!s.fever) s.events.push({type: 'feverEnd', reason: 'time'}); }
     if (s.phase === 'arrive') {
       const lit = Math.min(RULES.bulbs, Math.floor(s.phaseTime / RULES.bulbInterval + 1e-9) + 1);
       while (s.lit < lit) { s.lit++; s.events.push({type: 'bulb', index: s.lit - 1, at: s.time}); }
       if (s.phaseTime >= RULES.bulbs * RULES.bulbInterval + .5) finish(s, true);
       return s;
     }
-    const st = stats(s);
-    const feverHold = s.fever > 0 ? 1.8 : 1;
-    let walking = s.phase === 'walk';
-    let noise = 0;
-    if (walking) {
-      const top = s.layers[s.layers.length - 1];
-      noise = (s.rand() - .5) * MATERIALS[top.kind].wobble * 1.4;
-      // A bump in the snow path twice a second.
-      if (Math.floor((s.phaseTime - dt) / .5) !== Math.floor(s.phaseTime / .5)) {
-        s.omega += (s.rand() < .5 ? -1 : 1) * PHYS.bump * (.6 + .4 * s.rand());
-        s.events.push({type: 'step'});
+    // input shaping: 0.06 s smoothing while held; back to 0 within 0.12 s on release
+    const target = Math.max(-1, Math.min(1, stick));
+    if (held) s.stick += (target - s.stick) * (1 - Math.exp(-dt / INPUT.smooth));
+    else s.stick = Math.sign(s.stick) * Math.max(0, Math.abs(s.stick) - dt / INPUT.release);
+    s.u = -INPUT.uMax * s.stick;
+
+    // customer approach (final delta 5), then the lure (final delta 6)
+    if (s.approach > 0) {
+      const before = RULES.approachSeconds - s.approach;
+      s.approach = Math.max(0, s.approach - dt);
+      const now = RULES.approachSeconds - s.approach;
+      RULES.approachSteps.forEach((t, i) => { if (before <= t && now > t) s.events.push({type: 'footstep', index: i, near: (i + 1) / RULES.approachSteps.length}); });
+      if (s.approach === 0) s.lure = 1;
+    }
+    if (s.lure > 0) {
+      s.lure = 0; s.hitstop = RULES.hitstop; s.cells = .0001;
+      const c = customer(s);
+      s.events.push({type: 'lure', name: c.name, bubble: c.bubble, note: c.note, side: c.side});
+    }
+
+    // environment: 1 s warning, then the effect
+    let w = 0, cMul = 1;
+    s.grace = 0; s.ice = 0;
+    if (s.env) {
+      const e = s.env; e.t += dt;
+      if (e.t < RULES.warnSeconds) {
+        if (!e.warned) { e.warned = true; s.events.push({type: 'warn', env: e.type, side: e.side}); }
+      } else {
+        if (!e.fired) { e.fired = true; s.events.push({type: e.type, side: e.side}); }
+        const t = e.t - RULES.warnSeconds;
+        if (e.type === 'gust') {
+          if (t < RULES.gust.seconds) w = -e.side * RULES.gust.w;            // blows away from the windy edge
+          else if (t < RULES.gust.seconds + RULES.grace.seconds) {
+            cMul = RULES.grace.damp; s.grace = 1;
+            if (!e.graced) { e.graced = true; s.events.push({type: 'grace'}); }
+          } else s.env = null;
+        } else if (t < RULES.ice.seconds) { cMul = RULES.ice.damp; s.ice = 1; }
+        else s.env = null;
       }
     }
-    const row = controlRow(s);
-    const u = Math.max(-row.uMax, Math.min(row.uMax, control));
-    s.u = u;
-    const alpha = PHYS.g * (Math.sin(s.theta) + st.offset) / st.height
-      - PHYS.damp * st.damp * feverHold * s.omega
-      - row.k * u * Math.cos(s.theta)
-      + noise;
+    s.w = w;
+    s.hold = s.env && s.env.t < RULES.warnSeconds ? RULES.warnSeconds - s.env.t : 0;
+
+    // θ'' = +k·sinθ − c·ω + u + w
+    const row = kcRow(s);
+    const c = row.c * avgDamp(s) * (s.fever > 0 ? 1.8 : 1) * cMul;
+    const alpha = row.k * Math.sin(s.theta) - c * s.omega + s.u + w;
     s.omega += alpha * dt;
     s.theta += s.omega * dt;
     if (Math.abs(s.theta) > RULES.collapseAngle) {
-      s.over += dt;
+      // final delta 3: during the 0.3 s grace, dragging back keeps the tower alive
+      const draggingBack = s.grace && s.stick * Math.sign(s.theta) > .2;
+      if (!draggingBack) s.over += dt;
       if (s.over >= RULES.collapseHold - 1e-9) { finish(s, false); return s; }
     } else s.over = 0;
     const lean = Math.abs(s.theta);
@@ -252,34 +249,40 @@
       s.score += bonus; s.events.push({type: 'save', bonus});
     }
     if (s.phase === 'catch') {
+      if (s.hold <= 0 && s.approach <= 0 && !s.cells) { s.cells = .0001; s.events.push({type: 'target', note: customer(s).note}); }
+      if (!ready(s)) { s.phaseTime -= dt; return s; }       // final delta 4: the lure timer stops
+      s.cells += dt;
       s.swing += dt;
       if (s.phaseTime > RULES.patienceGrace) {
         s.patience = Math.max(0, s.patience - RULES.patienceDrain * dt);
         if (s.patience < .3 && !s.impatient) { s.impatient = true; s.events.push({type: 'impatient'}); }
       }
       if (s.phaseTime >= RULES.autoDrop) tap(s);
-    } else if (walking && s.phaseTime >= RULES.walkSeconds - 1e-9) {
-      s.leg++;
-      if (s.leg >= RULES.legs) { s.phase = 'arrive'; s.phaseTime = 0; s.arriveAt = s.time; s.lit = 0; s.events.push({type: 'arrive'}); }
-      else {
-        s.phase = 'catch'; s.phaseTime = 0; s.swing = 0;
-        if (!s.checkpoint && s.leg >= Math.ceil(RULES.legs * RULES.resumeAt - 1e-9)) {
-          s.checkpoint = {leg: s.leg, layers: s.layers.map(l => ({...l})), score: s.score, perfects: s.perfects, goods: s.goods, misses: s.misses};
-          s.events.push({type: 'checkpoint', leg: s.leg});
+    } else if (s.phase === 'walk') {
+      const next = s.leg + 1, e = envFor(next);
+      if (e && !s.env && next < RULES.legs && s.phaseTime >= RULES.walkSeconds - .5 - 1e-9)
+        s.env = {type: e.type, side: e.type === 'gust' ? customer(s).side : 0, t: 0};
+      if (s.phaseTime >= RULES.walkSeconds - 1e-9) {
+        s.leg++;
+        if (s.leg >= RULES.legs) { s.phase = 'arrive'; s.phaseTime = 0; s.arriveAt = s.time; s.lit = 0; s.env = null; s.events.push({type: 'arrive'}); }
+        else {
+          s.phase = 'catch'; s.phaseTime = 0; s.swing = 0; s.cells = 0;
+          if (!s.checkpoint && s.leg >= Math.ceil(RULES.legs * RULES.resumeAt - 1e-9)) {
+            s.checkpoint = {leg: s.leg, layers: s.layers.map(l => ({...l})), score: s.score, perfects: s.perfects, goods: s.goods, misses: s.misses};
+            s.events.push({type: 'checkpoint', leg: s.leg});
+          }
         }
       }
     }
     return s;
   }
 
-  // Tap: drop the swinging bread (timing stick). Then 2 s of walking.
   function tap(s) {
     if (s.phase === 'result') return restart(s);
-    if (s.phase !== 'catch') return null;
+    if (!ready(s)) return null;
     const c = customer(s), kind = nextKind(s), m = MATERIALS[kind];
     const x = swingX(s), d = Math.abs(x - targetX(s));
-    const win = perfectWindow(s);
-    let judge = d <= win ? 'perfect' : d <= JUDGE.good ? 'good' : 'miss';
+    const judge = d <= perfectWindow(s) ? 'perfect' : d <= JUDGE.good ? 'good' : 'miss';
     const lost = d > JUDGE.lost;
     let combo = null;
     if (!lost) {
@@ -294,18 +297,21 @@
       s.perfects++; s.streak++; s.score += Math.round(100 * (c.perfectScore || 1) * mult * streakMult(s.streak));
       s.patience = Math.min(1, s.patience + RULES.patienceRefill);
       if (s.patience >= .3) s.impatient = false;
+      if (s.streak < RULES.feverAfter) s.events.push({type: 'tick', streak: s.streak, semitone: COMBO_NOTES[s.streak - 1]});
       if (s.streak >= RULES.feverAfter && s.fever === 0 && s.streak % RULES.feverAfter === 0) {
         s.fever = RULES.feverSeconds; s.feverCount++; s.events.push({type: 'fever'});
       }
     } else {
       if (judge === 'good') { s.goods++; s.score += 40 * mult; } else s.misses++;
+      if (s.streak > 0) s.events.push({type: 'comboBreak', streak: s.streak});
+      if (s.fever > 0) { s.fever = 0; s.events.push({type: 'feverEnd', reason: 'break'}); }
       s.streak = 0;
     }
     s.bestStreak = Math.max(s.bestStreak, s.streak);
     const j = {leg: s.leg, judge, lost, offset: +(x - targetX(s)).toFixed(3), kind, combo: combo && combo.name};
     s.faceUntil = s.time + .8; s.faceHit = judge;
     s.judgments.push(j); s.events.push({type: 'judge', ...j});
-    s.phase = 'walk'; s.phaseTime = 0;
+    s.phase = 'walk'; s.phaseTime = 0; s.cells = 0;
     return j;
   }
 
@@ -320,33 +326,40 @@
     const tip = delivered ? Math.round(s.patience * RULES.tipMax) : 0;
     bonus += tip;
     s.score += bonus;
+    s.best = Math.max(s.best, s.layers.length);
     const progress = Math.min(1, s.leg / RULES.legs);
     const resume = !delivered && progress >= RULES.resumeAt && s.checkpoint;
     s.result = {delivered, score: s.score, bonus, tilt: +tilt.toFixed(1), progress: +progress.toFixed(2),
-      perfects: s.perfects, goods: s.goods, misses: s.misses, bestStreak: s.bestStreak, fevers: s.feverCount, saves: s.saves, tip, patience: +s.patience.toFixed(2), height: s.layers.length,
-      combos: s.combos.slice(),
+      perfects: s.perfects, goods: s.goods, misses: s.misses, bestStreak: s.bestStreak, fevers: s.feverCount, saves: s.saves,
+      tip, patience: +s.patience.toFixed(2), height: s.layers.length, combos: s.combos.slice(),
       restartFrom: delivered ? (s.customer === CUSTOMERS.length - 1 ? 'day' : 'next') : resume ? 'checkpoint' : 'start'};
     if (delivered) s.served = Math.max(s.served, s.customer + 1);
-    s.phase = 'result'; s.phaseTime = 0;
+    s.phase = 'result'; s.phaseTime = 0; s.env = null; s.w = 0;
+    if (s.fever > 0) { s.fever = 0; s.events.push({type: 'feverEnd', reason: 'end'}); }
     s.events.push({type: delivered ? 'delivered' : 'collapse', result: s.result});
   }
 
-  // One tap on the result card. Success: next customer. Collapse before 70 %:
-  // the same customer from the start. Collapse at or after 70 %: the same
-  // customer from the 70 % checkpoint.
   function restart(s) {
     const r = s.result;
     if (!r) return null;
     if (r.restartFrom === 'next') { s.customer++; reset(s); }
-    else if (r.restartFrom === 'day') { s.customer = 0; s.served = 0; reset(s); }   // no endless mode: the day starts over
+    else if (r.restartFrom === 'day') { s.customer = 0; s.served = 0; reset(s); }   // no endless mode
     else if (r.restartFrom === 'checkpoint') reset(s, s.checkpoint);
     else reset(s);
     s.events.push({type: 'restart', from: r.restartFrom});
     return {restart: r.restartFrom};
   }
 
-  // The cat's face: crying on a collapse, happy on a Perfect, a combo, fever or
-  // delivery, tense when the tilt passes 20° or the 32° clock runs, else calm.
+  // Final delta 11 · zoom. reachedAt: the layer count at which the top first
+  // reached the 14 % line (null while it has not). Each further layer: −3 %.
+  // fit: the zoom that puts the top exactly on the 14 % line (interpretation:
+  // the 3 % per layer is the least zoom-out; when a layer is taller than that,
+  // the camera zooms out further so the top never passes 14 %, still ≥ 0.65).
+  function zoomFor(layers, reachedAt, fit = 1) {
+    if (reachedAt == null) return Math.max(CAMERA.minZoom, Math.min(1, fit));
+    return Math.max(CAMERA.minZoom, Math.min(1 - CAMERA.perLayer * Math.max(0, layers - reachedAt + 1), fit));
+  }
+
   function face(s) {
     if (s.phase === 'result') return s.result.delivered ? 'happy' : 'cry';
     if (s.phase === 'arrive' || s.fever > 0) return 'happy';
@@ -355,7 +368,9 @@
     return 'calm';
   }
 
-  const api = {orderSlots, isFirstBread, streakMult, preview, MIX, TITLE, CONTROL, controlRow, resultTicks, COMBOS, FACES, JUICE, face, RULES, MATERIALS, CUSTOMERS, JUDGE, PHYS, DEG, create, step, tap, restart, stats, swingX, targetX, perfectWindow, customer, nextKind};
+  const api = {INPUT, KC, kcRow, stickFromDrag, CELLS, CELL_W, targetCell, ENV, envFor, COMBO_NOTES, MIX, CAMERA, LAYOUT, zoomFor, ready,
+    isFirstBread, streakMult, TITLE, resultTicks, COMBOS, FACES, JUICE, face, RULES, MATERIALS, CUSTOMERS, JUDGE, PHYS, DEG,
+    create, step, tap, restart, swingX, targetX, perfectWindow, customer, nextKind, avgDamp};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BreadTower = api;
 })(this);

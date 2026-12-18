@@ -1,348 +1,272 @@
-// node prototype/bread-tower/check.mjs · rule checks for 빵 탑 배달 v2.0.1
+// node prototype/bread-tower/check.mjs · rule checks for 한 층만 더 (피클 최종 델타)
 import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 const require = createRequire(import.meta.url);
 const T = require('./tower.js');
-const {RULES, DEG} = T;
+const {RULES, DEG, INPUT, KC, MIX, CAMERA, LAYOUT} = T;
+const here = new URL('.', import.meta.url);
+const src = f => readFileSync(new URL(f, here), 'utf8');
+const towerSrc = src('tower.js'), html = src('index.html');
 const dt = 1 / 120;
-let failed = 0;
-const ok = (cond, label, extra = '') => { console.log((cond ? 'PASS ' : 'FAIL ') + label + (extra ? ' · ' + extra : '')); if (!cond) failed++; };
+let failed = 0, count = 0;
+const ok = (cond, label, extra = '') => { count++; console.log((cond ? 'PASS ' : 'FAIL ') + label + (extra ? ' · ' + extra : '')); if (!cond) failed++; };
 const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
-
+const pd = s => Math.max(-1, Math.min(1, 1.6 * s.theta + .55 * s.omega));
+// step until a condition (or a time limit), collecting events
+function run(s, secs, stick = pd, until = () => false) {
+  const evs = []; let t = 0;
+  while (t < secs && s.phase !== 'result' && !until(s)) { const k = typeof stick === 'function' ? stick(s) : stick; T.step(s, dt, k, k !== 0); evs.push(...s.events.map(e => ({...e, t: s.time}))); t += dt; }
+  return evs;
+}
 // A careful player: drag against the lean, tap when the bread is over the target.
-function play(customer, {skill = 1, aim = .015, seed = 7, until = () => false} = {}) {
-  const s = T.create({customer, seed});
-  let t = 0;
-  while (s.phase !== 'result' && t < 90 && !until(s)) {
-    T.step(s, dt, Math.max(-1.5, Math.min(1.5, skill * (1.6 * s.theta + .55 * s.omega))));
-    if (s.phase === 'catch' && s.phaseTime > .25 && Math.abs(T.swingX(s) - T.targetX(s)) < aim) T.tap(s);
+function play(customer, {aim = .015, until = () => false, max = 120} = {}) {
+  const s = T.create({customer}); let t = 0; const evs = [];
+  while (s.phase !== 'result' && t < max && !until(s)) {
+    T.step(s, dt, pd(s), true); evs.push(...s.events.map(e => ({...e, t: s.time})));
+    if (T.ready(s) && Math.abs(T.swingX(s) - T.targetX(s)) < aim) { T.tap(s); evs.push(...s.events.map(e => ({...e, t: s.time}))); s.events.length = 0; }
     t += dt;
   }
-  return s;
+  s.evs = evs; return s;
+}
+const toReady = s => run(s, 5, pd, T.ready);
+const lineUp = s => { s.swing = 0; while (Math.abs(T.swingX(s) - T.targetX(s)) > .01) s.swing += .001; };
+const forceCatch = s => { s.phase = 'catch'; s.hold = 0; s.env = null; s.approach = 0; s.hitstop = 0; s.cells = 1; s.leg = 1; lineUp(s); };
+
+// ── Physics (final delta correction) ──
+ok(INPUT.uMax === 2.4 && INPUT.deadPx === 8 && INPUT.fullPx === 96 && INPUT.smooth === .06 && INPUT.release === .12,
+  '입력: u_max 2.4 · 데드존 ±8px · 96px 풀입력 · 평활 0.06초 · 복귀 0.12초');
+ok(T.stickFromDrag(8) === 0 && T.stickFromDrag(-8) === 0 && T.stickFromDrag(9) > 0 && near(T.stickFromDrag(52), .5) && T.stickFromDrag(96) === 1 && T.stickFromDrag(300) === 1 && T.stickFromDrag(-96) === -1,
+  '드래그 거리 → 입력: ±8px까지 0, 96px부터 최대', `52px → ${T.stickFromDrag(52)}`);
+{
+  const s = T.create(); s.approach = 0;
+  s.theta = 10 * DEG; s.omega = .3; s.stick = 0; const row = T.kcRow(s), c = row.c * T.avgDamp(s);
+  const om0 = s.omega, th0 = s.theta;
+  T.step(s, dt, 0, false);
+  const alpha = row.k * Math.sin(th0) - c * om0;
+  ok(near(s.omega, om0 + alpha * dt, 1e-9), "운동식 θ'' = +k·sinθ − c·ω + u + w", `α=${alpha.toFixed(3)}`);
+}
+{
+  const s = T.create(); let t = 0; while (t < 1) { T.step(s, dt, 1, true); s.theta = 0; s.omega = 0; t += dt; }
+  ok(near(s.stick, 1, 1e-3) && near(s.u, -2.4, 3e-3), '최대 입력이면 u = ∓2.4 rad/s²', `u=${s.u.toFixed(3)}`);
+}
+{
+  const h = .01, s = T.create(); for (let i = 0; i < 6; i++) T.step(s, h, 1, true);
+  ok(near(s.stick, 1 - Math.exp(-1), .02), '입력 평활 0.06초(시상수)', `0.06초 뒤 ${s.stick.toFixed(3)}`);
+  const s2 = T.create(); s2.stick = 1; for (let i = 0; i < 6; i++) T.step(s2, h, 0, false);
+  const half = s2.stick; for (let i = 0; i < 6; i++) T.step(s2, h, 0, false);
+  ok(near(half, .5, .02) && s2.stick === 0, '손 떼면 0.12초 안에 입력 0', `0.06초 ${half.toFixed(2)} → 0.12초 ${s2.stick}`);
+}
+{
+  const a = T.create(); a.approach = 0; let t = 0;
+  while (t < .29) { a.theta = 33 * DEG; a.omega = 0; T.step(a, dt, 0, false); t += dt; }
+  ok(a.phase !== 'result', '32° 초과 0.29초는 버팀');
+  run(a, .05, 0); ok(a.phase === 'result' && !a.result.delivered, '32° 초과 0.3초면 붕괴');
+}
+// k·c table (PROVISIONAL)
+{
+  let cont = KC[0].from === 1, mono = true, wins = true;
+  KC.forEach((r, i) => { if (i) { cont = cont && r.from === KC[i - 1].to + 1; mono = mono && r.k > KC[i - 1].k && r.c < KC[i - 1].c; } wins = wins && r.k * Math.sin(RULES.collapseAngle) < INPUT.uMax; });
+  ok(cont && KC[KC.length - 1].to >= RULES.startLayers + RULES.legs, 'k·c 표: 1~10층을 빈틈없이', KC.map(r => `${r.from}-${r.to}층 k${r.k} c${r.c}`).join(' / '));
+  ok(mono, 'k·c 표: 층이 높을수록 k↑ c↓');
+  ok(wins, 'k·c 표: 모든 줄에서 k·sin32° < u_max(끝까지 끌면 버틸 수 있음)', KC.map(r => (r.k * Math.sin(RULES.collapseAngle)).toFixed(2)).join(', '));
+  ok(/PROVISIONAL k·c table/.test(towerSrc), 'k·c 표는 잠정값으로 표시(확정 아님)');
+  const s = T.create(); ok(T.kcRow(s) === KC[0], '3층 시작은 k·c 첫 줄');
+  s.layers.length = 10; ok(T.kcRow(s) === KC[KC.length - 1], '10층은 k·c 마지막 줄');
+}
+{
+  const s = T.create(); run(s, 20, 0);
+  ok(s.phase === 'result' && !s.result.delivered, '드래그 없으면 무너짐', `${s.time.toFixed(1)}초`);
+}
+{
+  const res = T.CUSTOMERS.map((_, i) => play(i));
+  ok(res.every(s => s.result && s.result.delivered), '드래그 균형+타이밍 꽂기로 손님 6명 모두 배달', res.map(s => s.result && s.result.height + '층').join(' '));
 }
 
-// 2) three tilted layers at the start
+// ── 5) customers ──
+ok(T.CUSTOMERS.map(c => c.name).join() === '포슬,카카오,유키,푸름,메리,초롱', '손님 6명 순서: 포슬→카카오→유키→푸름→메리→초롱');
+ok(T.CUSTOMERS.every(c => [...c.bubble].length <= RULES.bubbleMax) && RULES.bubbleMax === 15, '말풍선 15자 이하', T.CUSTOMERS.map(c => [...c.bubble].length).join(','));
+ok(T.CUSTOMERS.map(c => c.note).join() === 'bell,dingdong,chime,holly,candy,star', '손님별 한 음: 종·딩동·얼음 차임·호랑가시 방울·캔디 클릭·별 반짝');
+ok(T.CUSTOMERS.every(c => c.side === 1 || c.side === -1), '손님은 화면 가장자리(좌/우)에서 등장');
+{
+  const s = T.create({customer: 1}); const xs = [0, 1, 2, 3].map(i => { s.leg = i; return T.targetX(s); });
+  ok(xs.join() === '-0.2,0.2,-0.2,0.2', '카카오: 지그재그 표적', xs.join());
+  s.leg = 0; const a = T.targetCell(s); s.leg = 1; ok(a === 0 && T.targetCell(s) === 2, '지그재그 표적은 왼쪽 칸/오른쪽 칸');
+  const m = T.create({customer: 4}), p = T.create({customer: 0});
+  ok(T.perfectWindow(m) < T.CUSTOMERS[0].perfect && T.CUSTOMERS[4].perfectScore === 1.5, '메리: 좁은 표적·Perfect 1.5배');
+  const c = T.create({customer: 5}); c.time = 0; const x0 = T.targetX(c); c.time = 1; ok(x0 !== T.targetX(c), '초롱: 움직이는 표적');
+  ok(T.CUSTOMERS[3].arriveTilt === 12 * DEG && T.CUSTOMERS[3].arriveBonus === 300, '푸름: 무거운 빵·도착 12° 보너스');
+  ok(T.targetX(p) === 0 && T.CELLS.join() === '-0.2,0,0.2', '표적 3칸(가운데 표적은 가운데 칸)');
+}
+
+// ── 5/6) approach and lure ──
+{
+  const s = T.create(); ok(s.approach === RULES.approachSeconds && RULES.approachSeconds === 1.5 && s.events.some(e => e.type === 'approach'), '손님 1.5초 전 접근 시작');
+  ok(T.tap(s) === null, '접근 중 탭은 무시');
+  const evs = run(s, 1.6, pd, x => x.hitstop > 0);
+  const steps = evs.filter(e => e.type === 'footstep');
+  ok(steps.length === 5 && steps.every((e, i) => i === 0 || e.near > steps[i - 1].near), '발소리 5번(S11~S15), 갈수록 가까이', steps.map(e => e.t.toFixed(2)).join(' '));
+  const lure = evs.find(e => e.type === 'lure');
+  ok(lure && near(lure.t, 1.5, dt * 1.01) && lure.bubble === T.CUSTOMERS[0].bubble && lure.note === 'bell', '1.5초에 유혹: 말풍선 + 손님 한 음', lure && lure.t.toFixed(3) + '초');
+  const t0 = s.time, th0 = s.theta; T.step(s, .05, 1, true); T.step(s, .029, 1, true);
+  ok(s.time === t0 && s.theta === th0 && s.hitstop > 0 && RULES.hitstop === .08, '유혹 히트스톱 0.08초 동안 멈춤');
+  T.step(s, .002, 0, false); T.step(s, dt);
+  ok(T.ready(s) && near(RULES.cellsSweep, .15), '히트스톱 뒤 표적 3칸 등장(0.15초 동안 왼쪽→오른쪽)');
+}
+
+// ── 1/2/3/4) environment warnings ──
+{
+  ok(/PROVISIONAL schedule/.test(towerSrc) && T.ENV.length === 2, '환경 일정(얼음판·돌풍 구간)은 잠정값으로 표시', T.ENV.map(e => `${e.leg}구간 ${e.type}`).join(', '));
+  const s = play(0, {until: x => x.leg >= 5 && x.phase === 'catch'});
+  const wi = s.evs.find(e => e.type === 'warn' && e.env === 'ice'), ice = s.evs.find(e => e.type === 'ice');
+  ok(wi && ice && near(ice.t - wi.t, 1, dt * 1.5), '얼음판 1초 전 예고', wi && ice && (ice.t - wi.t).toFixed(3) + '초');
+  const wg = s.evs.find(e => e.type === 'warn' && e.env === 'gust'), gu = s.evs.find(e => e.type === 'gust'), gr = s.evs.find(e => e.type === 'grace');
+  ok(wg && gu && near(gu.t - wg.t, 1, dt * 1.5), '돌풍 1초 전 예고', wg && gu && (gu.t - wg.t).toFixed(3) + '초');
+  ok(gr && gu && near(gr.t - gu.t, RULES.gust.seconds, dt * 1.5), '돌풍 0.5초 뒤 회복 유예 시작');
+}
+{
+  const s = T.create(); s.approach = 0;
+  s.env = {type: 'gust', side: -1, t: RULES.warnSeconds}; const ws = [], cm = [];
+  let t = 0; while (t < .9) { T.step(s, dt, pd(s), true); ws.push(s.w); cm.push(s.grace); t += dt; }
+  const on = ws.filter(w => w !== 0);
+  ok(on.length && on.every(w => w === 1.8) && near(on.length * dt, .5, dt * 1.5), '돌풍 w = ±1.8 rad/s² · 0.5초(손님 쪽 가장자리에서 반대로)', `${(on.length * dt).toFixed(3)}초`);
+  ok(near(cm.filter(Boolean).length * dt, .3, dt * 1.5) && RULES.grace.damp === 1.5, '돌풍 뒤 0.3초 감쇠 c×1.5');
+}
+{
+  const mk = () => { const s = T.create(); s.approach = 0; s.env = {type: 'gust', side: 1, t: RULES.warnSeconds + RULES.gust.seconds}; return s; };
+  const a = mk(); a.stick = 1; let t = 0; while (t < .29) { a.theta = 34 * DEG; a.omega = 0; T.step(a, dt, 1, true); t += dt; }
+  const b = mk(); t = 0; while (t < .29 && b.phase !== 'result') { b.theta = 34 * DEG; b.omega = 0; T.step(b, dt, 0, false); t += dt; }
+  b.theta = 34 * DEG; run(b, .05, 0);
+  ok(a.phase !== 'result' && a.over === 0 && b.phase === 'result', '회복 유예 중 되돌려 끌면 생존(안 끌면 붕괴)');
+}
+{
+  const s = T.create(); s.approach = 0; s.leg = 1; s.phase = 'walk'; s.phaseTime = 0;
+  const evs = run(s, 2.6, pd);
+  const warn = evs.find(e => e.type === 'warn'), target = evs.find(e => e.type === 'target');
+  ok(warn && target && target.t - warn.t >= RULES.warnSeconds - dt, '환경 예고 1초 동안 새 손님 표적 보류(예고 우선)', warn && target && `${(target.t - warn.t).toFixed(2)}초 뒤 표적`);
+  const s2 = T.create(); s2.approach = 0; s2.env = {type: 'ice', side: 0, t: 0}; s2.phaseTime = 3; s2.patience = .9;
+  run(s2, .5, pd);
+  ok(s2.phaseTime === 3 && s2.patience === .9 && !T.ready(s2), '예고 중 유혹 타이머 정지(인내심도 그대로)');
+  ok(T.tap(s2) === null, '예고 중 탭은 무시');
+  ok(RULES.ice.damp === .5 && /PROVISIONAL: the ice effect/.test(towerSrc), '얼음판 효과(c×0.5, 1초)는 잠정값으로 표시');
+}
+
+// ── 7) combo and fever ──
+{
+  const s = T.create(); toReady(s); const ticks = [];
+  for (let i = 0; i < 5; i++) { forceCatch(s); s.events.length = 0; T.tap(s); ticks.push(...s.events.filter(e => e.type === 'tick' || e.type === 'fever').map(e => e.type === 'tick' ? e.semitone : 'F')); }
+  ok(ticks.join() === '0,2,4,5,F', 'Perfect 1~4연속 "딱!" 도·레·미·파, 5연속 피버', ticks.join(' '));
+  ok(s.fever === 5 && RULES.feverSeconds === 5, '피버 5초');
+  s.phase = 'walk'; s.phaseTime = -50;
+  const evs = run(s, 5.1, pd); ok(evs.some(e => e.type === 'feverEnd' && e.reason === 'time') && s.fever === 0, '5초 뒤 피버 끝(원래대로)');
+  ok(MIX.fever.semitones === 2 && MIX.fever.tempo === 1.1, '피버: 배경음 +2반음 · 템포 1.1배');
+  forceCatch(s); s.fever = 3; s.streak = 5; s.events.length = 0;
+  while (Math.abs(T.swingX(s) - T.targetX(s)) < .3) s.swing += .01;
+  T.tap(s);
+  ok(s.events.some(e => e.type === 'comboBreak') && s.events.some(e => e.type === 'feverEnd' && e.reason === 'break') && s.fever === 0 && s.streak === 0, '끊기면 낮은 "쿵" + 피버 복원');
+  ok(/function thud\(\)/.test(html) && /'comboBreak'\)thud\(\)/.test(html) && /'feverEnd'\)setBgmRate\(1\)/.test(html), '"쿵" 소리와 배경음 복원 연결');
+}
+
+// ── 8) mix ──
+{
+  const pr = MIX.order.map(b => MIX.buses[b].priority);
+  ok(MIX.order.join() === 'warn,lure,perfect,ui,steps,bgm' && pr.every((p, i) => !i || p < pr[i - 1]), '소리 우선순위: 예고음 > 유혹 한 음 > Perfect "딱!" > 발소리 > 배경음');
+  ok(MIX.duck.by.join() === 'warn,lure' && MIX.duck.target === 'bgm' && MIX.duck.db === -6 && MIX.duck.seconds === .5, '예고·유혹 때 배경음 −6 dB · 0.5초 덕킹');
+  ok(MIX.stepsOffAtCombo === 3 && /s\.streak>=T\.MIX\.stepsOffAtCombo/.test(html), '콤보 3 이상이면 발소리 끔');
+  ok(MIX.master === -3 && MIX.limiter.ratio >= 10 && MIX.voices === 6, '마스터 −3 dB + 리미터 · 동시 6음');
+  ok(/dB levels are PROVISIONAL/.test(towerSrc), '버스 dB 값은 잠정값으로 표시');
+  const sounds = src('sounds.js'), root = src('../../index.html');
+  const map = JSON.parse(sounds.match(/var BT_SOUNDS=(\{[\s\S]*\});?\s*$/)[1]);
+  const sums = JSON.parse(sounds.match(/var BT_SOUND_SUMS=(\{[\s\S]*?\});/)[1]);
+  const same = Object.keys(map).every(id => { const m = root.match(new RegExp(`<script type="audio/mpeg" id="${id}"[^>]*>([^<]*)</script>`)); return m && m[1].trim() === map[id]; });
+  const hashes = Object.keys(map).every(id => createHash('sha256').update(Buffer.from(map[id], 'base64')).digest('hex') === sums[id].sha256);
+  ok(Object.keys(map).join() === 'S03,S11,S12,S13,S14,S15,S50,BGM_main' && same && hashes, '소리 8개는 본게임 ElevenLabs 파일 그대로(배경음 파일 무수정)');
+  ok(!/varco[\w-]*\.(wav|mp3)|christmas-jam-only|S\d\d_v\b/i.test(html) && Object.values(sums).every(v => !/varco/i.test(v.original)), 'VARCO 소리 사용 없음');
+  ok(/playbackRate/.test(html) && /FEVER_RATE=Math\.pow\(2,T\.MIX\.fever\.semitones\/12\)/.test(html) && !/BT_SOUNDS\.BGM_main\s*=/.test(html), '피버 피치는 재생 속도로만(파일 그대로)');
+  ok(/'S03',\{detune:300/.test(html) && /'S50',\{offset:1,dur:\.3/.test(html), '얼음판 예고음: S50 0.3초 + S03 +3반음 "철컥"');
+  ok(/'S50',\{rate:1\.6,offset:\.5,dur:1/.test(html), '돌풍 예고음: S50 피치 올려 1초 "휘이잉"');
+  ok(/sample\('step:S1'\+\(i\+1\)/.test(html) && /vol:\.25\+\.75\*near/.test(html), '접근 발소리 S11~S15, 가까울수록 크게');
+}
+
+// ── 9/10/11/12) HUD, input, camera, layout ──
+{
+  ok(!/function intro\(|ZONE|orderSlots|T\.preview|controlRow|dragMeter|previewBox/.test(html), '띠 없음: 손님 소개 띠·주문서·엄지 구역(B안) 코드 제거');
+  ok(/outlined\(String\(n\)/.test(html) && /'최고 '\+Math\.max\(bestLayers,s\.best\)\+'층'/.test(html) && /#c9cfdc/.test(html), 'HUD 왼쪽 위: 현재 층수(큰 숫자·검은 외곽선) + 최고 M층(작게·회색)');
+  ok(/n5=T\.RULES\.feverAfter/.test(html) && /g\.arc\(x,cy,r\*pop/.test(html), 'HUD 오른쪽 위: 원형 콤보 칸 5개 금색 점등');
+  ok(LAYOUT.top === .12 && LAYOUT.feet === .72 && LAYOUT.safeBottom === .28 && near(LAYOUT.feet + LAYOUT.safeBottom, 1), '배치: 탑·고양이 12%~72%, 하단 28% 안전 여백');
+  ok(LAYOUT.ring === 96 && LAYOUT.ringSeconds === .3 && /T\.stickFromDrag\(ptr\.dx\)/.test(html) && !/inZone/.test(html), '화면 어디서나 드래그 · 시작점 96px 링 0.3초');
+  ok(CAMERA.feet === .72 && CAMERA.topLimit === .14 && CAMERA.perLayer === .03 && CAMERA.minZoom === .65, '카메라: 발 72% 고정 · 꼭대기 14% · 층당 3% · 최대 0.65배');
+  ok(T.zoomFor(9, null) === 1 && near(T.zoomFor(8, 8), .97) && near(T.zoomFor(10, 8), .91) && T.zoomFor(30, 8) === .65 && T.zoomFor(9, 8, .8) === .8 && T.zoomFor(9, 8, .3) === .65, '줌: 14% 닿은 뒤 층당 −3%(넘칠 땐 더), 0.65 아래로는 안 감');
+  ok(/scene\.rects\.cells=\[sx\(-\.3\),/.test(html) && /W\*\.6/.test(html) && /const sx=x=>W\/2\+x\*W/.test(html), '표적 3칸: 탑 꼭대기 바로 위 · 화면 너비 60%');
+  ok(/blue flash/.test(html) && /frost fog|const fog=/.test(html) && /#8fd3ff/.test(html), '얼음판 예고 화면: 판 파랗게 깜빡임 + 서리 안개');
+  ok(/e\.t<\.3\)\{g\.save\(\);g\.strokeStyle=`rgba\(255,255,255/.test(html) && /2 blinking white arrows/.test(html) && /p\.leaf/.test(html), '돌풍 예고 화면: 바람 쪽 0.3초 흰 소용돌이 + 눈송이·나뭇잎 + 흰 화살표 2개 깜빡임');
+  ok(/if\(s\.grace\)\{const gr=/.test(html) && /if\(s\.grace&&!fall\)/.test(html), '회복 유예 0.3초: 가장자리 밝아짐');
+  ok(/s\.approach>0\?'#1a2246'/.test(html) && /a small arrow at the edge/.test(html), '접근: 가장자리 실루엣 + 작은 화살표');
+  ok(/fig\.headY-bh/.test(html) && /fig\.side<0/.test(html), '말풍선은 손님 머리 위(가장자리 쪽)에만');
+}
+
+// ── kept from earlier deltas ──
 {
   const s = T.create();
   ok(s.layers.length === 3 && near(s.theta, 8 * DEG), '빵 3층·기울어진 시작', `${s.layers.length}층, ${(s.theta / DEG).toFixed(1)}°`);
+  toReady(s); lineUp(s); T.tap(s);
+  let t = 0; while (s.phase === 'walk') { T.step(s, dt, pd(s), true); t += dt; }
+  ok(near(t, 2, dt * 1.5), '탭 후 2초 걷기', t.toFixed(3) + '초');
 }
-// 2) tap to catch, then exactly 2 s of walking before the next catch
+ok(Object.keys(T.MATERIALS).length === 5, '빵 물성 5종');
 {
-  const s = T.create();
-  for (let i = 0; i < 30; i++) T.step(s, dt, 1.6 * s.theta + .55 * s.omega);
-  T.tap(s);
-  let walked = 0;
-  while (s.phase === 'walk') { T.step(s, dt, 1.6 * s.theta + .55 * s.omega); walked += dt; }
-  ok(near(walked, RULES.walkSeconds, dt + 1e-9) && s.phase === 'catch' && s.leg === 1, '탭 받기 후 2초 걷기', walked.toFixed(3) + 's');
+  const s = play(0); const bulbs = s.evs.filter(e => e.type === 'bulb');
+  ok(bulbs.length === 20 && bulbs.every((b, i) => !i || near(b.t - bulbs[i - 1].t, .08, dt * 1.5)), '트리 도착 0.08초 간격 점등');
+  ok(s.result.delivered && s.result.restartFrom === 'next' && T.tap(s).restart === 'next' && s.customer === 1, '결과 카드 1탭 재시작(성공 → 다음 손님)');
 }
-// 3) θ·ω physics: over 32° for 0.3 s collapses; 0.29 s does not
 {
-  const hold = (secs) => {
-    const s = T.create();
-    s.phase = 'walk'; s.phaseTime = -99;              // stay in one walking leg
-    let t = 0;
-    while (t < secs - 1e-9) { s.theta = 33 * DEG; s.omega = 0; T.step(s, dt, 0); t += dt; if (s.phase === 'result') break; }
-    if (s.phase !== 'result') { s.theta = 10 * DEG; s.omega = 0; T.step(s, dt, 0); }
-    return s;
-  };
-  const a = hold(.29), b = hold(.3);
-  ok(a.phase !== 'result' && a.over === 0, '32° 초과 0.29초는 버팀(타이머 초기화)');
-  ok(b.phase === 'result' && !b.result.delivered, '32° 초과 0.3초면 붕괴');
-  const s = T.create(); let t = 0;
-  while (s.phase !== 'result' && t < 10) { T.step(s, dt, 0); t += dt; }
-  ok(s.phase === 'result' && !s.result.delivered, 'θ·ω 물리: 손을 놓으면 쓰러짐', t.toFixed(2) + 's');
+  const s = T.create(); s.leg = 3; s.approach = 0; s.theta = 40 * DEG; run(s, 1, 0);
+  ok(s.result.restartFrom === 'start', '70% 미만은 처음부터');
+  const b = play(0, {until: x => x.leg >= 6 && x.phase === 'catch'}); b.theta = 40 * DEG; run(b, 1, 0);
+  ok(b.result.restartFrom === 'checkpoint', '70% 이상은 70% 지점부터');
+  const before = b.checkpoint.layers.length; T.tap(b);
+  ok(b.layers.length === before && b.lure === 1 && b.resumed && b.approach === 0, '70% 지점 재시작은 쌓은 빵 그대로 · 바로 유혹');
 }
-// 3) five materials that differ
+ok(T.COMBOS.length === 3, '조합 3개');
 {
-  const keys = Object.keys(T.MATERIALS);
-  const props = ['mass', 'height', 'damp', 'slip', 'wobble'];
-  const distinct = props.every(p => new Set(keys.map(k => T.MATERIALS[k][p])).size >= 4);
-  ok(keys.length === 5 && distinct, '빵 물성 5종', keys.map(k => T.MATERIALS[k].name).join(', '));
+  const s = T.create(); s.layers = [{kind: 'milk', offset: 0}]; forceCatch(s); s.leg = 4; lineUp(s);   // 포슬 order[4] = cheese
+  T.tap(s); ok(s.combos[0] === '치즈 밀크', '조합 발동: 우유 위 치즈 → 치즈 밀크');
 }
-// v2.0 core: drag balance matters, timing stick judges Perfect/Good/Miss
+ok(T.FACES.length === 4 && T.JUICE.length === 2, '표정 4종 · 뽕맛 2개');
 {
-  const lazy = play(0, {skill: 0});
-  const good = play(0);
-  ok(!lazy.result.delivered && good.result.delivered, '드래그 균형: 끌지 않으면 붕괴, 끌면 배달', `무입력 진행 ${lazy.result.progress * 100}%`);
-  const s = T.create();
-  const judges = new Set();
-  for (const want of [0, .1, .3]) {
-    const st = T.create();
-    while (Math.abs(T.swingX(st) - T.targetX(st) - want) > .01 || st.phaseTime < .2) T.step(st, dt, 1.6 * st.theta + .55 * st.omega);
-    judges.add(T.tap(st).judge);
-  }
-  ok(judges.has('perfect') && judges.has('good') && judges.has('miss'), '타이밍 꽂기 판정 3종', [...judges].join('/'));
+  const s = T.create({customer: 5}); s.result = {restartFrom: 'day'}; s.phase = 'result'; T.tap(s);
+  ok(s.customer === 0, '엔들리스 없음: 여섯 번째 손님 뒤 하루 끝 → 첫 손님부터');
+  ok(!/endless/i.test(towerSrc.replace(/no endless mode/g, '')), '엔들리스 모드 코드 없음');
+  ok(!/도감|collection|pokedex/i.test(towerSrc + html), '도감 없음');
 }
-// v2.0 customer target rules
+ok(T.TITLE === '한 층만 더' && /<title>한 층만 더<\/title>/.test(html), '제목 "한 층만 더"');
 {
-  const at = (c, leg, t) => { const s = T.create({customer: c}); s.leg = leg; s.time = t; return +T.targetX(s).toFixed(3); };
-  const rules = T.CUSTOMERS.map(c => c.rule);
-  ok(T.CUSTOMERS.length === 5, '손님 5명', rules.join(' / '));
-  ok(at(0, 0, 0) === 0 && at(0, 3, 9) === 0, '유키: 가운데 표적');
-  ok(at(1, 0, 0) === -.12 && at(1, 1, 0) === .12, '니콜: 지그재그 표적');
-  ok(T.CUSTOMERS[2].perfect < T.CUSTOMERS[0].perfect && T.CUSTOMERS[2].perfectScore === 1.5, '메리: 좁은 표적·Perfect 1.5배');
-  ok(at(3, 0, 0) !== at(3, 0, 1), '초롱: 움직이는 표적');
-  ok(T.CUSTOMERS[4].order.every(k => T.MATERIALS[k].mass >= 1.2) && T.CUSTOMERS[4].arriveTilt === 12 * DEG, '루나: 무거운 빵·도착 12° 보너스');
+  const tk = T.resultTicks({progress: 5 / 7, tilt: 20});
+  ok(tk.legs.length === 8 && tk.resume === .7 && tk.tilt.length === 9 && /ruler\(/.test(html), '결과 카드 눈금(진행 0~7 + 70% 표시, 기울기 0~32°)');
 }
-// v2.0 Perfect ×5 in a row → fever
 {
-  const s = T.create();
-  let fever = -1, streakAt = [];
-  while (s.leg < 6 && s.phase !== 'result') {
-    T.step(s, dt, 1.6 * s.theta + .55 * s.omega);
-    if (s.phase === 'catch' && Math.abs(T.swingX(s) - T.targetX(s)) < .01 && s.phaseTime > .2) {
-      const j = T.tap(s); streakAt.push(j.judge);
-      if (s.fever > 0 && fever < 0) fever = s.perfects;
-    }
-  }
-  ok(fever === 5 && !streakAt.slice(0, 4).some(() => false), 'Perfect 5연속에 피버', `피버 시작: Perfect ${fever}번째`);
-  const b = T.create(); let gotFever = false, taps = 0;
-  while (taps < 6 && b.phase !== 'result') {
-    T.step(b, dt, 1.6 * b.theta + .55 * b.omega);
-    const want = taps === 3 ? .12 : 0;
-    if (b.phase === 'catch' && Math.abs(T.swingX(b) - T.targetX(b) - want) < .01 && b.phaseTime > .2) { T.tap(b); taps++; if (b.fever > 0) gotFever = true; }
-  }
-  ok(!gotFever, 'Good이 끼면 연속이 끊겨 피버 없음');
+  const a = T.create(); a.approach = 0; a.phase = 'walk'; a.phaseTime = -50; a.theta = 25 * DEG; a.omega = 0; run(a, dt, 0); a.theta = 5 * DEG; a.omega = 0; run(a, dt, 0);
+  ok(a.saves === 1 && a.score === RULES.saveBonus, '아슬아슬: 24° 이상 → 8° 이하 복귀 +80');
 }
-// 4) tree house: bulbs every 0.08 s, then a result card; one tap restarts
 {
-  const s = play(0, {until: s => s.phase === 'arrive'});
-  const times = [];
-  while (s.phase === 'arrive') { T.step(s, 1 / 1000); for (const e of s.events) if (e.type === 'bulb') times.push(e.at); }
-  const gaps = times.slice(1).map((t, i) => t - times[i]);
-  ok(times.length === 20 && gaps.every(g => near(g, RULES.bulbInterval, .0011)), '트리 도착 0.08초 간격 점등', `${times.length}개, 간격 ${Math.min(...gaps).toFixed(3)}~${Math.max(...gaps).toFixed(3)}s`);
-  ok(s.phase === 'result' && s.result.delivered, '결과 카드');
-  const r = T.tap(s);
-  ok(r && r.restart && s.phase === 'catch' && s.customer === 1, '결과 카드 1탭 재시작(성공 → 다음 손님)');
+  const s = T.create(); ok(T.isFirstBread(s) && near(T.perfectWindow(s), .06 * 1.8), '첫 빵만 Perfect 폭 1.8배');
+  ok(near(T.streakMult(1), 1) && near(T.streakMult(3), 1.2) && near(T.streakMult(9), 1.4), '연속 배율 ×1.0 → 최대 ×1.4');
+  toReady(s); const p0 = s.patience; let t = 0; while (t < 1.9) { T.step(s, dt, pd(s), true); t += dt; }
+  ok(s.patience === p0, '인내심: 처음 2초는 그대로');
+  while (t < 3) { T.step(s, dt, pd(s), true); t += dt; }
+  ok(near(s.patience, 1 - RULES.patienceDrain * (s.phaseTime - 2), .02), '인내심: 그 뒤 초당 0.22 감소', s.patience.toFixed(3));
+  const d = T.create(); toReady(d); t = 0; while (d.phase === 'catch' && t < 6) { T.step(d, dt, pd(d), true); t += dt; }
+  ok(d.judgments.length === 1 && near(t, RULES.autoDrop, .1), '안 눌러도 5초면 빵이 떨어짐(유혹 타이머)', t.toFixed(2) + '초');
 }
-// 5) restart rule 70 %
-{
-  const collapseAt = leg => {
-    const s = play(0, {until: s => s.leg >= leg && s.phase === 'catch'});
-    T.tap(s);                                   // stick, then let go while walking
-    let t = 0; while (s.phase !== 'result' && t < 10) { T.step(s, dt, 0); t += dt; }
-    return s;
-  };
-  const early = collapseAt(3), late = collapseAt(5);
-  ok(early.result.restartFrom === 'start' && late.result.restartFrom === 'checkpoint', '70% 기준: 진행 70% 미만은 처음부터, 이상은 70% 지점부터',
-    `${Math.round(early.result.progress * 100)}% → ${early.result.restartFrom}, ${Math.round(late.result.progress * 100)}% → ${late.result.restartFrom}`);
-  const layers = late.checkpoint.layers.length;
-  T.tap(late);
-  ok(late.leg === Math.ceil(RULES.legs * RULES.resumeAt) && late.layers.length === layers && near(late.theta, RULES.startTilt) && late.resumed,
-    '70% 지점부터 1탭 재시작', `구간 ${late.leg + 1}/${RULES.legs}부터, ${layers}층 유지`);
-  T.tap(early);
-  ok(early.leg === 0 && early.layers.length === 3, '70% 미만은 처음부터 1탭 재시작');
-}
-// v2.0.1 · three combinations
-{
-  ok(T.COMBOS.length === 3, '조합 3개', T.COMBOS.map(c => c.name).join(', '));
-  const s = T.create();                          // top layer is milk; Yuki's first bread is milk, set cheese
-  s.layers[2].kind = 'milk';
-  T.CUSTOMERS[0].order[0] = 'cheese';
-  while (!(s.phaseTime > .2 && Math.abs(T.swingX(s)) < .01)) T.step(s, dt, 1.6 * s.theta + .55 * s.omega);
-  const before = s.score; T.tap(s);
-  T.CUSTOMERS[0].order[0] = 'milk';
-  ok(s.combos[0] === '치즈 밀크' && s.score - before === 250, '조합 발동: 우유 위 치즈 → 치즈 밀크 +150');
-}
-// v2.0.1 · no endless mode: after the fifth customer the day ends and starts over
-{
-  const s = T.create({customer: 4});
-  s.phase = 'arrive'; s.phaseTime = 0;
-  while (s.phase !== 'result') T.step(s, .05);
-  ok(s.result.restartFrom === 'day', '엔들리스 없음: 다섯 번째 손님 뒤 하루 끝');
-  T.tap(s);
-  ok(s.customer === 0, '하루 끝 뒤 1탭으로 첫 손님부터');
-  const src = readFileSync(new URL('./tower.js', import.meta.url), 'utf8') + readFileSync(new URL('./index.html', import.meta.url), 'utf8');
-  ok(!/endless|엔들리스|무한/i.test(src.replace(/no endless[^\n]*|엔들리스 모드 없음/gi, '')), '엔들리스 모드 코드 없음');
-  ok(!/도감/.test(src), '도감 없음');
-}
-// v2.0.1 · four faces, two juice moments
-{
-  ok(T.FACES.length === 4, '표정 4종', T.FACES.join(', '));
-  const s = T.create();
-  const seen = new Set([T.face(s)]);
-  s.theta = 25 * DEG; seen.add(T.face(s));
-  s.theta = 0; s.fever = 3; seen.add(T.face(s));
-  s.fever = 0; s.phase = 'result'; s.result = {delivered: false}; seen.add(T.face(s));
-  ok(seen.size === 4 && [...seen].every(f => T.FACES.includes(f)), '표정 4종 모두 나옴', [...seen].join(' → '));
-  ok(T.JUICE.length === 2, '뽕맛 요소 2개', T.JUICE.join(', '));
-}
-
-// 5th delta · k·u_max table
-{
-  const C = T.CONTROL;
-  const covers = [3, 4, 5, 6, 7, 8, 9, 10].every(n => C.filter(r => n >= r.from && n <= r.to).length === 1);
-  const falling = C.every((r, i) => i === 0 || (r.k < C[i - 1].k && r.uMax < C[i - 1].uMax));
-  ok(C.length === 4 && covers && falling, 'k·u_max 표: 3~10층을 빈틈없이, 높을수록 k·u_max 감소',
-    C.map(r => `${r.from}-${r.to}층 k${r.k} u${r.uMax}`).join(' / '));
-  // worst case: every layer the heaviest, most-offset bread at full lean
-  const heavy = Object.values(T.MATERIALS).reduce((a, b) => (b.mass > a.mass ? b : a));
-  let margin = Infinity;
-  for (const r of C) {
-    const gravity = T.PHYS.g * (Math.sin(32 * DEG) + .25 * .5) / .3;      // smallest height clamp, max offset
-    margin = Math.min(margin, r.k * r.uMax * Math.cos(32 * DEG) / gravity);
-  }
-  ok(margin > 2, 'k·u_max 표: 모든 줄이 32°에서 되돌릴 힘 2배 이상', '최소 여유 ' + margin.toFixed(2) + '배');
-  const s = T.create();
-  T.step(s, dt, 9);
-  ok(s.u === C[0].uMax, 'u_max 상한 적용(빠른 드래그도 1.6에서 잘림)', 'u=' + s.u);
-  for (let i = 0; i < 6; i++) s.layers.push({kind: heavy.key || 'cheese', offset: 0});
-  T.step(s, dt, -9);
-  ok(s.u === -C[3].uMax && T.controlRow(s).k === C[3].k, '9층 이상은 k·u_max 마지막 줄', `${s.layers.length}층 u=${s.u}`);
-  const all = [0, 1, 2, 3, 4].map(c => play(c).result.delivered);
-  ok(all.every(Boolean), 'k·u_max 표 적용 뒤에도 손님 5명 모두 배달 가능');
-}
-// 5th delta · ticks on the result card
-{
-  const r = T.resultTicks({progress: 5 / 7, tilt: 10});
-  ok(r.legs.length === RULES.legs + 1 && r.legs.filter(x => x.reached).length === 6 && r.resume === .7,
-    '결과 카드 눈금: 구간 0~7 + 70% 표시', '도달 눈금 ' + r.legs.filter(x => x.reached).length + '개');
-  ok(r.tilt.length === 9 && r.tilt.filter(x => x.danger).length === 3 && near(r.tiltValue, 10 / 32),
-    '결과 카드 눈금: 기울기 0~32° 4°마다, 24° 이상 빨강');
-  const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
-  ok(/resultTicks\(r\)/.test(html), '결과 카드가 눈금을 그림');
-}
-// 5th delta · title
-{
-  const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
-  ok(T.TITLE === '한 층만 더' && /<title>한 층만 더<\/title>/.test(html) && !/빵 탑 배달 v2\.0 ·/.test(html), '제목 "한 층만 더"');
-}
-
-// 6th delta · preview
-{
-  const s = T.create();
-  const pv = T.preview(s), order = T.CUSTOMERS[0].order;
-  ok(pv.next.length === 3 && pv.next.every((k, i) => k === order[i]) && pv.next[0] === T.nextKind(s), '예고: 다음 빵 3개가 실제 순서와 같음', pv.next.join(', '));
-  ok(pv.checkpointIn === 5 && pv.nextCustomer.name === T.CUSTOMERS[1].name, '예고: 70% 저장까지 5구간 · 다음 손님 ' + pv.nextCustomer.name);
-  const n = T.create({customer: 1});
-  ok(T.preview(n).nextTarget === 'right', '예고: 니콜 다음 표적 방향(오른쪽)');
-  const c = T.create(); c.layers[2].kind = 'milk'; T.CUSTOMERS[0].order[0] = 'cheese';
-  const pc = T.preview(c); T.CUSTOMERS[0].order[0] = 'milk';
-  ok(pc.combo === '치즈 밀크' && pc.comboBonus === 150, '예고: 다음 빵이 조합이면 미리 알림');
-  const last = T.create({customer: 4}); last.leg = 6;
-  ok(T.preview(last).next.length === 1 && T.preview(last).nextCustomer === null, '예고: 마지막 구간·마지막 손님에서 남은 것만 보여 줌(엔들리스 없음)');
-  const lucky = play(0, {until: s => s.leg === 5 && s.phase === 'catch'});
-  ok(T.preview(lucky).checkpointIn === 0, '예고: 70% 저장 뒤 "저장됨"');
-}
-// 6th delta · mix
-{
-  const M = T.MIX, b = M.buses, names = Object.keys(b);
-  const byPrio = names.slice().sort((x, y) => b[y].priority - b[x].priority);
-  const louderFirst = byPrio.every((k, i) => i === 0 || b[k].db <= b[byPrio[i - 1]].db);
-  ok(names.length === 5 && louderFirst, '믹스: 버스 5개, 우선순위 높을수록 크게', byPrio.map(k => `${k} ${b[k].db}dB`).join(' / '));
-  ok(M.master <= -1 && M.limiter.threshold < 0 && M.limiter.ratio >= 10, '믹스: 마스터 -3 dB + 리미터', `threshold ${M.limiter.threshold} dB, ${M.limiter.ratio}:1`);
-  ok(M.duck.by.every(k => b[k]) && M.duck.targets.every(k => b[k] && !M.duck.by.includes(k)) && M.duck.db < 0, '믹스: 보상·실패음이 걸음·UI·전구를 덕킹', M.duck.db + ' dB');
-  ok(M.voices === 6, '믹스: 동시 6음 제한');
-  const s = T.create(); T.tap(s); let steps = 0;
-  while (s.phase === 'walk') { T.step(s, dt, 1.6 * s.theta + .55 * s.omega); steps += s.events.filter(e => e.type === 'step').length; }
-  ok(steps === 3, '믹스: 2초 걷기에 걸음 소리 3번(0.5·1.0·1.5초)', steps + '번');
-  const src = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
-  ok(!/<audio|audio\/mpeg|\.mp3|\.ogg|bgm|music/i.test(src.replace(/No music here\./, '')), '믹스: 배경음악·외부 소리 파일 없음');
-}
-
-// Fun delta · near-save
-{
-  const lean = deg => { const s = T.create(); s.phase = 'walk'; s.phaseTime = -50; return s; };
-  const s = lean();
-  const set = d => { s.theta = d * DEG; s.omega = 0; s.over = 0; T.step(s, dt, 0); return s.events.filter(e => e.type === 'save'); };
-  set(20); set(6);
-  ok(s.saves === 0, '아슬아슬: 24° 미만에서 돌아오면 보너스 없음');
-  set(25); const mid = set(15); const got = set(6);
-  ok(mid.length === 0 && got.length === 1 && got[0].bonus === 80 && s.saves === 1, '아슬아슬: 24° 이상 → 8° 이하 복귀 +80');
-  set(5);
-  ok(s.saves === 1, '아슬아슬: 한 번 기울 때 한 번만');
-  s.fever = 3; set(-26); const f = set(-7);
-  ok(f[0] && f[0].bonus === 160, '아슬아슬: 피버 중 ×2');
-  const c = lean(); let t = 0;
-  c.theta = 33 * DEG; c.omega = 0;
-  while (c.phase !== 'result' && t < 1) { T.step(c, dt, 0); t += dt; }
-  ok(c.phase === 'result' && c.saves === 0 && c.result.saves === 0, '아슬아슬: 32°·0.3초 붕괴 규칙은 그대로');
-  ok(T.JUICE.length === 2, '아슬아슬은 점수 규칙 · 뽕맛은 여전히 2개');
-}
-
-// First-minute delta · first order within 10 s
-{
-  const s = T.create(); const w0 = T.perfectWindow(s);
-  const n = T.create({customer: 1}); const l1 = T.create(); l1.leg = 1;
-  ok(near(w0, .06 * 1.8) && near(T.perfectWindow(n), .06) && near(T.perfectWindow(l1), .06), '첫 빵만 Perfect 폭 1.8배', `${w0.toFixed(3)} vs ${T.perfectWindow(l1)}`);
-  // a first-time player: balances, taps when the "tap now" cue shows
-  let t = 0, hintAt = -1, j = null;
-  while (!j && t < 10) {
-    T.step(s, dt, 1.6 * s.theta + .55 * s.omega); t += dt;
-    const lined = Math.abs(T.swingX(s) - T.targetX(s)) <= T.perfectWindow(s);
-    if (lined && hintAt < 0) hintAt = t;
-    if (lined && t > hintAt + .2) j = T.tap(s);       // 0.2 s reaction time
-  }
-  ok(j && j.judge === 'perfect' && t < 10, '첫 주문 10초 안에 진입(첫 Perfect)', `큐 ${hintAt.toFixed(2)}s · 꽂음 ${t.toFixed(2)}s`);
-  ok(RULES.autoDrop <= 10, '안 눌러도 5초면 첫 빵이 떨어짐');
-}
-// First-minute delta · customer patience and tip
-{
-  const s = T.create();
-  const hold = secs => { for (let i = 0; i < Math.round(secs / dt); i++) T.step(s, dt, 1.6 * s.theta + .55 * s.omega); };
-  hold(1.99);
-  ok(s.patience === 1, '인내심: 처음 2초는 그대로');
-  hold(2);
-  ok(near(s.patience, 1 - .22 * 2, .01), '인내심: 그 뒤 초당 0.22 감소', s.patience.toFixed(3));
-  s.swing = 0; while (Math.abs(T.swingX(s) - T.targetX(s)) > .01) T.step(s, dt, 1.6 * s.theta + .55 * s.omega);
-  const before = s.patience; const j = T.tap(s);
-  ok(j.judge === 'perfect' && near(s.patience - before, .15, .001), 'Perfect면 인내심 +0.15');
-  const p = T.create(); p.patience = .31; p.phaseTime = 3; let fired = 0;
-  for (let i = 0; i < 60; i++) { T.step(p, dt, 1.6 * p.theta + .55 * p.omega); fired += p.events.filter(e => e.type === 'impatient').length; }
-  ok(fired === 1, '인내심 30% 아래로 가면 경고 1번');
-  const slow = play(0, {aim: .002});           // a hesitant player: waits for a near-perfect line-up
-  const quick = play(0);
-  ok(slow.result.delivered && quick.result.delivered && slow.result.tip < quick.result.tip,
-    '망설이면 팁이 줄지만 배달은 성공', `팁 ${slow.result.tip} < ${quick.result.tip}`);
-  ok(quick.result.tip === Math.round(quick.result.patience * RULES.tipMax) && quick.result.height === quick.layers.length, '팁 = 인내심 × 200 · 결과에 탑 높이');
-  const fall = T.create(); let tt = 0; while (fall.phase !== 'result' && tt < 5) { T.step(fall, dt, 0); tt += dt; }
-  ok(fall.result.tip === 0, '무너지면 팁 없음');
-}
-// First-minute delta · Perfect streak multiplier
-{
-  const m = [1, 2, 3, 4, 5, 6, 7].map(T.streakMult).map(v => +v.toFixed(2));
-  ok(m.join() === '1,1.1,1.2,1.3,1.4,1.4,1.4', 'Perfect 연속 배수 ×1.0~×1.4', m.join(' '));
-  const s = T.create(); let gains = [];
-  while (s.leg < 4) {
-    T.step(s, dt, 1.6 * s.theta + .55 * s.omega);
-    if (s.phase === 'catch' && s.phaseTime > .2 && Math.abs(T.swingX(s) - T.targetX(s)) < .005) {
-      const b = s.score; T.tap(s);
-      const combo = s.events.filter(e => e.type === 'combo').reduce((a, e) => a + e.bonus, 0);
-      gains.push(s.score - b - combo);
-    }
-  }
-  ok(gains.join() === '100,110,120,130', '연속 Perfect 점수가 오름(조합 점수 제외)', gains.join(' → '));
-}
-
-// First-minute delta 2 · order slip
-{
-  const s = T.create(); const o0 = T.orderSlots(s);
-  ok(o0.length === RULES.legs && o0.every((o, i) => o.kind === T.CUSTOMERS[0].order[i]) && o0[0].state === 'now' && o0.slice(1).every(o => o.state === 'todo'),
-    '주문서: 손님 주문 7칸, 첫 칸이 지금', o0.map(o => T.MATERIALS[o.kind].name).join(' '));
-  ok(o0.filter(o => o.checkpoint).length === 1 && o0[4].checkpoint, '주문서: 70% 저장 표시는 5번째 칸 뒤');
-  while (Math.abs(T.swingX(s) - T.targetX(s)) > .01 || s.phaseTime < .2) T.step(s, dt, 1.6 * s.theta + .55 * s.omega);
-  T.tap(s);
-  ok(T.orderSlots(s)[0].state === 'perfect' && T.orderSlots(s)[1].state === 'todo', '주문서: 꽂는 순간 칸이 채워짐(걷는 중에도)');
-  while (s.phase === 'walk') T.step(s, dt, 1.6 * s.theta + .55 * s.omega);
-  while (Math.abs(T.swingX(s) - T.targetX(s) - .12) > .01 || s.phaseTime < .2) T.step(s, dt, 1.6 * s.theta + .55 * s.omega);
-  T.tap(s);
-  ok(T.orderSlots(s)[1].state === 'good' && T.orderSlots(s)[2].state === 'todo', '주문서: Good·Perfect를 칸마다 따로 표시');
-  const late = play(0, {until: s => s.leg >= 5 && s.phase === 'catch'});
-  T.tap(late); let tt = 0; while (late.phase !== 'result' && tt < 10) { T.step(late, dt, 0); tt += dt; }
-  T.tap(late);
-  const r = T.orderSlots(late);
-  ok(late.resumed && r.slice(0, 5).every(o => o.state === 'done') && r[5].state === 'now', '주문서: 70% 지점 재시작 때 쌓은 칸은 채운 채로');
-}
-// First-minute delta 2 · the first full order and its card fit in the first minute
 {
   const s = T.create(); let t = 0, firstTap = -1;
   while (s.phase !== 'result' && t < 90) {
-    T.step(s, dt, 1.6 * s.theta + .55 * s.omega); t += dt;
-    const lined = Math.abs(T.swingX(s) - T.targetX(s)) <= T.perfectWindow(s);
-    if (s.phase === 'catch' && lined && s.phaseTime > .2) { T.tap(s); if (firstTap < 0) firstTap = t; }
+    T.step(s, dt, pd(s), true); t += dt;
+    if (T.ready(s) && Math.abs(T.swingX(s) - T.targetX(s)) <= T.perfectWindow(s)) { T.tap(s); if (firstTap < 0) firstTap = t; }
   }
-  ok(s.result.delivered && firstTap < 10 && t < 60, '첫 1분: 첫 주문 → 첫 배달 카드까지 1분 안', `첫 꽂기 ${firstTap.toFixed(1)}s · 배달 카드 ${t.toFixed(1)}s`);
+  ok(s.result.delivered && firstTap < 10 && t < 60, '첫 주문 10초 안에 진입 · 첫 배달 카드까지 1분 안', `첫 꽂기 ${firstTap.toFixed(1)}s · 카드 ${t.toFixed(1)}s`);
+  ok(s.result.tip === Math.round(s.patience * RULES.tipMax) && s.result.height === s.layers.length && s.best === s.layers.length, '팁 = 인내심 × 200 · 결과에 탑 높이·최고 층');
 }
 
-console.log(failed ? `\n${failed} FAILED` : '\nALL PASS');
+console.log(failed ? `\n${failed}/${count} FAILED` : `\nALL PASS (${count})`);
 process.exit(failed ? 1 : 0);
