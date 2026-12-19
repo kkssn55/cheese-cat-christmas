@@ -388,7 +388,7 @@ python3 -m http.server 8080 --bind 127.0.0.1
 
 공식 마감은 **2026년 12월 29일 17시 KST**입니다. 참가자 확인에 따르면 Verse8 참가 신청, 약관 동의, SMS 인증을 마치고 VARCO Award에 참여 중입니다. 다음 단계는 Verse8 MCP 연결, 게임잼 전용 프로젝트에서 VARCO Sound 제작·적용·재검증, 프로젝트 미리보기 확인입니다. 출시 태그 `2026 x mas` 등록과 공개는 최종 승인 후 진행합니다.
 
-[Verse8 × VARCO 출품 체크리스트와 VARCO Sound 후보 20종](VARCO.md) · [현재 적용한 ElevenLabs 50종의 평가와 교체 결과](SFX.md)
+[Verse8 × VARCO 출품 체크리스트와 VARCO 생성·반영 현황](VARCO.md) · [현재 적용한 ElevenLabs 50종의 평가와 교체 결과](SFX.md)
 
 ## 빵 완성과 배달 화면
 
