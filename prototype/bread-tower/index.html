@@ -581,7 +581,74 @@ function ruler(x,y,w,u,ticks,value,mark,col,unit){
     g.font=`800 ${Math.round(u*.16)}px system-ui`;g.fillText('70%',mx,y-u*.28);}
   const vx=x+w*value;g.fillStyle='#4a2b18';g.beginPath();g.arc(vx,y+u*.08,u*.11,0,7);g.fill();
 }
+// result card on the original game's card frames (assets/ui/U03 delivered, U04 new best, U06 collapse).
+// Slots are fractions of the frame: title, seal (layer count), plate (score · breads · tip/best),
+// ruler fields, button. A paper band is stretched in at `band` for the stats and the next-step line.
+const CARD_FR={
+  U03:{title:[.44,.165],seal:[.833,.183,.088],plate:[.167,.275,.80,.575],rulers:[[.1,.608,.9,.703],[.1,.72,.9,.797]],btn:[.13,.817,.87,.925],band:.811},
+  U04:{title:[.46,.16],seal:[.81,.208,.09],plate:[.14,.285,.85,.6],rulers:[[.09,.663,.91,.731],[.09,.731,.91,.80]],btn:[.05,.82,.93,.936],band:.814},
+  U06:{title:[.39,.135],seal:[.845,.125,.08],plate:[.18,.36,.80,.63],rulers:[[.05,.71,.95,.78],[.05,.78,.95,.85]],btn:[.2,.858,.76,.968],band:.856}};
+for(const k in CARD_FR)img('ui/'+k);
+function fitFont(t,weight,size,max){g.font=`${weight} ${Math.round(size)}px system-ui`;const w=g.measureText(t).width;if(w>max)g.font=`${weight} ${Math.floor(size*max/w)}px system-ui`;}
+function cardFramed(){
+  const r=s.result,key=!r.delivered?'U06':best.isNew?'U04':'U03',F=CARD_FR[key],im=img('ui/'+key);if(!im)return false;
+  const k=reduce?1:ease(scene.card/.38);
+  const c=T.customer(s),nc=T.CUSTOMERS[s.customer+1];
+  const ahead=r.restartFrom==='next'&&nc?`다음 손님: ${nc.name} · ${nc.rule}`
+    :r.restartFrom==='day'?`오늘 손님 ${T.CUSTOMERS.length}명 끝 · 1탭이면 첫 손님부터`
+    :r.restartFrom==='checkpoint'?`${c.name} 손님 · 쌓은 빵 그대로, 구간 ${Math.ceil(T.RULES.legs*T.RULES.resumeAt)+1}부터`
+    :`${c.name} 손님 · 빵 3층부터 다시`;
+  const lines=[`Perfect ${r.perfects} · Good ${r.goods} · Miss ${r.misses} · 최고 ${r.bestStreak}연속`,
+    `${r.delivered?'도착':'무너진'} 기울기 ${r.tilt}° · 진행 ${Math.round(r.progress*100)}%`+(r.fevers?` · 피버 ${r.fevers}번`:'')+(r.saves?` · 아슬아슬 ${r.saves}번`:'')];
+  if(r.combos.length)lines.push('조합 '+r.combos.join(' · '));
+  lines.push(ahead);
+  const b=lines.length*.056+.03,cw=Math.min(W*.95,420,H*.95/(1.25+b)),fh=cw*1.25,bh=cw*b,ch=fh+bh;
+  const x=(W-cw)/2,y=H*.5-ch/2+(1-k)*H*.6;
+  const X=f=>x+f*cw,Y=f=>y+f*fh+(f>F.band?bh:0);
+  g.fillStyle=`rgba(0,0,0,${.53*k})`;g.fillRect(0,0,W,H);
+  const iw=im.naturalWidth,ih=im.naturalHeight,sy=Math.round(F.band*ih);
+  g.drawImage(im,0,0,iw,sy,x,y,cw,fh*sy/ih);
+  g.drawImage(im,0,sy,iw,1,x,y+fh*sy/ih-.5,cw,bh+1);
+  g.drawImage(im,0,sy,iw,ih-sy,x,y+fh*sy/ih+bh,cw,fh*(ih-sy)/ih);
+  g.textAlign='center';g.textBaseline='middle';
+  // title in the banner, layer count in the seal
+  const ttl=r.restartFrom==='day'?'오늘 배달 끝!':r.delivered?'배달 성공!':'탑이 무너졌어요';
+  g.fillStyle='#4a2b18';fitFont(ttl,900,cw*.066,cw*.6);g.fillText(ttl,X(F.title[0]),Y(F.title[1]));
+  const n=r.height||s.layers.length,shownN=reduce?n:Math.min(n,Math.floor(scene.card/.07));
+  g.fillStyle=r.delivered?'#2f7a55':'#d8312b';g.font=`900 ${Math.round(cw*F.seal[2]*.62)}px system-ui`;
+  g.fillText(shownN+'층',X(F.seal[0]),Y(F.seal[1]));
+  // plate: score, the stack rebuilt layer by layer (0.07 s each), then tip and best
+  const [p0,q0,p1,q1]=F.plate,pw=(p1-p0)*cw,PY=t=>Y(q0+(q1-q0)*t);
+  const shown=r.delivered&&tally>0&&!reduce?Math.round(r.score*Math.min(1,tally/.8)):r.score;
+  g.fillStyle='#4a2b18';g.font=`900 ${Math.round(cw*.062)}px system-ui`;g.fillText(shown+'점',W/2,PY(.27));
+  if(r.bonus){g.font=`800 ${Math.round(cw*.032)}px system-ui`;g.fillStyle='#c9862a';g.fillText(`보너스 +${r.bonus}`,W/2,PY(.41));}
+  const bw=Math.min(cw*.075,pw*.72/Math.max(1,n)),bx0=W/2-bw*1.05*n/2;
+  for(let i=0;i<shownN;i++){const kind=s.layers[i]?.kind||'milk',pop=reduce?1:1+.4*Math.max(0,1-(scene.card-i*.07)/.15);
+    bread(kind,bx0+i*bw*1.05+bw/2,PY(.66),bw*.95*pop,cw*.05*pop);}
+  if(shownN>=n){const tb=(r.delivered?`팁 +${r.tip} (인내심 ${Math.round(r.patience*100)}%) · `:'')+(best.isNew?'최고 기록!':`최고 ${best.score}점`);
+    fitFont(tb,700,cw*.031,pw*.8);g.fillStyle=best.isNew?'#d8312b':'#7a5a44';g.fillText(tb,W/2,PY(.81));}
+  // rulers in the fields: progress (legs + 70 %) and tilt
+  const tk=T.resultTicks(r);
+  [['진행',tk.legs,tk.progress,tk.resume,r.delivered?'#2f7a55':'#e0a020',''],['기울기',tk.tilt,tk.tiltValue,null,tk.tiltValue>=.75?'#d8312b':'#e0a020','°']].forEach(([label,ticks,v,mark,col,unit],i)=>{
+    const [a0,b0,a1,b1]=F.rulers[i],fy=(Y(b0)+Y(b1))/2,ru=Math.min(cw*.13,(Y(b1)-Y(b0))*1.15);
+    g.textAlign='left';g.textBaseline='middle';g.fillStyle='#7a5a44';g.font=`800 ${Math.round(cw*.032)}px system-ui`;g.fillText(label,X(a0)+cw*.04,fy);
+    g.textBaseline='alphabetic';ruler(X(a0)+cw*.17,fy-ru*.16,X(a1)-X(a0)-cw*.22,ru,ticks,v,mark,col,unit);});
+  // the stretched band: stats and what the tap does next
+  g.textAlign='center';g.textBaseline='middle';
+  lines.forEach((t,i)=>{const last=i===lines.length-1;g.fillStyle=last?'#4a2b18':'#7a5a44';fitFont(t,last?800:600,cw*.033,cw*.86);
+    g.fillText(t,W/2,y+F.band*fh+cw*(.03+.056*i+.028));});
+  const next=r.restartFrom==='day'?'처음 손님부터':r.restartFrom==='next'?'다음 손님':r.restartFrom==='checkpoint'?'70% 지점부터 다시':'처음부터 다시';
+  const [c0,d0,c1,d1]=F.btn;g.fillStyle=r.delivered?'#2f7a55':'#d8312b';rr(X(c0),Y(d0),X(c1)-X(c0),Y(d1)-Y(d0),(Y(d1)-Y(d0))/2);g.fill();
+  g.lineWidth=2;g.strokeStyle='#ffffffaa';g.stroke();
+  g.fillStyle='#fff';g.font=`800 ${Math.round(cw*.045)}px system-ui`;g.fillText('탭 · '+next,W/2,(Y(d0)+Y(d1))/2);
+  g.textBaseline='alphabetic';
+  return true;
+}
 function card(u){
+  if(s.result&&cardFramed())return;
+  cardPlain(u);
+}
+function cardPlain(u){
   const r=s.result;if(!r)return;
   const k=reduce?1:ease(scene.card/.38);
   const w=Math.min(W*.92,400),h=u*8.05,x=(W-w)/2,y=H*.5-h/2+(1-k)*H*.6;

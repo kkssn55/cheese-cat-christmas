@@ -366,6 +366,10 @@ ok(T.TITLE === '한 층만 더' && /<title>한 층만 더<\/title>/.test(html), 
   ok(scene.every(webp) && custs.every(webp) && T.CUSTOMERS.length === 6, '배경 소품 4장 + 손님 6장(WEBP, 각 30KB 미만)');
   ok(/if\(ti\)\{const th=u\*4\.5/.test(html) && /if\(im\)\{const ph=uu\*1\.7/.test(html) && /tinted\(key,'#1a2246'\)/.test(html) && /function props\(ly\)/.test(html)
     && /g\.moveTo\(x,y-u\*4\.1\)/.test(html) && /g\.ellipse\(x,feetY-uu\*\.55/.test(html), '트리하우스·손님·마을 소품 그림, 못 불러오면 기존 그림');
+  const ui = ['U03', 'U04', 'U06'].map(k => new URL('assets/ui/' + k + '.webp', here));
+  ok(ui.every(u => existsSync(u) && head(u, 4).toString() === 'RIFF' && statSync(u).size < 120000), '결과 카드 틀 3장(WEBP, 각 120KB 미만)');
+  ok(/key=!r\.delivered\?'U06':best\.isNew\?'U04':'U03'/.test(html) && /if\(s\.result&&cardFramed\(\)\)return;\s*cardPlain\(u\);/.test(html)
+    && (html.match(/ruler\(/g) || []).length >= 4 && (html.match(/'탭 · '\+next/g) || []).length === 2, '결과 카드: 성공 U03·최고 기록 U04·무너짐 U06 틀, 같은 내용(점수·빵·눈금·다음 단계), 못 불러오면 기존 카드');
 }
 
 console.log(failed ? `\n${failed}/${count} FAILED` : `\nALL PASS (${count})`);
