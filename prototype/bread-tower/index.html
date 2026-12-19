@@ -9,9 +9,9 @@
 /* Final delta 9/10 · portrait UI: the game is a portrait column (at most 0.6 of the
    height wide). On wide screens it stays centred with a quiet letterbox. */
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
-html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#22306b,#0b1230 70%);overflow:hidden;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#4a2b18;touch-action:none;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#22306b,#0b1230 70%);overflow:hidden;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#4a2b18;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 body{display:flex;justify-content:center;align-items:center}
-canvas{display:block;height:100vh;height:100dvh;width:min(100vw,60vh);width:min(100vw,60dvh);box-shadow:0 0 0 1px #ffffff14,0 0 60px #0008}
+canvas{display:block;height:100vh;height:100dvh;width:min(100vw,60vh);width:min(100vw,60dvh);box-shadow:0 0 0 1px #ffffff14,0 0 60px #0008;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #turn{position:fixed;left:16px;bottom:calc(16px + var(--sab));color:#ffffff88;font:700 14px system-ui;display:none}
 @media (orientation:landscape) and (pointer:coarse){#turn{display:block}}
 </style>
@@ -161,30 +161,48 @@ window.__breadTowerStats=()=>stats.get();
 stats.runStarted();   // the first run of this page (a reload is not a restart)
 
 // --- input (final delta 10) · drag anywhere. The stick is the horizontal
-// distance from where the finger went down (dead zone 8 px, full at 96 px).
-// A 96 px ring shows at the touch start for 0.3 s. A quick touch (under
-// 120 ms, under 10 px: T.isTap) sticks the bread. Any touch on the result card restarts.
-let ptr=null;
+// distance from the drag origin (dead zone 5 px, full at 56 px). The origin is
+// where the finger went down, and it follows the finger past 56 px
+// (T.followOrigin), so turning back answers at once. A 56 px ring shows at the
+// touch start for 0.3 s. A quick touch (under 200 ms, under 12 px: T.isTap)
+// sticks the bread. Any touch on the result card restarts.
+// One finger drags (ptr). Any other finger only taps (taps), so the bread can be
+// stuck with the other thumb while the drag is kept.
+let ptr=null;const taps=new Map();
 cv.addEventListener('pointerdown',e=>{
   audio();
   if(loading)return;
   if(s.phase==='result'){press();return;}
   try{cv.setPointerCapture(e.pointerId);}catch{}
   const x=e.clientX-left0,y=e.clientY-top0;
-  ptr={id:e.pointerId,x0:e.clientX,t:performance.now(),dx:0,moved:0};
+  if(ptr&&e.pointerId!==ptr.id){taps.set(e.pointerId,{x0:e.clientX,x:e.clientX,t:performance.now(),moved:0});return;}
+  ptr={id:e.pointerId,x0:e.clientX,xs:e.clientX,t:performance.now(),dx:0,moved:0};
   scene.ring={x,y,t:0};
 });
 cv.addEventListener('pointermove',e=>{
+  const tp=taps.get(e.pointerId);
+  if(tp){tp.x=e.clientX;tp.moved=Math.max(tp.moved,Math.abs(e.clientX-tp.x0));return;}
   if(!ptr||e.pointerId!==ptr.id)return;
-  ptr.dx=e.clientX-ptr.x0;ptr.moved=Math.max(ptr.moved,Math.abs(ptr.dx));
+  ptr.moved=Math.max(ptr.moved,Math.abs(e.clientX-ptr.xs));
+  ptr.x0=T.followOrigin(ptr.x0,e.clientX);ptr.dx=e.clientX-ptr.x0;
 });
-function release(e){
+function release(e,cancelled){
+  const tp=taps.get(e.pointerId);
+  if(tp){taps.delete(e.pointerId);if(!cancelled&&T.isTap(performance.now()-tp.t,tp.moved))press();return;}
   if(!ptr||e.pointerId!==ptr.id)return;
   const quick=T.isTap(performance.now()-ptr.t,ptr.moved);
   ptr=null;
-  if(quick)press();
+  // another finger still down takes over the drag from where it is now
+  const next=[...taps].pop();
+  if(next){taps.delete(next[0]);ptr={id:next[0],x0:next[1].x,xs:next[1].x0,t:next[1].t,dx:0,moved:next[1].moved};}
+  if(quick&&!cancelled)press();
 }
-cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',release);
+cv.addEventListener('pointerup',e=>{audio();release(e,false);});cv.addEventListener('pointercancel',e=>release(e,true));
+// iOS Safari: without this a held finger opens the text loupe over the game and
+// the page can take the drag. Pointer events still arrive.
+for(const type of ['touchstart','touchmove','touchend','touchcancel'])cv.addEventListener(type,e=>{if(e.cancelable)e.preventDefault();},{passive:false});
+for(const type of ['contextmenu','selectstart','dragstart','gesturestart','gesturechange'])addEventListener(type,e=>e.preventDefault());
+addEventListener('blur',()=>{ptr=null;taps.clear();keyStick=0;});
 addEventListener('keydown',e=>{
   audio();
   if(e.code==='ArrowLeft'||e.code==='KeyA')keyStick=-1;
@@ -413,7 +431,8 @@ function towerDraw(u,z){
   g.save();g.translate(cx,feetY);g.scale(z,z);
   g.fillStyle='rgba(40,60,120,.16)';g.beginPath();g.ellipse(0,u*.02,u*.5,u*.09,0,0,7);g.fill();   // shadow on the snow
   cat(0,0,u*.95,s.phase==='walk'?s.time:0);
-  g.translate(0,-BASE*u);g.rotate(s.theta+Math.sign(s.theta||1)*fall*1.2);
+  const waitShake=s.startHold>0&&s.phase!=='result'&&!reduce?Math.sin(s.time*13)*.012:0;   // waiting for the first touch
+  g.translate(0,-BASE*u);g.rotate(s.theta+waitShake+Math.sign(s.theta||1)*fall*1.2);
   let y=-u*.06;const n=s.layers.length,bw=u*LAYER_W;
   const tg=g.createLinearGradient(0,-u*.06,0,u*.06);tg.addColorStop(0,'#dcae74');tg.addColorStop(.45,'#b98a58');tg.addColorStop(1,'#8a5f36');
   g.fillStyle=tg;rr(-bw*.655,-u*.06,bw*1.31,u*.12,u*.06);g.fill();          // tray
@@ -721,9 +740,11 @@ function title(u){
   outlined(T.TITLE,W/2,H*.3,u*.7,'#ffd45a','#4a2b18');
   g.restore();
 }
-// First 5 seconds, no words: a leaning 3-layer tower, left/right arrows and a
-// finger swiping for 1 s; then a "tap" finger over 포슬's target cell until
-// the first bread is stuck.
+// First seconds, no words: a leaning 3-layer tower that waits for the first
+// touch. The arrow on the leaning side pulses and a finger swipes toward it
+// (drag toward the lean to bring the tower back); the hint stays until the
+// first touch. Then a "tap" finger over 포슬's target cell until the first
+// bread is stuck.
 function hand(x,y,size,down){
   g.save();g.translate(x,y);if(down)g.rotate(Math.PI);
   g.fillStyle='#fff';g.strokeStyle='#4a2b18';g.lineWidth=Math.max(2,size*.07);
@@ -734,12 +755,15 @@ function hand(x,y,size,down){
 function tutorial(u){
   if(s.customer!==0||s.resumed||s.leg!==0||s.judgments.length||s.phase!=='catch')return null;
   const [tx,ty]=topAt,feetY=H*L.feet,midY=(ty+feetY-BASE*u*scene.zoom)/2;
-  if(s.time<1){
+  if(s.startHold>0||s.time<1){
     scene.tutorial='drag';
-    const a=reduce?1:Math.min(1,s.time/.15,(1-s.time)/.15),bw=u*LAYER_W*scene.zoom;
-    g.save();g.globalAlpha=a;g.fillStyle='#fff';g.strokeStyle='#4a2b18';g.lineWidth=3;
-    for(const d of [-1,1]){const ax=W/2+d*(bw*.5+u*.55);g.beginPath();g.moveTo(ax+d*u*.32,midY);g.lineTo(ax-d*u*.06,midY-u*.26);g.lineTo(ax-d*u*.06,midY+u*.26);g.closePath();g.fill();g.stroke();}
-    hand(W/2+Math.sin(s.time*Math.PI*2)*u*.9,feetY+u*.75,u*.9,false);
+    const a=reduce?1:Math.min(1,s.time/.15,s.startHold>0?1:(1-s.time)/.15),bw=u*LAYER_W*scene.zoom;
+    const lean=Math.sign(s.theta)||1,ph=reduce?.6:(s.time*1.1)%1,pulse=reduce?1:1+.18*Math.sin(s.time*10);
+    g.save();g.fillStyle='#fff';g.strokeStyle='#4a2b18';g.lineWidth=3;
+    for(const d of [-1,1]){const k=d===lean?pulse:.8,ax=W/2+d*(bw*.5+u*.55);g.globalAlpha=a*(d===lean?1:.3);
+      g.beginPath();g.moveTo(ax+d*u*.32*k,midY);g.lineTo(ax-d*u*.06,midY-u*.26*k);g.lineTo(ax-d*u*.06,midY+u*.26*k);g.closePath();g.fill();g.stroke();}
+    g.globalAlpha=a*Math.min(1,ph/.12,(1-ph)/.2);
+    hand(W/2+lean*ease(ph/.7)*u*1.1,feetY+u*.75,u*.9,false);   // swipes toward the lean
     g.restore();return 'drag';
   }
   if(T.ready(s)&&s.cells>=T.RULES.cellsSweep){
