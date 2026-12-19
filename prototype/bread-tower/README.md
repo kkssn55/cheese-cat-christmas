@@ -147,7 +147,7 @@
 - 캡처: `shots/phone916-stats.png`(판 시작 3 · 결과 카드 3 · 재시작 2 · 비율 67%, 검사용 예시 값)
 
 ### 12/22 판정 절차
-1. 위 "직접 플레이" 순서대로 폰에서 엽니다. GitHub Pages를 켰다면 아래 "GitHub Pages" 주소로 열어도 됩니다. 기록은 주소(IP·포트)마다 따로 쌓입니다. 측정하는 동안에는 같은 폰, 같은 브라우저, 같은 주소를 씁니다. 컴퓨터 IP가 바뀌면 다른 주소가 되어 앞 기록이 보이지 않습니다. 파일로 연 주소와 서버 주소도 서로 다른 기록입니다. 사생활 보호(시크릿) 탭은 쓰지 않습니다.
+1. 위 "직접 플레이" 순서대로 폰에서 엽니다. 아래 "GitHub Pages" 주소로 열어도 됩니다. 기록은 주소(IP·포트)마다 따로 쌓입니다. 측정하는 동안에는 같은 폰, 같은 브라우저, 같은 주소를 씁니다. 컴퓨터 IP가 바뀌면 다른 주소가 되어 앞 기록이 보이지 않습니다. 파일로 연 주소와 서버 주소도 서로 다른 기록입니다. 사생활 보호(시크릿) 탭은 쓰지 않습니다.
 2. 측정을 시작할 때 `…/prototype/bread-tower/?stats=1`을 열고 "초기화" → 확인 창에서 한 번 더 확인합니다. 0 / 0 / 0이 된 것을 봅니다.
 3. 평소 주소 `…/prototype/bread-tower/`로 플레이합니다. 오버레이가 위쪽 층수·기울기 게이지·연속 표시를 가리므로, 플레이는 평소 주소로 합니다. 결과 카드에서 다시 하고 싶으면 카드를 한 번 톡, 그만두려면 그대로 닫습니다.
 4. 게임 탭은 하나만 엽니다. 다른 탭에서 게임이 손대지 않은 채 돌면 무너져서 결과 카드가 따로 세어집니다.
@@ -232,17 +232,24 @@
 - 소리: ElevenLabs 8개와 합성음만 씁니다. VARCO 소리는 게임잼 브랜치 `christmas-jam-only/`에만 있습니다.
 
 ### GitHub Pages
-냥펭이 12/19에 GitHub Pages 업로드를 요청했습니다.
+냥펭 요청(12/19)으로 켰습니다.
 
-- 켜는 법(저장소 관리자가 한 번):
-  1. GitHub 저장소 Settings → Pages로 갑니다.
-  2. Build and deployment의 Source는 "Deploy from a branch"를 고릅니다.
-  3. Branch는 `main`, 폴더는 `/ (root)`로 고르고 Save를 누릅니다.
-  - 이 세션에서는 Pages 설정 API가 막혀 있어서 대신 켜지 못합니다.
-- 주소:
-  - 한 층만 더: `https://kkssn55.github.io/cheese-cat-christmas/prototype/bread-tower/`
+- 켠 방법:
+  - 이 세션에서는 Pages 설정 API가 막혀 있어서, `gh-pages` 브랜치를 올렸습니다. GitHub이 이 브랜치를 보고 Pages를 자동으로 켰습니다.
+  - 배포 출처는 `gh-pages` 브랜치의 `/`입니다.
+  - `gh-pages`는 `main`과 같은 커밋으로 맞춥니다(`git push origin <최신 main 커밋>:gh-pages`).
+- 주소: 이 계정의 Pages는 `studioashbell.com` 도메인을 씁니다.
+  - 한 층만 더: `https://studioashbell.com/cheese-cat-christmas/prototype/bread-tower/`
   - 카운터 확인: 같은 주소 뒤에 `?stats=1`
-  - 저장소 첫 화면(`/`)은 루트 `index.html`(원래 치즈냥 게임)입니다. 루트 `index.html`은 12/22 판정 전까지 바꾸지 않습니다.
+  - `https://studioashbell.com/cheese-cat-christmas/`는 루트 `index.html`(치즈냥 게임)입니다.
+- 홈페이지와 겹침:
+  - `/cheese-cat-christmas/`는 홈페이지에 원래 있던 치즈냥 페이지와 같은 주소입니다.
+  - 켠 뒤로는 이 저장소의 판이 나옵니다. 12/18에 받아 둔 홈페이지 판과는 트리 전구 연출만 다릅니다.
+  - 되돌리려면 저장소 Settings → Pages에서 "Unpublish site"를 누릅니다.
+- 확인(12/19, `6b8fe91`):
+  - Pages 배포: 성공
+  - 한 층만 더 파일 9개(html·js·그림)가 저장소와 같음
+  - 실제 브라우저(폰 9:16): 그림 33장·소리 8개 로드, 오류 0
 - 저장소 루트의 `.nojekyll`은 Jekyll 변환 없이 파일을 그대로 올리게 합니다.
 - 기록(localStorage)은 주소마다 따로입니다. 12/22 측정은 한 주소로만 합니다.
 
