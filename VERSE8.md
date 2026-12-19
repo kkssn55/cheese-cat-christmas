@@ -162,7 +162,7 @@ cd /tmp/hancheung-jam && bun run dev
 | 제목 「한 층만 더」 | `<title>`과 시작 화면 제목이 같음 |
 | 한 줄 소개 「화면 어디서나 좌우로 끌어 균형을 잡고, 톡 쳐서 빵을 꽂아요.」 | 캔버스 `aria-label`과 같은 문장 |
 | 드래그 데드존 ±5 px, 56 px에서 최대 | `INPUT.deadPx: 5`, `fullPx: 56` |
-| 짧게 톡: 200 ms·12 px 미만 | `INPUT.tapMs: 200`, `tapPx: 12` |
+| 짧게 톡: 200 ms·16 px 미만(12/20에 12 → 16) | `INPUT.tapMs: 200`, `tapPx: 16` |
 | 키보드 ←/→ 또는 A/D, Space 또는 Enter | `keydown` 처리와 같음 |
 
 ### 대표 캡처: 교체함
@@ -172,7 +172,7 @@ cd /tmp/hancheung-jam && bun run dev
 | 파일 | 장면 | 비고 |
 | --- | --- | --- |
 | `phone916-tutorial.png` | 20° 시작, 드래그 안내 화살표와 제목 | 교체 |
-| `phone916-lure.png` | 첫 손님 말풍선, 표적 3칸, 톡 안내 손가락 | 교체 |
+| `phone916-lure.png` | 첫 손님 말풍선, 표적 3칸, 톡 안내 손가락 | 교체. 12/20에 표적 3칸과 손가락을 빼서 지금 화면과 다름. 다시 찍어야 함 |
 | `phone916-play.png` | 7층, PERFECT ×1.3 | 교체. 전에는 6층이었음 |
 | `phone916-card.png` | 배달 성공 카드, 10층 2198점 | 교체 |
 | `phone916-card-collapse.png` | 무너짐 카드, 3층 | 새로 추가한 후보 |

@@ -20,12 +20,67 @@ canvas{display:block;height:100vh;height:100dvh;width:min(100vw,60vh);width:min(
 <div id="turn">세로 화면용이에요 · 폰을 세워 주세요</div>
 <canvas id="game" aria-label="한 층만 더. 화면 어디서나 좌우로 끌어 균형을 잡고, 톡 쳐서 빵을 꽂아요."></canvas>
 <script src="sounds.js"></script>
-<script src="tower.js?v=20261220"></script>
+<script src="tower.js?v=20261220b"></script>
 <script src="stats.js"></script>
 <script>
 'use strict';
 const T=BreadTower, DEG=T.DEG;
 const cv=document.getElementById('game'), g=cv.getContext('2d');
+// --- language (2026-12-20): Korean or English. ?lang=en or ?lang=ko picks one for
+// this visit; otherwise a Korean browser gets Korean and any other browser English.
+const QS=new URLSearchParams(location.search);
+const LANG=(()=>{const q=QS.get('lang');
+  if(q==='en'||q==='ko')return q;
+  return /^ko\b/i.test(typeof navigator!=='undefined'&&navigator.language||'')?'ko':'en';})();
+const EN=LANG==='en',TITLE=EN?T.TITLE_EN:T.TITLE;
+const cName=c=>EN?c.en.name:c.name,cRule=c=>EN?c.en.rule:c.rule,cBubble=c=>EN?c.en.bubble:c.bubble;
+const comboName=n=>{const c=T.COMBOS.find(c=>c.name===n);return EN&&c?c.en:n;};
+const pct=v=>Math.round(v*100);
+const TX=EN?{
+  turn:'Made for portrait · please hold your phone upright',
+  aria:'One More Layer. Drag left or right anywhere to balance, and tap to stick the bread when it is above the tower.',
+  lost:'Dropped!',combo:(n,b)=>`Combo! ${n} +${b}`,checkpoint:'70% checkpoint saved',save:b=>`Close call! +${b}`,arrive:'Tree house reached!',
+  layerUnit:' layers',best:n=>`Best ${n}`,seal:n=>String(n),height:n=>`${n} layers`,
+  score:n=>`${n} pts`,bonus:b=>`Bonus +${b}`,bonusIn:b=>` (bonus +${b})`,
+  stat1:r=>`Perfect ${r.perfects} · Good ${r.goods} · Miss ${r.misses} · best streak ${r.bestStreak}`,
+  stat2:r=>`${r.delivered?'Arrival':'Collapse'} tilt ${r.tilt}° · progress ${pct(r.progress)}%`+(r.fevers?` · fever ×${r.fevers}`:'')+(r.saves?` · close calls ${r.saves}`:''),
+  combos:'Combos ',ttl:r=>r.restartFrom==='day'?"That's all for today!":r.delivered?'Delivered!':'The tower fell',
+  tip:r=>`Tip +${r.tip} (patience ${pct(r.patience)}%) · `,newBest:'New best!',bestScore:n=>`Best ${n} pts`,
+  progress:'Progress',tilt:'Tilt',
+  ahead:(r,c,nc)=>r.restartFrom==='next'&&nc?`Next: ${cName(nc)} · ${cRule(nc)}`
+    :r.restartFrom==='day'?`All ${T.CUSTOMERS.length} customers served · tap to start from the first`
+    :r.restartFrom==='checkpoint'?`${cName(c)} · keeps your loaves, from leg ${Math.ceil(T.RULES.legs*T.RULES.resumeAt)+1}`
+    :`${cName(c)} · again from 3 layers`,
+  next:r=>'Tap · '+(r.restartFrom==='day'?'first customer':r.restartFrom==='next'?'next customer':r.restartFrom==='checkpoint'?'retry from 70%':'start over'),
+  coach:{drag:['Hold and drag toward the lean','to stand the tower upright'],come:['Nice! A customer is coming'],
+    tap:['Tap when the bread is right','above the tower'],walk:['Keep dragging left and right','to stay balanced while you walk'],
+    done:['Stack 7 loaves to reach the tree house','Lean past 32° and the tower falls']},
+}:{
+  turn:'세로 화면용이에요 · 폰을 세워 주세요',
+  aria:'한 층만 더. 화면 어디서나 좌우로 끌어 균형을 잡고, 톡 쳐서 빵을 꽂아요.',
+  lost:'떨어졌어요',combo:(n,b)=>`조합! ${n} +${b}`,checkpoint:'70% 지점 저장',save:b=>`아슬아슬! +${b}`,arrive:'트리 집 도착!',
+  layerUnit:'층',best:n=>`최고 ${n}층`,seal:n=>n+'층',height:n=>n+'층',
+  score:n=>n+'점',bonus:b=>`보너스 +${b}`,bonusIn:b=>` (보너스 +${b})`,
+  stat1:r=>`Perfect ${r.perfects} · Good ${r.goods} · Miss ${r.misses} · 최고 ${r.bestStreak}연속`,
+  stat2:r=>`${r.delivered?'도착':'무너진'} 기울기 ${r.tilt}° · 진행 ${pct(r.progress)}%`+(r.fevers?` · 피버 ${r.fevers}번`:'')+(r.saves?` · 아슬아슬 ${r.saves}번`:''),
+  combos:'조합 ',ttl:r=>r.restartFrom==='day'?'오늘 배달 끝!':r.delivered?'배달 성공!':'탑이 무너졌어요',
+  tip:r=>`팁 +${r.tip} (인내심 ${pct(r.patience)}%) · `,newBest:'최고 기록!',bestScore:n=>`최고 ${n}점`,
+  progress:'진행',tilt:'기울기',
+  ahead:(r,c,nc)=>r.restartFrom==='next'&&nc?`다음 손님: ${nc.name} · ${nc.rule}`
+    :r.restartFrom==='day'?`오늘 손님 ${T.CUSTOMERS.length}명 끝 · 1탭이면 첫 손님부터`
+    :r.restartFrom==='checkpoint'?`${c.name} 손님 · 쌓은 빵 그대로, 구간 ${Math.ceil(T.RULES.legs*T.RULES.resumeAt)+1}부터`
+    :`${c.name} 손님 · 빵 3층부터 다시`,
+  next:r=>'탭 · '+(r.restartFrom==='day'?'처음 손님부터':r.restartFrom==='next'?'다음 손님':r.restartFrom==='checkpoint'?'70% 지점부터 다시':'처음부터 다시'),
+  coach:{drag:['화면을 누른 채 기운 쪽으로 끌어','탑을 똑바로 세워 보세요'],come:['좋아요! 손님이 오고 있어요'],
+    tap:['빵이 탑 바로 위에 올 때','화면을 톡 치세요'],walk:['걷는 동안에도 좌우로 끌어','균형을 잡아요'],
+    done:['빵 7개를 쌓으면 트리 집에 도착해요','32° 넘게 기울면 탑이 무너져요']},
+};
+try{document.documentElement.lang=LANG;document.title=TITLE;cv.setAttribute('aria-label',TX.aria);document.getElementById('turn').textContent=TX.turn;}catch{}
+// --- tutorial (2026-12-20): the first play teaches drag → tap → walk in words.
+// It runs once (remembered in localStorage); ?tutorial=1 shows it again, ?tutorial=0 skips it.
+const TUT_KEY='hanCheungManDeo.tutorialDone';
+const wantTutorial=(()=>{const q=QS.get('tutorial');if(q==='1')return true;if(q==='0')return false;
+  try{return localStorage.getItem(TUT_KEY)!=='1';}catch{return true;}})();
 let W=0,H=0,dpr=1;
 let SAT=0,SAB=0,top0=0,left0=0;
 function size(){dpr=Math.min(devicePixelRatio||1,2);const r=cv.getBoundingClientRect();W=r.width;H=r.height;top0=r.top;left0=r.left;
@@ -33,14 +88,14 @@ function size(){dpr=Math.min(devicePixelRatio||1,2);const r=cv.getBoundingClient
   const cs=getComputedStyle(document.documentElement);SAT=parseFloat(cs.getPropertyValue('--sat'))||0;SAB=parseFloat(cs.getPropertyValue('--sab'))||0;}
 addEventListener('resize',size);size();
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let s=T.create({customer:0});
+let s=T.create({customer:0,tutorial:wantTutorial});
 let keyStick=0,popups=[],shake=0,ground=0,collapseAnim=0,flash=0;
 // Juice 1 · perfectPop: the stuck bread squashes and springs back, sparks burst.
 // Juice 2 · arrivalCascade: bulbs pop on one by one (0.08 s), then the score counts up.
 let sparks=[],squash=0,bulbPop=[],tally=0,comboPop=[];
 // scene clocks. Final delta: the customer intro ribbon is gone (it covered
 // the tilt gauge for 1.9 s); the approach silhouette and the bubble replace it.
-const scene={card:0,iris:0,arrive:0,bubble:0,bubbleText:'',bubbleSide:-1,warn:null,grace:0,ring:null,zoom:1,reachedAt:null,rects:{},particles:[]};
+const scene={card:0,iris:0,arrive:0,bubble:0,bubbleText:'',bubbleSide:-1,warn:null,grace:0,ring:null,zoom:1,reachedAt:null,rects:{},particles:[],coachDone:0};
 let wasOver=0,dangerTick=0;
 let best={score:0,isNew:false};
 const BEST_LAYERS='hanCheungManDeo.bestLayers';
@@ -164,8 +219,9 @@ stats.runStarted();   // the first run of this page (a reload is not a restart)
 // distance from the drag origin (dead zone 5 px, full at 56 px). The origin is
 // where the finger went down, and it follows the finger past 56 px
 // (T.followOrigin), so turning back answers at once. A 56 px ring shows at the
-// touch start for 0.3 s. A quick touch (under 200 ms, under 12 px: T.isTap)
-// sticks the bread. Any touch on the result card restarts.
+// touch start for 0.3 s. A quick touch (under 200 ms, under 16 px: T.isTap)
+// sticks the bread, and no touch moves the tower in its first 200 ms
+// (T.dragLive). Any touch on the result card restarts.
 // One finger drags (ptr). Any other finger only taps (taps), so the bread can be
 // stuck with the other thumb while the drag is kept.
 let ptr=null;const taps=new Map();
@@ -216,14 +272,18 @@ function press(){
   if(r&&r.restart){stats.restarted();stats.runStarted();popups=[];sparks=[];comboPop=[];collapseAnim=0;tally=0;scene.iris=.0001;scene.card=0;scene.reachedAt=null;scene.zoom=1;scene.bubble=0;scene.particles=[];setBgmRate(1);}
   handle();
 }
-function stickNow(){return ptr?T.stickFromDrag(ptr.dx):keyStick;}
+// 2026-12-20 (냥펭): a touch moves the tower only after it has been held longer
+// than 0.2 s (T.dragLive), so a short touch never changes the tilt.
+function dragOn(){return !!ptr&&T.dragLive(performance.now()-ptr.t,ptr.moved);}
+function stickNow(){return ptr?(dragOn()?T.stickFromDrag(ptr.dx):0):keyStick;}
 
 // --- events from the rules into effects ---
 function handle(){
   for(const ev of s.events){
     if(ev.type==='approach')scene.bubble=0;
     if(ev.type==='footstep')footstep(ev.index,ev.near);
-    if(ev.type==='lure'){scene.bubble=.0001;scene.bubbleText=ev.bubble;scene.bubbleSide=ev.side;lureNote(ev.note);}
+    if(ev.type==='lure'){scene.bubble=.0001;scene.bubbleText=cBubble(T.customer(s));scene.bubbleSide=ev.side;lureNote(ev.note);}
+    if(ev.type==='tutorial'){if(ev.step===0){scene.coachDone=.0001;try{localStorage.setItem(TUT_KEY,'1');}catch{}}if(ev.step!==1)ui('coach',880,.12,'sine',.4,1.25);}
     if(ev.type==='target'){scene.cellsAt=s.time;}
     if(ev.type==='warn'){scene.warn={type:ev.env,side:ev.side,t:0};warnSound(ev.env);
       if(ev.env==='gust')for(let i=0;i<26;i++)scene.particles.push({x:ev.side>0?W+Math.random()*W*.3:-Math.random()*W*.3,y:H*(.1+Math.random()*.6),v:(.6+Math.random()*.6)*W,leaf:i%3===0,t:0,ph:Math.random()*6});}
@@ -233,7 +293,7 @@ function handle(){
     if(ev.type==='feverEnd')setBgmRate(1);
     if(ev.type==='comboBreak')thud();
     if(ev.type==='judge'){
-      const sm=T.streakMult(s.streak),label=ev.lost?'떨어졌어요':ev.judge==='perfect'?(sm>1?'PERFECT ×'+sm.toFixed(1):'PERFECT'):ev.judge==='good'?'GOOD':'MISS';
+      const sm=T.streakMult(s.streak),label=ev.lost?TX.lost:ev.judge==='perfect'?(sm>1?'PERFECT ×'+sm.toFixed(1):'PERFECT'):ev.judge==='good'?'GOOD':'MISS';
       popups.push({text:label,kind:ev.judge,t:0});
       if(ev.judge==='perfect'){flash=.18;squash=.35;
         for(let i=0;i<18;i++){const a=Math.PI*2*i/18;sparks.push({vx:Math.cos(a)*(120+60*(i%3)),vy:Math.sin(a)*(120+60*(i%3))-80,t:0,c:i%2?'#ffd23c':'#fff6c2'});}}
@@ -242,13 +302,13 @@ function handle(){
     }
     if(ev.type==='bulb'){synth('bulb','ui',(t,o)=>[tone(t,o,523*Math.pow(2,ev.index/12),.09,'sine',.5)],.1);bulbPop[ev.index]=.0001;
       if(ev.index===T.RULES.bulbs-1)for(let i=0;i<26;i++){const a=Math.PI*2*i/26;sparks.push({vx:Math.cos(a)*220,vy:Math.sin(a)*220,t:0,star:true,c:i%2?'#ffd23c':'#fff'});}}
-    if(ev.type==='combo'){popups.push({text:'조합! '+ev.name+' +'+ev.bonus,kind:'combo',t:-.25});ui('combo',990,.2,'triangle',.5,1.33);}
+    if(ev.type==='combo'){popups.push({text:TX.combo(comboName(ev.name),ev.bonus),kind:'combo',t:-.25});ui('combo',990,.2,'triangle',.5,1.33);}
     if(ev.type==='collapse'){stats.resultShown();recordBest(ev.result);collapseAnim=.001;ui('collapse',120,.5,'sawtooth',.45,.4);flash=.12;}
     if(ev.type==='delivered'){stats.resultShown();recordBest(ev.result);ui('delivered',784,.4,'triangle',.5,1.5);tally=.0001;}
-    if(ev.type==='checkpoint'){popups.push({text:'70% 지점 저장',kind:'check',t:0});ui('checkpoint',740,.16,'sine',.45,1.2);}
+    if(ev.type==='checkpoint'){popups.push({text:TX.checkpoint,kind:'check',t:0});ui('checkpoint',740,.16,'sine',.45,1.2);}
     if(ev.type==='arrive')scene.arrive=.0001;
     if(ev.type==='impatient')ui('impatient',330,.12,'square',.25,.8);
-    if(ev.type==='save'){popups.push({text:'아슬아슬! +'+ev.bonus,kind:'save',t:0});ui('save',587,.16,'triangle',.5,1.5);}
+    if(ev.type==='save'){popups.push({text:TX.save(ev.bonus),kind:'save',t:0});ui('save',587,.16,'triangle',.5,1.5);}
   }
   s.events.length=0;
 }
@@ -301,8 +361,11 @@ function updateCamera(u,dt){
   scene.zoomTarget=target;
   scene.zoom+=(target-scene.zoom)*(reduce?1:1-Math.exp(-dt/.1));
 }
-// logic x (cells at −.2, 0, .2) → screen: the 3 cells span 60 % of the width
-const sx=x=>W/2+x*W;
+// logic x → screen for the bread that swings above the tower: 0 is straight
+// above the tower top, and one logic unit is SWING_W bread widths. A bread
+// more than about one bread width off the top (JUDGE.lost .42) misses the tower.
+const SWING_W=2.6;
+const swingAt=x=>topAt[0]+x*SWING_W*unit()*LAYER_W*scene.zoom;
 
 // low-poly bread sprites (assets/bread-<kind>.png, rendered from assets/models/*.glb).
 // Same box as before; until a sprite loads, the drawn bread below is used.
@@ -487,35 +550,28 @@ function bubble(fig,u){
   g.fillStyle='#4a2b18';g.textAlign='center';g.fillText(scene.bubbleText,bx+bw/2,by+bh*.66);
   g.restore();
 }
-// final delta 12 · 3 cells right above the tower top, 60 % of the width.
-// They appear left → right in 0.15 s; the target cell glows. The bread to
-// stick slides along the strip (the timing cursor); a tap drops it.
-function cellsStrip(u){
+// 2026-12-20 (냥펭): no target strip and no bar. Only the bread to stick
+// slides left and right, right above the tower top; a tap drops it. The spot
+// to hit is the tower top itself. Customers whose spot is off the top
+// (zigzag, moving) show a faint bread where it goes.
+function breadSwing(u){
   if(s.phase!=='catch'||!(s.cells>0)||s.hold>0||s.approach>0)return;
-  const age=s.cells,ch=Math.max(12,H*.03),bottom=topAt[1]-H*.006,ty=bottom;
-  const tc=T.targetCell(s);
-  scene.rects.cells=[sx(-.3),ty-ch,W*.6,ch];
-  T.CELLS.forEach((c,i)=>{
-    const show=reduce?1:ease((age-i*T.RULES.cellsSweep/3)/(T.RULES.cellsSweep/3));if(show<=0)return;
-    const x0=sx(c-T.CELL_W/2)+2,w=W*T.CELL_W-4;
-    g.save();g.globalAlpha=show;
-    g.fillStyle=i===tc?(s.fever>0?'#ffd23cdd':'#7ef0a8cc'):'#ffffff44';rr(x0,ty-ch,w,ch,ch*.35);g.fill();
-    g.strokeStyle=i===tc?'#fff':'#ffffff88';g.lineWidth=i===tc?2.5:1.5;rr(x0,ty-ch,w,ch,ch*.35);g.stroke();
-    g.restore();
-  });
-  if(age<T.RULES.cellsSweep)return;
-  // exact target and perfect window
-  const px=sx(T.targetX(s)),pw=T.perfectWindow(s)*W;
-  g.fillStyle='#ffffffee';rr(px-pw,ty-ch*.62,pw*2,ch*.24,ch*.12);g.fill();
-  // the bread cursor
-  const kind=T.nextKind(s),bw=W*.11,bh=ch*1.05,bxs=sx(T.swingX(s));
-  bread(kind,bxs,ty+bh*.1,bw,bh);
-  // lure timer: patience under the strip (tip follows it)
-  const pt=s.patience,low=pt<.3,pbw=W*.6,py=ty+3;
-  g.fillStyle='#0b123066';rr(sx(-.3),py,pbw,4,2);g.fill();
-  g.globalAlpha=low&&!reduce?.55+.45*Math.sin(s.time*14):1;g.fillStyle=pt>.6?'#7ef0a8':pt>.3?'#ffc44d':'#ff5a5a';rr(sx(-.3),py,Math.max(4,pbw*pt),4,2);g.fill();g.globalAlpha=1;
-  // first bread of the day: a wider window and a "톡!" cue in the target cell when it lines up
-  if(T.isFirstBread(s)&&Math.abs(T.swingX(s)-T.targetX(s))<=T.perfectWindow(s)){g.strokeStyle='#ffd23c';g.lineWidth=4;rr(sx(T.CELLS[tc]-T.CELL_W/2),ty-ch-3,W*T.CELL_W,ch+6,ch*.4);g.stroke();}
+  const z=scene.zoom,kind=T.nextKind(s),m=T.MATERIALS[kind];
+  const bw=u*LAYER_W*z,bh=u*LAYER_H*m.height*z,by=topAt[1]-u*.2*z;      // floats just above the top bread
+  const show=reduce?1:ease(s.cells/T.RULES.cellsSweep);
+  const tx=T.targetX(s),bx=swingAt(T.swingX(s));
+  scene.rects.swing=[swingAt(-.45)-bw/2,by-bh,swingAt(.45)-swingAt(-.45)+bw,bh];
+  if(tx!==0)bread(kind,swingAt(tx),by,bw,bh,.42*show);                  // where it goes, when that is not the tower top
+  bread(kind,bx,by,bw,bh,show);
+  // first bread of the day: a wider window, and the bread glows gold while it lines up
+  if(T.isFirstBread(s)&&Math.abs(T.swingX(s)-tx)<=T.perfectWindow(s)){g.strokeStyle='#ffd23c';g.lineWidth=4;rr(bx-bw*.56,by-bh*1.12,bw*1.12,bh*1.2,bh*.4);g.stroke();}
+}
+// lure timer: no bar. A customer kept waiting (patience under 30 %) shows a
+// blinking "!" over the head; the tip still follows the patience.
+function impatientMark(fig,u){
+  if(!fig||s.phase!=='catch'||!s.impatient)return;
+  g.save();g.globalAlpha=reduce?1:.55+.45*Math.sin(s.time*14);
+  outlined('!',fig.x,fig.headY-u*.08,u*.5,'#ff5a5a','#fff');g.restore();
 }
 // warnings (final delta 1/2/3)
 function envFx(u,dt){
@@ -556,9 +612,9 @@ function hud(u){
   const n=s.layers.length,big=u*.56;
   outlined(String(n),pad+2,top+big*.85,big,'#fff','#111',900,'left');
   g.font=`900 ${Math.round(big)}px system-ui`;const nw=g.measureText(String(n)).width;
-  outlined('층',pad+6+nw,top+big*.85,big*.42,'#fff','#111',900,'left');
+  outlined(TX.layerUnit,pad+6+nw,top+big*.85,big*.42,'#fff','#111',900,'left');
   g.font=`700 ${Math.round(u*.2)}px system-ui`;g.textAlign='left';g.fillStyle='#c9cfdc';
-  g.fillText('최고 '+Math.max(bestLayers,s.best)+'층',pad+2,top+big*.85+u*.26);
+  g.fillText(TX.best(Math.max(bestLayers,s.best)),pad+2,top+big*.85+u*.26);
   scene.rects.hudLeft=[pad,top,nw+big*.6,big*.85+u*.32];
   const r=u*.13,gap=u*.08,n5=T.RULES.feverAfter,lit=s.fever>0?n5:s.streak%n5;
   const x0=W-pad-r-(n5-1)*(r*2+gap),cy=top+r+4;
@@ -618,13 +674,9 @@ function cardFramed(){
   const r=s.result,key=!r.delivered?'U06':best.isNew?'U04':'U03',F=CARD_FR[key],im=img('ui/'+key);if(!im)return false;
   const k=reduce?1:ease(scene.card/.38);
   const c=T.customer(s),nc=T.CUSTOMERS[s.customer+1];
-  const ahead=r.restartFrom==='next'&&nc?`다음 손님: ${nc.name} · ${nc.rule}`
-    :r.restartFrom==='day'?`오늘 손님 ${T.CUSTOMERS.length}명 끝 · 1탭이면 첫 손님부터`
-    :r.restartFrom==='checkpoint'?`${c.name} 손님 · 쌓은 빵 그대로, 구간 ${Math.ceil(T.RULES.legs*T.RULES.resumeAt)+1}부터`
-    :`${c.name} 손님 · 빵 3층부터 다시`;
-  const lines=[`Perfect ${r.perfects} · Good ${r.goods} · Miss ${r.misses} · 최고 ${r.bestStreak}연속`,
-    `${r.delivered?'도착':'무너진'} 기울기 ${r.tilt}° · 진행 ${Math.round(r.progress*100)}%`+(r.fevers?` · 피버 ${r.fevers}번`:'')+(r.saves?` · 아슬아슬 ${r.saves}번`:'')];
-  if(r.combos.length)lines.push('조합 '+r.combos.join(' · '));
+  const ahead=TX.ahead(r,c,nc);
+  const lines=[TX.stat1(r),TX.stat2(r)];
+  if(r.combos.length)lines.push(TX.combos+r.combos.map(comboName).join(' · '));
   lines.push(ahead);
   const b=lines.length*.056+.03,cw=Math.min(W*.95,420,H*.95/(1.25+b)),fh=cw*1.25,bh=cw*b,ch=fh+bh;
   const x=(W-cw)/2,y=H*.5-ch/2+(1-k)*H*.6;
@@ -636,35 +688,35 @@ function cardFramed(){
   g.drawImage(im,0,sy,iw,ih-sy,x,y+fh*sy/ih+bh,cw,fh*(ih-sy)/ih);
   g.textAlign='center';g.textBaseline='middle';
   // title in the banner, layer count in the seal
-  const ttl=r.restartFrom==='day'?'오늘 배달 끝!':r.delivered?'배달 성공!':'탑이 무너졌어요';
+  const ttl=TX.ttl(r);
   g.fillStyle='#4a2b18';fitFont(ttl,900,cw*.066,cw*F.title[2]);g.fillText(ttl,X(F.title[0]),Y(F.title[1]));
   const n=r.height||s.layers.length,shownN=reduce?n:Math.min(n,Math.floor(scene.card/.07));
   g.fillStyle=r.delivered?'#2f7a55':'#d8312b';g.font=`900 ${Math.round(cw*F.seal[2]*.62)}px system-ui`;
-  g.fillText(shownN+'층',X(F.seal[0]),Y(F.seal[1]));
+  g.fillText(TX.seal(shownN),X(F.seal[0]),Y(F.seal[1]));
   // plate: score, the stack rebuilt layer by layer (0.07 s each), then tip and best
   const [p0,q0,p1,q1]=F.plate,pw=(p1-p0)*cw,PY=t=>Y(q0+(q1-q0)*t);
   const shown=r.delivered&&tally>0&&!reduce?Math.round(r.score*Math.min(1,tally/.8)):r.score;
-  g.fillStyle='#4a2b18';g.font=`900 ${Math.round(cw*.062)}px system-ui`;g.fillText(shown+'점',W/2,PY(.27));
-  if(r.bonus){g.font=`800 ${Math.round(cw*.032)}px system-ui`;g.fillStyle='#c9862a';g.fillText(`보너스 +${r.bonus}`,W/2,PY(.41));}
+  g.fillStyle='#4a2b18';g.font=`900 ${Math.round(cw*.062)}px system-ui`;g.fillText(TX.score(shown),W/2,PY(.27));
+  if(r.bonus){g.font=`800 ${Math.round(cw*.032)}px system-ui`;g.fillStyle='#c9862a';g.fillText(TX.bonus(r.bonus),W/2,PY(.41));}
   const bw=Math.min(cw*.075,pw*.72/Math.max(1,n)),bx0=W/2-bw*1.05*n/2;
   for(let i=0;i<shownN;i++){const kind=s.layers[i]?.kind||'milk',pop=reduce?1:1+.4*Math.max(0,1-(scene.card-i*.07)/.15);
     bread(kind,bx0+i*bw*1.05+bw/2,PY(.66),bw*.95*pop,cw*.05*pop);}
-  if(shownN>=n){const tb=(r.delivered?`팁 +${r.tip} (인내심 ${Math.round(r.patience*100)}%) · `:'')+(best.isNew?'최고 기록!':`최고 ${best.score}점`);
+  if(shownN>=n){const tb=(r.delivered?TX.tip(r):'')+(best.isNew?TX.newBest:TX.bestScore(best.score));
     fitFont(tb,700,cw*.031,pw*.8);g.fillStyle=best.isNew?'#d8312b':'#7a5a44';g.fillText(tb,W/2,PY(.81));}
   // rulers in the fields: progress (legs + 70 %) and tilt
   const tk=T.resultTicks(r);
-  [['진행',tk.legs,tk.progress,tk.resume,r.delivered?'#2f7a55':'#e0a020',''],['기울기',tk.tilt,tk.tiltValue,null,tk.tiltValue>=.75?'#d8312b':'#e0a020','°']].forEach(([label,ticks,v,mark,col,unit],i)=>{
+  [[TX.progress,tk.legs,tk.progress,tk.resume,r.delivered?'#2f7a55':'#e0a020',''],[TX.tilt,tk.tilt,tk.tiltValue,null,tk.tiltValue>=.75?'#d8312b':'#e0a020','°']].forEach(([label,ticks,v,mark,col,unit],i)=>{
     const [a0,b0,a1,b1]=F.rulers[i],fy=(Y(b0)+Y(b1))/2,ru=Math.min(cw*.13,(Y(b1)-Y(b0))*1.15);
-    g.textAlign='left';g.textBaseline='middle';g.fillStyle='#7a5a44';g.font=`800 ${Math.round(cw*.032)}px system-ui`;g.fillText(label,X(a0)+cw*.04,fy);
+    g.textAlign='left';g.textBaseline='middle';g.fillStyle='#7a5a44';fitFont(label,800,cw*.032,cw*.12);g.fillText(label,X(a0)+cw*.04,fy);
     g.textBaseline='alphabetic';ruler(X(a0)+cw*.17,fy-ru*.16,X(a1)-X(a0)-cw*.22,ru,ticks,v,mark,col,unit);});
   // the stretched band: stats and what the tap does next
   g.textAlign='center';g.textBaseline='middle';
   lines.forEach((t,i)=>{const last=i===lines.length-1;g.fillStyle=last?'#4a2b18':'#7a5a44';fitFont(t,last?800:600,cw*.033,cw*.86);
     g.fillText(t,W/2,y+F.band*fh+cw*(.03+.056*i+.028));});
-  const next=r.restartFrom==='day'?'처음 손님부터':r.restartFrom==='next'?'다음 손님':r.restartFrom==='checkpoint'?'70% 지점부터 다시':'처음부터 다시';
+  const next=TX.next(r);
   const [c0,d0,c1,d1]=F.btn;g.fillStyle=r.delivered?'#2f7a55':'#d8312b';rr(X(c0),Y(d0),X(c1)-X(c0),Y(d1)-Y(d0),(Y(d1)-Y(d0))/2);g.fill();
   g.lineWidth=2;g.strokeStyle='#ffffffaa';g.stroke();
-  g.fillStyle='#fff';g.font=`800 ${Math.round(cw*.045)}px system-ui`;g.fillText('탭 · '+next,W/2,(Y(d0)+Y(d1))/2);
+  g.fillStyle='#fff';fitFont(next,800,cw*.045,(X(c1)-X(c0))*.86);g.fillText(next,W/2,(Y(d0)+Y(d1))/2);
   g.textBaseline='alphabetic';
   return true;
 }
@@ -679,40 +731,37 @@ function cardPlain(u){
   g.fillStyle=`rgba(0,0,0,${.53*k})`;g.fillRect(0,0,W,H);
   g.fillStyle='#fff8ec';rr(x,y,w,h,22);g.fill();g.lineWidth=6;g.strokeStyle=r.delivered?'#2f7a55':'#d8312b';g.stroke();
   g.textAlign='center';g.fillStyle='#4a2b18';
-  g.font=`900 ${Math.round(u*.46)}px system-ui`;g.fillText(r.restartFrom==='day'?'오늘 배달 끝!':r.delivered?'배달 성공!':'탑이 무너졌어요',W/2,y+u*.8);
+  g.font=`900 ${Math.round(u*.46)}px system-ui`;g.fillText(TX.ttl(r),W/2,y+u*.8);
   const shown=r.delivered&&tally>0&&!reduce?Math.round(r.score*Math.min(1,tally/.8)):r.score;
-  g.font=`800 ${Math.round(u*.36)}px system-ui`;g.fillText(shown+'점'+(r.bonus?` (보너스 +${r.bonus})`:''),W/2,y+u*1.45);
+  g.font=`800 ${Math.round(u*.36)}px system-ui`;g.fillText(TX.score(shown)+(r.bonus?TX.bonusIn(r.bonus):''),W/2,y+u*1.45);
   g.font=`500 ${Math.round(u*.24)}px system-ui`;g.fillStyle='#7a5a44';
-  g.fillText(`Perfect ${r.perfects} · Good ${r.goods} · Miss ${r.misses} · 최고 ${r.bestStreak}연속`,W/2,y+u*2.0);
-  g.fillText(`${r.delivered?'도착':'무너진'} 기울기 ${r.tilt}° · 진행 ${Math.round(r.progress*100)}%`+(r.fevers?` · 피버 ${r.fevers}번`:'')+(r.saves?` · 아슬아슬 ${r.saves}번`:''),W/2,y+u*2.4);
-  if(r.combos.length)g.fillText('조합 '+r.combos.join(' · '),W/2,y+u*2.8);
+  g.fillText(TX.stat1(r),W/2,y+u*2.0);
+  g.fillText(TX.stat2(r),W/2,y+u*2.4);
+  if(r.combos.length)g.fillText(TX.combos+r.combos.map(comboName).join(' · '),W/2,y+u*2.8);
   // growth: the stack rebuilds layer by layer (0.07 s each), then height, tip and best
   const n=r.height||s.layers.length,shownN=reduce?n:Math.min(n,Math.floor(scene.card/.07));
   const iw=Math.min(u*.42,w*.6/Math.max(1,n)),ix=x+w*.1,iy=y+u*3.45;
   for(let i=0;i<shownN;i++){const kind=s.layers[i]?.kind||'milk',pop=reduce?1:1+.4*Math.max(0,1-(scene.card-i*.07)/.15);
     bread(kind,ix+i*iw*1.05+iw/2,iy,iw*.95*pop,u*.26*pop);}
   g.textAlign='right';g.fillStyle='#4a2b18';g.font=`900 ${Math.round(u*.3)}px system-ui`;
-  g.fillText(shownN+'층',x+w*.9,iy-u*.02);
+  g.fillText(TX.height(shownN),x+w*.9,iy-u*.02);
   g.font=`700 ${Math.round(u*.19)}px system-ui`;g.fillStyle=best.isNew?'#d8312b':'#7a5a44';
-  const tipTxt=r.delivered?`팁 +${r.tip} (인내심 ${Math.round(r.patience*100)}%) · `:'';
-  const bestTxt=best.isNew?'최고 기록!':`최고 ${best.score}점`;
+  const tipTxt=r.delivered?TX.tip(r):'';
+  const bestTxt=best.isNew?TX.newBest:TX.bestScore(best.score);
   if(shownN>=n){g.textAlign='center';g.fillText(tipTxt+bestTxt,W/2,iy+u*.42);}
   const yo=u*.85;
   const tk=T.resultTicks(r),rx=x+w*.1,rw=w*.8;
   g.textAlign='left';g.fillStyle='#7a5a44';g.font=`700 ${Math.round(u*.18)}px system-ui`;
-  g.fillText('진행',rx,y+yo+u*3.3);g.fillText('기울기',rx,y+yo+u*4.4);
+  g.fillText(TX.progress,rx,y+yo+u*3.3);g.fillText(TX.tilt,rx,y+yo+u*4.4);
   ruler(rx,y+yo+u*3.55,rw,u,tk.legs,tk.progress,tk.resume,r.delivered?'#2f7a55':'#e0a020','');
   ruler(rx,y+yo+u*4.65,rw,u,tk.tilt,tk.tiltValue,null,tk.tiltValue>=.75?'#d8312b':'#e0a020','°');
   g.textAlign='center';
   const c=T.customer(s),nc=T.CUSTOMERS[s.customer+1];
-  const ahead=r.restartFrom==='next'&&nc?`다음 손님: ${nc.name} · ${nc.rule}`
-    :r.restartFrom==='day'?`오늘 손님 ${T.CUSTOMERS.length}명 끝 · 1탭이면 첫 손님부터`
-    :r.restartFrom==='checkpoint'?`${c.name} 손님 · 쌓은 빵 그대로, 구간 ${Math.ceil(T.RULES.legs*T.RULES.resumeAt)+1}부터`
-    :`${c.name} 손님 · 빵 3층부터 다시`;
-  g.fillStyle='#4a2b18';g.font=`700 ${Math.round(u*.21)}px system-ui`;g.fillText(ahead,W/2,y+yo+u*5.55);
-  const next=r.restartFrom==='day'?'처음 손님부터':r.restartFrom==='next'?'다음 손님':r.restartFrom==='checkpoint'?'70% 지점부터 다시':'처음부터 다시';
+  const ahead=TX.ahead(r,c,nc);
+  g.fillStyle='#4a2b18';fitFont(ahead,700,u*.21,w*.9);g.fillText(ahead,W/2,y+yo+u*5.55);
+  const next=TX.next(r);
   g.fillStyle=r.delivered?'#2f7a55':'#d8312b';rr(x+w*.12,y+h-u*1.35,w*.76,u*.8,u*.4);g.fill();
-  g.fillStyle='#fff';g.font=`800 ${Math.round(u*.3)}px system-ui`;g.fillText('탭 · '+next,W/2,y+h-u*.85);
+  g.fillStyle='#fff';fitFont(next,800,u*.3,w*.7);g.fillText(next,W/2,y+h-u*.85);
 }
 function danger(){
   const lim=T.RULES.collapseAngle,k=(Math.abs(s.theta)/lim-.65)/.35;
@@ -729,22 +778,22 @@ function iris(){
 }
 function arriveBanner(u){
   const t=scene.arrive;if(!t||s.phase!=='arrive')return;
-  const k=ease(t/.3);g.save();g.globalAlpha=k;outlined('트리 집 도착!',W/2,H*.3-(1-k)*u,u*.5,'#fff','#2f7a55');g.restore();
+  const k=ease(t/.3);g.save();g.globalAlpha=k;outlined(TX.arrive,W/2,H*.3-(1-k)*u,u*(EN?.42:.5),'#fff','#2f7a55');g.restore();
 }
 function title(u){
   const a=s.customer===0&&s.leg===0&&!s.resumed?Math.max(0,1-Math.max(0,s.time-1.2)/.4):0;
   g.textAlign='right';g.font=`800 ${Math.round(u*.18)}px system-ui`;g.fillStyle='#4a2b1866';
-  g.fillText(T.TITLE,W-12,H-10-SAB);
+  g.fillText(TITLE,W-12,H-10-SAB);
   if(!a)return;
   g.save();g.globalAlpha=a;
-  outlined(T.TITLE,W/2,H*.3,u*.7,'#ffd45a','#4a2b18');
+  outlined(TITLE,W/2,H*.3,u*(EN?.56:.7),'#ffd45a','#4a2b18');
   g.restore();
 }
 // First seconds, no words: a leaning 3-layer tower that waits for the first
 // touch. The arrow on the leaning side pulses and a finger swipes toward it
 // (drag toward the lean to bring the tower back); the hint stays until the
-// first touch. Then a "tap" finger over 포슬's target cell until the first
-// bread is stuck.
+// first touch. (The "tap" finger over the target cell went away with the
+// target strip, 2026-12-20; the first play's coach says it in words.)
 function hand(x,y,size,down){
   g.save();g.translate(x,y);if(down)g.rotate(Math.PI);
   g.fillStyle='#fff';g.strokeStyle='#4a2b18';g.lineWidth=Math.max(2,size*.07);
@@ -755,9 +804,9 @@ function hand(x,y,size,down){
 function tutorial(u){
   if(s.customer!==0||s.resumed||s.leg!==0||s.judgments.length||s.phase!=='catch')return null;
   const [tx,ty]=topAt,feetY=H*L.feet,midY=(ty+feetY-BASE*u*scene.zoom)/2;
-  if(s.startHold>0||s.time<1){
+  if(s.tutorial===1||s.startHold>0||s.time<1){
     scene.tutorial='drag';
-    const a=reduce?1:Math.min(1,s.time/.15,s.startHold>0?1:(1-s.time)/.15),bw=u*LAYER_W*scene.zoom;
+    const a=reduce?1:Math.min(1,s.time/.15,s.tutorial===1||s.startHold>0?1:(1-s.time)/.15),bw=u*LAYER_W*scene.zoom;
     const lean=Math.sign(s.theta)||1,ph=reduce?.6:(s.time*1.1)%1,pulse=reduce?1:1+.18*Math.sin(s.time*10);
     g.save();g.fillStyle='#fff';g.strokeStyle='#4a2b18';g.lineWidth=3;
     for(const d of [-1,1]){const k=d===lean?pulse:.8,ax=W/2+d*(bw*.5+u*.55);g.globalAlpha=a*(d===lean?1:.3);
@@ -766,14 +815,27 @@ function tutorial(u){
     hand(W/2+lean*ease(ph/.7)*u*1.1,feetY+u*.75,u*.9,false);   // swipes toward the lean
     g.restore();return 'drag';
   }
-  if(T.ready(s)&&s.cells>=T.RULES.cellsSweep){
-    scene.tutorial='tap';
-    const cx=sx(T.CELLS[T.targetCell(s)]),cy=scene.rects.cells?scene.rects.cells[1]:ty-H*.04;
-    const k=reduce?0:(s.time*2)%1;
-    g.save();g.strokeStyle=`rgba(255,255,255,${1-k})`;g.lineWidth=3;g.beginPath();g.arc(cx,cy,u*(.15+.35*k),0,7);g.stroke();
-    hand(cx,cy-u*.8*.62-u*.06-(reduce?0:Math.abs(Math.sin(s.time*Math.PI*2))*u*.18),u*.8,true);g.restore();return 'tap';
-  }
   return null;
+}
+
+// Tutorial coach (first play): one or two lines of words in the empty bottom
+// band, for the step the rules are on (T: s.tutorial 1 drag · 2 tap · 3 walk),
+// and a closing line for 4 s once it is done.
+function coach(u){
+  let lines=null,a=1;
+  if(s.phase==='result')return;
+  if(s.tutorial===1)lines=TX.coach.drag;
+  else if(s.tutorial===2)lines=T.ready(s)&&s.cells>=T.RULES.cellsSweep?TX.coach.tap:TX.coach.come;
+  else if(s.tutorial===3)lines=TX.coach.walk;
+  else if(scene.coachDone>0&&scene.coachDone<4){lines=TX.coach.done;a=Math.min(1,(4-scene.coachDone)/.4);}
+  if(!lines)return;
+  const fs=u*.27,lh=fs*1.32,ph=lh*lines.length+fs*.9,pw=Math.min(W*.94,u*6.2),px=(W-pw)/2,py=H-SAB-u*.34-ph;
+  g.save();g.globalAlpha=a;
+  g.fillStyle='rgba(11,18,48,.82)';rr(px,py,pw,ph,fs*.7);g.fill();g.lineWidth=2;g.strokeStyle='#ffd45a';g.stroke();
+  g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';
+  lines.forEach((t,i)=>{fitFont(t,800,fs,pw-fs*1.2);g.fillText(t,W/2,py+fs*.45+lh*(i+.5));});
+  g.textBaseline='alphabetic';g.restore();
+  scene.rects.coach=[px,py,pw,ph];
 }
 
 // first load (e.g. GitHub Pages): wait at most 3 s for the sprites, so the drawn
@@ -787,7 +849,7 @@ function loadingFrame(now){
   const p=spritesLoaded();
   if(p>=1||now-loadT0>3000){loading=false;last=now;return false;}
   const u=unit();snowBack();
-  outlined(T.TITLE,W/2,H*.3,u*.7,'#ffd45a','#4a2b18');
+  outlined(TITLE,W/2,H*.3,u*(EN?.56:.7),'#ffd45a','#4a2b18');
   const bw=W*.36,bx=(W-bw)/2,by=H*.3+u*.5;
   g.fillStyle='#0b123066';rr(bx,by,bw,5,2.5);g.fill();g.fillStyle='#ffd45a';rr(bx,by,Math.max(5,bw*p),5,2.5);g.fill();
   return true;
@@ -799,13 +861,13 @@ function frame(now){
   const u=unit(),uc=Math.min(W/7.5,H/11);
   scene.rects={};
   const stick=stickNow();
-  T.step(s,dt,stick,!!ptr||keyStick!==0);
+  T.step(s,dt,stick,dragOn()||keyStick!==0);
   handle();
   if(s.phase==='walk')ground+=dt*.5;
   if(collapseAnim>0)collapseAnim+=dt;
   shake=Math.max(0,shake-dt);flash=Math.max(0,flash-dt);squash=Math.max(0,squash-dt);
   bulbPop=bulbPop.map(v=>v?v+dt:v);comboPop=comboPop.map(v=>v?v+dt:v);if(tally>0)tally+=dt;
-  for(const k of ['iris','arrive','bubble','grace'])if(scene[k])scene[k]+=dt;
+  for(const k of ['iris','arrive','bubble','grace','coachDone'])if(scene[k])scene[k]+=dt;
   if(s.phase==='result')scene.card+=dt;else scene.card=0;
   if(s.over>0&&!wasOver)ui('heartbeat',62,.22,'sine',.8,.7);
   wasOver=s.over;
@@ -817,7 +879,7 @@ function frame(now){
   const fig=customerFigure(u);
   towerDraw(u,scene.zoom);
   envFx(u,dt);
-  cellsStrip(u);
+  breadSwing(u);
   for(const p of sparks){p.t+=dt;if(!p.ox){const [ox,oy]=p.star?starAt:topAt;p.ox=ox;p.oy=oy;}
     const x=p.ox+p.vx*p.t,y=p.oy+p.vy*p.t+300*p.t*p.t;g.globalAlpha=Math.max(0,1-p.t/.7);g.fillStyle=p.c;g.beginPath();g.arc(x,y,reduce?2:3.5,0,7);g.fill();g.globalAlpha=1;}
   sparks=sparks.filter(p=>p.t<.7);
@@ -829,8 +891,8 @@ function frame(now){
     const col=p.kind==='combo'?'#ffb3d1':p.kind==='perfect'?'#ffd23c':p.kind==='good'?'#7ef0a8':p.kind==='fever'?'#ff8a3c':p.kind==='check'?'#bfe3ff':p.kind==='save'?'#ffb15c':'#ff8a8a';
     outlined(p.text,W/2,H*.4-p.t*u*.5-p.slot*u*.66,u*(p.kind==='fever'?.6:.42),col,'#4a2b18');g.globalAlpha=1;}
   popups=popups.filter(p=>p.t<.9);
-  bubble(fig,u);
-  scene.tutorial=null;tutorial(u);
+  bubble(fig,u);impatientMark(fig,u);
+  scene.tutorial=null;tutorial(u);coach(u);
   danger();hud(u);gauge(u);arriveBanner(u);title(u);
   ring(dt);
   if(s.phase==='result')card(uc);

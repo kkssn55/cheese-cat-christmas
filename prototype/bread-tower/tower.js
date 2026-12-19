@@ -15,6 +15,12 @@
   const RULES = {
     startTilt: 12 * DEG,         // EASED: the tower starts leaning 12° (was 20°: one second from falling)
     startHold: 2.5,              // EASED: the tower waits for the first touch, at most this long
+    // Tutorial (first play only, create({tutorial: true})): 1 drag the tower upright,
+    // 2 tap the first bread, 3 balance through the first walk, then 0 (done).
+    // While it runs the tower cannot fall, the customer waits for step 1, and
+    // the lure timer (patience, auto-drop) does not run.
+    tutorialUpright: 5 * DEG,    // step 1 is done once the tower is within 5° of upright
+    tutorialSafe: 20 * DEG,      // after the first walk the tutorial ends once the tower is within 20°
     startLayers: 3,
     legs: 7,                     // breads to stick per customer
     walkSeconds: 2,              // after each catch, 2 s of walking
@@ -50,7 +56,7 @@
   // EASED drag: dead zone ±5 px, full input from 56 px (was ±8 px, 96 px), and
   // the drag origin follows the finger past 56 px (followOrigin), so turning
   // back answers at once.
-  const INPUT = {uMax: 4.4, deadPx: 5, fullPx: 56, smooth: .06, release: .12, tapMs: 200, tapPx: 12};
+  const INPUT = {uMax: 4.4, deadPx: 5, fullPx: 56, smooth: .06, release: .12, tapMs: 200, tapPx: 16};
   // k table by layer count n (confirmed, 커밋 큐 C · unchanged):
   //   k:     n 1~5  2.2 + 0.2·(n−1)   (2.2 → 3.0)
   //          n 6~9  3.35 + 0.35·(n−6) (3.35 → 4.4)
@@ -80,15 +86,19 @@
   const followOrigin = (x0, x) => x - x0 > INPUT.fullPx ? x - INPUT.fullPx : x0 - x > INPUT.fullPx ? x + INPUT.fullPx : x0;
   // Inside the 200 ms / 12 px boundary is a tap; on or past it is a drag.
   const isTap = (ms, px) => ms < INPUT.tapMs && Math.abs(px) < INPUT.tapPx;
+  // 2026-12-20 (냥펭): a short touch must not change the tilt. A touch starts
+  // to move the tower only after it has been held longer than tapMs (0.2 s),
+  // however far the finger slid in that time.
+  const dragLive = (ms, px) => ms > INPUT.tapMs;
   // Five bread materials. mass/slip: kick of an off-centre landing; damp:
   // scales c; height: layer height on screen; stick: how much of the landing
   // offset the bread keeps.
   const MATERIALS = {
-    milk:   {name: '우유빵', mass: 1.0, height: .9, damp: 1.0, slip: 1.0, wobble: .2, stick: 1.0, color: '#fff3dc', crust: '#e9b872'},
-    cheese: {name: '치즈빵', mass: 1.6, height: .7, damp: 1.2, slip: .7, wobble: .1, stick: 1.0, color: '#ffd45a', crust: '#e0a020'},
-    berry:  {name: '딸기빵', mass: .8, height: 1.0, damp: .7, slip: 1.1, wobble: .6, stick: 1.0, color: '#ffc2cf', crust: '#e2587a'},
-    honey:  {name: '꿀빵', mass: 1.1, height: .8, damp: 1.6, slip: .5, wobble: .15, stick: .6, color: '#ffcf7a', crust: '#c9862a'},
-    apple:  {name: '사과빵', mass: 1.2, height: 1.1, damp: .9, slip: 1.5, wobble: .35, stick: 1.0, color: '#ffe0b0', crust: '#c94a3a'},
+    milk:   {name: '우유빵', en: 'Milk Bread', mass: 1.0, height: .9, damp: 1.0, slip: 1.0, wobble: .2, stick: 1.0, color: '#fff3dc', crust: '#e9b872'},
+    cheese: {name: '치즈빵', en: 'Cheese Bun', mass: 1.6, height: .7, damp: 1.2, slip: .7, wobble: .1, stick: 1.0, color: '#ffd45a', crust: '#e0a020'},
+    berry:  {name: '딸기빵', en: 'Berry Bun', mass: .8, height: 1.0, damp: .7, slip: 1.1, wobble: .6, stick: 1.0, color: '#ffc2cf', crust: '#e2587a'},
+    honey:  {name: '꿀빵', en: 'Honey Cake', mass: 1.1, height: .8, damp: 1.6, slip: .5, wobble: .15, stick: .6, color: '#ffcf7a', crust: '#c9862a'},
+    apple:  {name: '사과빵', en: 'Apple Pie', mass: 1.2, height: 1.1, damp: .9, slip: 1.5, wobble: .35, stick: 1.0, color: '#ffe0b0', crust: '#c94a3a'},
   };
   // Final delta 12 · the target is 3 cells right above the tower top.
   const CELLS = [-.2, 0, .2], CELL_W = .2;
@@ -96,16 +106,22 @@
   // existing rule types (no new rules); side: the edge they come from.
   const CUSTOMERS = [
     {name: '포슬', rule: '가운데 표적', side: -1, bubble: '따끈한 빵 7개 부탁해요!', note: 'bell',
+      en: {name: 'Posul', rule: 'center target', bubble: '7 warm loaves, please!'},
       order: ['milk', 'milk', 'berry', 'milk', 'cheese', 'milk', 'honey'], target: () => 0, perfect: .06},
     {name: '카카오', rule: '지그재그 표적', side: 1, bubble: '왼쪽 오른쪽 번갈아요!', note: 'dingdong',
+      en: {name: 'Cacao', rule: 'zigzag target', bubble: 'Left, right, left, right!'},
       order: ['cheese', 'milk', 'apple', 'milk', 'berry', 'honey', 'milk'], target: i => (i % 2 ? .2 : -.2), perfect: .06},
     {name: '유키', rule: '가운데 표적', side: -1, bubble: '한가운데로 쏙!', note: 'chime',
+      en: {name: 'Yuki', rule: 'center target', bubble: 'Right in the middle!'},
       order: ['milk', 'berry', 'milk', 'cheese', 'milk', 'berry', 'milk'], target: () => 0, perfect: .06},
     {name: '푸름', rule: '무거운 가운데 표적', side: 1, bubble: '무거운 빵, 반듯하게요', note: 'holly',
+      en: {name: 'Pureum', rule: 'heavy loaves, center target', bubble: 'Heavy loaves. Keep it level!'},
       order: ['cheese', 'apple', 'cheese', 'apple', 'cheese', 'apple', 'cheese'], target: () => 0, perfect: .06, arriveTilt: 12 * DEG, arriveBonus: 300},
     {name: '메리', rule: '좁은 표적', side: -1, bubble: '딱 가운데만 받아요', note: 'candy',
+      en: {name: 'Merry', rule: 'narrow target', bubble: 'Dead center only!'},
       order: ['berry', 'berry', 'milk', 'berry', 'honey', 'berry', 'milk'], target: () => 0, perfect: .035, perfectScore: 1.5},
     {name: '초롱', rule: '움직이는 표적', side: 1, bubble: '표적이 살랑살랑!', note: 'star',
+      en: {name: 'Chorong', rule: 'moving target', bubble: 'The target sways!'},
       order: ['honey', 'milk', 'honey', 'apple', 'milk', 'honey', 'cheese'], target: (i, t) => .2 * Math.sin(t * 1.3), perfect: .06},
   ];
   // PROVISIONAL schedule: which catch gets an environment event. The warning
@@ -113,15 +129,18 @@
   // A gust blows from the customer's side.
   const ENV = [{leg: 2, type: 'ice'}, {leg: 4, type: 'gust'}];
   const COMBOS = [
-    {pair: ['milk', 'cheese'], name: '치즈 밀크', bonus: 150},
-    {pair: ['milk', 'berry'], name: '딸기 우유', bonus: 150},
-    {pair: ['honey', 'apple'], name: '꿀사과', bonus: 200},
+    {pair: ['milk', 'cheese'], name: '치즈 밀크', en: 'Cheese Milk', bonus: 150},
+    {pair: ['milk', 'berry'], name: '딸기 우유', en: 'Strawberry Milk', bonus: 150},
+    {pair: ['honey', 'apple'], name: '꿀사과', en: 'Honey Apple', bonus: 200},
   ];
   const FACES = ['calm', 'tense', 'happy', 'cry'];
   const JUICE = ['perfectPop', 'arrivalCascade'];
   const JUDGE = {good: .2, lost: .42};
-  const PHYS = {kick: 2.2};   // EASED: was 1.1; doubled so an off-centre landing still tips the tower with the higher c
-  const TITLE = '한 층만 더';
+  // EASED: was 1.1; raised so an off-centre landing still tips the tower with the higher c.
+  // 2026-12-20: 2.2 → 1.5, because a touch now waits 0.2 s before it moves the tower
+  // (dragLive) and the hand is that much later after sticking a bread.
+  const PHYS = {kick: 1.5};
+  const TITLE = '한 층만 더', TITLE_EN = 'One More Layer';
   // Final delta 7 · combo notes for Perfect 1..4 in a row: do re mi fa (semitones above do).
   const COMBO_NOTES = [0, 2, 4, 5];
   // Final delta 8 · sound priority (high first) and ducking. dB levels are PROVISIONAL.
@@ -151,7 +170,7 @@
   }
 
   function create(opts = {}) {
-    const s = {customer: opts.customer ?? 0, seed: opts.seed ?? 7, served: 0, best: 0};
+    const s = {customer: opts.customer ?? 0, seed: opts.seed ?? 7, served: 0, best: 0, wantTutorial: !!opts.tutorial};
     reset(s, opts.from);
     return s;
   }
@@ -163,7 +182,7 @@
       perfects: 0, goods: 0, misses: 0, judgments: [], saves: 0, edge: false, patience: 1, impatient: false,
       swing: 0, lit: 0, arriveAt: 0, result: null, resumed: false, events: [], combos: [], faceUntil: 0, faceHit: '',
       stick: 0, u: 0, w: 0, hitstop: 0, hold: 0, approach: 0, lure: 0, env: null, grace: 0, ice: 0, cells: 0,
-      startHold: RULES.startHold,
+      startHold: RULES.startHold, tutorial: 0,
     });
     for (let i = 0; i < RULES.startLayers; i++) s.layers.push({kind: i === 1 ? 'cheese' : 'milk', offset: 0});
     if (from) {
@@ -175,6 +194,7 @@
     } else {
       s.approach = RULES.approachSeconds;    // a new customer walks in from the edge
       s.events.push({type: 'approach', side: customer(s).side});
+      if (s.wantTutorial && s.customer === 0) { s.tutorial = 1; s.events.push({type: 'tutorial', step: 1}); }
     }
     s.checkpoint = from ? {...from, layers: from.layers.map(l => ({...l}))} : null;
   }
@@ -217,7 +237,7 @@
     s.u = -uMaxAt(s.layers.length) * s.stick;
 
     // customer approach (final delta 5), then the lure (final delta 6)
-    if (s.approach > 0) {
+    if (s.approach > 0 && s.tutorial !== 1) {
       const before = RULES.approachSeconds - s.approach;
       s.approach = Math.max(0, s.approach - dt);
       const now = RULES.approachSeconds - s.approach;
@@ -255,7 +275,7 @@
 
     // EASED · start hold: the tower keeps its lean until the first touch (or key),
     // at most startHold seconds, so nobody loses before they have started.
-    if (s.startHold > 0) s.startHold = held ? 0 : Math.max(0, s.startHold - dt);
+    if (s.startHold > 0) s.startHold = held ? 0 : s.tutorial === 1 ? s.startHold : Math.max(0, s.startHold - dt);
     // θ'' = +k·sinθ − c·ω + u + w
     const row = kcRow(s);
     const c = row.c * avgDamp(s) * (s.fever > 0 ? 1.8 : 1) * cMul;
@@ -264,12 +284,23 @@
       s.omega += alpha * dt;
       s.theta += s.omega * dt;
     }
-    if (Math.abs(s.theta) > RULES.collapseAngle) {
+    if (s.tutorial && Math.abs(s.theta) > RULES.collapseAngle) {
+      // tutorial: the tower leans on the 32° line instead of falling
+      s.theta = Math.sign(s.theta) * RULES.collapseAngle; s.over = 0;
+      if (s.omega * s.theta > 0) s.omega = 0;
+    } else if (Math.abs(s.theta) > RULES.collapseAngle) {
       // final delta 3: during the 0.3 s grace, dragging back keeps the tower alive
       const draggingBack = s.grace && s.stick * Math.sign(s.theta) > .2;
       if (!draggingBack) s.over += dt;
       if (s.over >= RULES.collapseHold - 1e-9) { finish(s, false); return s; }
     } else s.over = 0;
+    if (s.tutorial === 1 && !(s.startHold > 0) && Math.abs(s.theta) <= RULES.tutorialUpright) {
+      s.tutorial = 2; s.events.push({type: 'tutorial', step: 2});
+    }
+    // step 3 ends after the first walk, once the tower is back inside 20° (it never ends on the edge)
+    if (s.tutorial === 3 && s.phase === 'catch' && Math.abs(s.theta) <= RULES.tutorialSafe) {
+      s.tutorial = 0; s.wantTutorial = false; s.events.push({type: 'tutorial', step: 0});
+    }
     const lean = Math.abs(s.theta);
     if (lean >= RULES.saveFrom) s.edge = true;
     else if (s.edge && lean <= RULES.saveTo) {
@@ -282,6 +313,7 @@
       if (!ready(s)) { s.phaseTime -= dt; return s; }       // final delta 4: the lure timer stops
       s.cells += dt;
       s.swing += dt;
+      if (s.tutorial) s.phaseTime = Math.min(s.phaseTime, RULES.patienceGrace);   // tutorial: no patience drain, no auto-drop
       if (s.phaseTime > RULES.patienceGrace) {
         s.patience = Math.max(0, s.patience - RULES.patienceDrain * dt);
         if (s.patience < .3 && !s.impatient) { s.impatient = true; s.events.push({type: 'impatient'}); }
@@ -341,6 +373,8 @@
     s.faceUntil = s.time + .8; s.faceHit = judge;
     s.judgments.push(j); s.events.push({type: 'judge', ...j});
     s.phase = 'walk'; s.phaseTime = 0; s.cells = 0;
+    s.startHold = 0;                                   // a stuck bread starts the run too
+    if (s.tutorial === 2) { s.tutorial = 3; s.events.push({type: 'tutorial', step: 3}); }
     return j;
   }
 
@@ -397,7 +431,7 @@
     return 'calm';
   }
 
-  const api = {INPUT, kAt, uMaxAt, cAt, C_ROWS, kcRow, stickFromDrag, followOrigin, isTap, CELLS, CELL_W, targetCell, ENV, envFor, COMBO_NOTES, MIX, CAMERA, LAYOUT, zoomFor, ready,
+  const api = {INPUT, kAt, uMaxAt, cAt, C_ROWS, kcRow, stickFromDrag, followOrigin, isTap, dragLive, TITLE_EN, CELLS, CELL_W, targetCell, ENV, envFor, COMBO_NOTES, MIX, CAMERA, LAYOUT, zoomFor, ready,
     isFirstBread, streakMult, TITLE, resultTicks, COMBOS, FACES, JUICE, face, RULES, MATERIALS, CUSTOMERS, JUDGE, PHYS, DEG,
     create, step, tap, restart, swingX, targetX, perfectWindow, customer, nextKind, avgDamp};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
