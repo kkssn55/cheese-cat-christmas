@@ -244,6 +244,7 @@ ok(T.CUSTOMERS.every(c => c.side === 1 || c.side === -1), '손님은 화면 가�
   ok(LAYOUT.top === .12 && LAYOUT.feet === .72 && LAYOUT.safeBottom === .28 && near(LAYOUT.feet + LAYOUT.safeBottom, 1), '배치: 탑·고양이 12%~72%, 하단 28% 안전 여백');
   ok(LAYOUT.ring === 56 && LAYOUT.ring === INPUT.fullPx && LAYOUT.ringSeconds === .3 && /T\.stickFromDrag\(ptr\.dx\)/.test(html) && !/inZone/.test(html), '화면 어디서나 드래그 · 시작점 56px 링 0.3초(끝까지 끄는 거리)');
   ok(/ptr\.x0=T\.followOrigin\(ptr\.x0,e\.clientX\);ptr\.dx=e\.clientX-ptr\.x0;/.test(html), '화면 코드가 끄는 기준점을 손가락 따라 옮김(T.followOrigin)');
+  ok(/<script src="tower\.js\?v=\d{8}"><\/script>/.test(html), '규칙 파일에 버전 표시: 캐시에 남은 옛 tower.js가 새 화면과 섞이지 않게');
   ok(/const taps=new Map\(\)/.test(html) && /if\(ptr&&e\.pointerId!==ptr\.id\)\{taps\.set\(/.test(html) && /if\(!cancelled&&T\.isTap\(performance\.now\(\)-tp\.t,tp\.moved\)\)press\(\)/.test(html), '두 번째 손가락은 톡만: 끌던 손가락은 그대로 유지');
   ok(/for\(const type of \['touchstart','touchmove','touchend','touchcancel'\]\)cv\.addEventListener\(type,e=>\{if\(e\.cancelable\)e\.preventDefault\(\);\},\{passive:false\}\)/.test(html)
     && /-webkit-touch-callout:none/.test(html) && /'contextmenu','selectstart','dragstart','gesturestart','gesturechange'/.test(html), '아이폰 사파리: 길게 눌러도 돋보기·메뉴·확대가 뜨지 않게 막음');
