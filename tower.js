@@ -6,16 +6,20 @@
 // keep the tower upright. Ice plates and gusts are announced 1 s ahead.
 // After the last leg the cat reaches the tree house, bulbs light, a result
 // card opens. Values the final delta did not fix are marked PROVISIONAL.
+// 2026-12-20 · easier controls (냥펭's play test: "the left/right control is too
+// tight"). Marked EASED below: the tower waits for the first touch, starts at
+// 12°, the drag is shorter and stronger, and the tower no longer swings wildly.
 (function (root) {
   'use strict';
   const DEG = Math.PI / 180;
   const RULES = {
-    startTilt: 20 * DEG,         // the tower starts leaning (confirmed 20°)
+    startTilt: 12 * DEG,         // EASED: the tower starts leaning 12° (was 20°: one second from falling)
+    startHold: 2.5,              // EASED: the tower waits for the first touch, at most this long
     startLayers: 3,
     legs: 7,                     // breads to stick per customer
     walkSeconds: 2,              // after each catch, 2 s of walking
     collapseAngle: 32 * DEG,     // |θ| over this angle...
-    collapseHold: .3,            // ...for this long, the tower falls
+    collapseHold: .5,            // ...for this long, the tower falls (EASED: was 0.3 s)
     bulbs: 20,
     bulbInterval: .08,           // one bulb every 0.08 s at the tree house
     resumeAt: .7,                // restart rule: 70 % checkpoint
@@ -29,7 +33,7 @@
     // Final delta 1/2/4 · environment warning 1 s ahead; while it runs the
     // next target is held and the lure timer stops.
     warnSeconds: 1,
-    gust: {w: 1.8, seconds: .5},                 // final delta 2: w = ±1.8 rad/s² for 0.5 s
+    gust: {w: 2.6, seconds: .5},                 // final delta 2: 0.5 s gust. EASED: w = ±2.6 (was 1.8) to keep its push with the higher c
     grace: {seconds: .3, damp: 1.5},             // final delta 3: c × 1.5 for 0.3 s after a gust
     ice: {seconds: 1, damp: .5},                 // PROVISIONAL: the ice effect was not specified
     // Kept from earlier deltas (no conflict with the final delta).
@@ -40,22 +44,27 @@
   };
   // Final delta · physics: θ'' = +k·sinθ − c·ω + u + w.
   // u is the drag: u = −u_max × stick (dragging toward the lean pushes back).
-  // Tap (B안, confirmed): a touch lifted within 120 ms that moved less than
-  // 10 px is a tap (stick the bread); anything else is a drag.
-  const INPUT = {uMax: 2.4, deadPx: 8, fullPx: 96, smooth: .06, release: .12, tapMs: 120, tapPx: 10};
-  // CONFIRMED k·u_max table by layer count n (커밋 큐 C):
+  // Tap: a touch lifted within 200 ms that moved less than 12 px is a tap
+  // (stick the bread); anything else is a drag. EASED: was 120 ms · 10 px (B안),
+  // which dropped slower taps.
+  // EASED drag: dead zone ±5 px, full input from 56 px (was ±8 px, 96 px), and
+  // the drag origin follows the finger past 56 px (followOrigin), so turning
+  // back answers at once.
+  const INPUT = {uMax: 4.4, deadPx: 5, fullPx: 56, smooth: .06, release: .12, tapMs: 200, tapPx: 12};
+  // k table by layer count n (confirmed, 커밋 큐 C · unchanged):
   //   k:     n 1~5  2.2 + 0.2·(n−1)   (2.2 → 3.0)
   //          n 6~9  3.35 + 0.35·(n−6) (3.35 → 4.4)
   //          n 10+  4.8 + 0.5·(n−10)
-  //   u_max: n 1~9  2.4;  n 10+  2.4 + 0.06·(n−9)
+  // EASED u_max and c (2026-12-20):
+  //   u_max: n 1~9  4.4;  n 10+  4.4 + 0.27·(n−9)   (was 2.4, +0.06 per layer)
+  //   c:     4.2 at every height                     (was 1.4 → 0.95)
+  // With c this high the drag sets the tilt speed (about 60°/s at full drag near
+  // upright) instead of an acceleration to be caught again, and a let-go tower
+  // drifts off slowly (it doubles its lean in about 1.2 s at 3 layers, 0.7 s at 9).
   const kAt = n => n <= 5 ? 2.2 + .2 * (Math.max(1, n) - 1) : n <= 9 ? 3.35 + .35 * (n - 6) : 4.8 + .5 * (n - 10);
-  const uMaxAt = n => n <= 9 ? INPUT.uMax : INPUT.uMax + .06 * (n - 9);
-  // c is not in the confirmed table: these c rows are still PROVISIONAL.
+  const uMaxAt = n => n <= 9 ? INPUT.uMax : INPUT.uMax + .27 * (n - 9);
   const C_ROWS = [
-    {from: 1, to: 4, c: 1.4},
-    {from: 5, to: 6, c: 1.25},
-    {from: 7, to: 8, c: 1.1},
-    {from: 9, to: Infinity, c: .95},
+    {from: 1, to: Infinity, c: 4.2},
   ];
   const cAt = n => (C_ROWS.find(r => n >= r.from && n <= r.to) || C_ROWS[C_ROWS.length - 1]).c;
   const kcRow = s => { const n = s.layers.length; return {n, k: kAt(n), c: cAt(n), uMax: uMaxAt(n)}; };
@@ -66,7 +75,10 @@
     if (a <= INPUT.deadPx) return 0;
     return Math.sign(dx) * Math.min(1, (a - INPUT.deadPx) / (INPUT.fullPx - INPUT.deadPx));
   }
-  // Inside the 120 ms / 10 px boundary is a tap; on or past it is a drag.
+  // The drag origin follows the finger once it is more than fullPx away, so the
+  // stick never needs more than 2 × fullPx of travel to go from full to full.
+  const followOrigin = (x0, x) => x - x0 > INPUT.fullPx ? x - INPUT.fullPx : x0 - x > INPUT.fullPx ? x + INPUT.fullPx : x0;
+  // Inside the 200 ms / 12 px boundary is a tap; on or past it is a drag.
   const isTap = (ms, px) => ms < INPUT.tapMs && Math.abs(px) < INPUT.tapPx;
   // Five bread materials. mass/slip: kick of an off-centre landing; damp:
   // scales c; height: layer height on screen; stick: how much of the landing
@@ -108,7 +120,7 @@
   const FACES = ['calm', 'tense', 'happy', 'cry'];
   const JUICE = ['perfectPop', 'arrivalCascade'];
   const JUDGE = {good: .2, lost: .42};
-  const PHYS = {kick: 1.1};
+  const PHYS = {kick: 2.2};   // EASED: was 1.1; doubled so an off-centre landing still tips the tower with the higher c
   const TITLE = '한 층만 더';
   // Final delta 7 · combo notes for Perfect 1..4 in a row: do re mi fa (semitones above do).
   const COMBO_NOTES = [0, 2, 4, 5];
@@ -126,8 +138,9 @@
   // reaches 14 % from the top, zoom out 3 % per further layer, down to 0.65.
   const CAMERA = {feet: .72, topLimit: .14, perLayer: .03, minZoom: .65};
   // Final delta 10 · layout: the tower and the cat live between 12 % and 72 %;
-  // the bottom 28 % is a safe margin. The joystick ring is 96 px for 0.3 s.
-  const LAYOUT = {top: .12, feet: .72, safeBottom: .28, ring: 96, ringSeconds: .3};
+  // the bottom 28 % is a safe margin. The joystick ring (the full-drag distance,
+  // 56 px) shows for 0.3 s.
+  const LAYOUT = {top: .12, feet: .72, safeBottom: .28, ring: INPUT.fullPx, ringSeconds: .3};
 
   function resultTicks(r) {
     const legs = [];
@@ -150,6 +163,7 @@
       perfects: 0, goods: 0, misses: 0, judgments: [], saves: 0, edge: false, patience: 1, impatient: false,
       swing: 0, lit: 0, arriveAt: 0, result: null, resumed: false, events: [], combos: [], faceUntil: 0, faceHit: '',
       stick: 0, u: 0, w: 0, hitstop: 0, hold: 0, approach: 0, lure: 0, env: null, grace: 0, ice: 0, cells: 0,
+      startHold: RULES.startHold,
     });
     for (let i = 0; i < RULES.startLayers; i++) s.layers.push({kind: i === 1 ? 'cheese' : 'milk', offset: 0});
     if (from) {
@@ -239,12 +253,17 @@
     s.w = w;
     s.hold = s.env && s.env.t < RULES.warnSeconds ? RULES.warnSeconds - s.env.t : 0;
 
+    // EASED · start hold: the tower keeps its lean until the first touch (or key),
+    // at most startHold seconds, so nobody loses before they have started.
+    if (s.startHold > 0) s.startHold = held ? 0 : Math.max(0, s.startHold - dt);
     // θ'' = +k·sinθ − c·ω + u + w
     const row = kcRow(s);
     const c = row.c * avgDamp(s) * (s.fever > 0 ? 1.8 : 1) * cMul;
-    const alpha = row.k * Math.sin(s.theta) - c * s.omega + s.u + w;
-    s.omega += alpha * dt;
-    s.theta += s.omega * dt;
+    if (!(s.startHold > 0)) {
+      const alpha = row.k * Math.sin(s.theta) - c * s.omega + s.u + w;
+      s.omega += alpha * dt;
+      s.theta += s.omega * dt;
+    }
     if (Math.abs(s.theta) > RULES.collapseAngle) {
       // final delta 3: during the 0.3 s grace, dragging back keeps the tower alive
       const draggingBack = s.grace && s.stick * Math.sign(s.theta) > .2;
@@ -378,7 +397,7 @@
     return 'calm';
   }
 
-  const api = {INPUT, kAt, uMaxAt, cAt, C_ROWS, kcRow, stickFromDrag, isTap, CELLS, CELL_W, targetCell, ENV, envFor, COMBO_NOTES, MIX, CAMERA, LAYOUT, zoomFor, ready,
+  const api = {INPUT, kAt, uMaxAt, cAt, C_ROWS, kcRow, stickFromDrag, followOrigin, isTap, CELLS, CELL_W, targetCell, ENV, envFor, COMBO_NOTES, MIX, CAMERA, LAYOUT, zoomFor, ready,
     isFirstBread, streakMult, TITLE, resultTicks, COMBOS, FACES, JUICE, face, RULES, MATERIALS, CUSTOMERS, JUDGE, PHYS, DEG,
     create, step, tap, restart, swingX, targetX, perfectWindow, customer, nextKind, avgDamp};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
