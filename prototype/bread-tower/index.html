@@ -167,6 +167,7 @@ stats.runStarted();   // the first run of this page (a reload is not a restart)
 let ptr=null;
 cv.addEventListener('pointerdown',e=>{
   audio();
+  if(loading)return;
   if(s.phase==='result'){press();return;}
   try{cv.setPointerCapture(e.pointerId);}catch{}
   const x=e.clientX-left0,y=e.clientY-top0;
@@ -192,6 +193,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{if(['ArrowLeft','KeyA','ArrowRight','KeyD'].includes(e.code))keyStick=0;});
 function press(){
+  if(loading)return;
   const r=T.tap(s);
   if(r&&r.restart){stats.restarted();stats.runStarted();popups=[];sparks=[];comboPop=[];collapseAnim=0;tally=0;scene.iris=.0001;scene.card=0;scene.reachedAt=null;scene.zoom=1;scene.bubble=0;scene.particles=[];setBgmRate(1);}
   handle();
@@ -386,7 +388,7 @@ function treeHouse(x,y,u){
   const lit=s.phase==='arrive'||s.phase==='result'&&s.result?.delivered?s.lit:0;
   // the original game's tree house, 4.5u tall: star at 4.2u, cone 1.7–3.9u; dimmed until every bulb is lit
   const tree=lit<T.RULES.bulbs?tinted('scene/tree','rgba(20,28,70,.28)'):null,ti=img('scene/tree');
-  if(ti){const th=u*4.5,tw=th*ti.naturalWidth/ti.naturalHeight;g.drawImage(ti,x-tw/2,y-th,tw,th);if(tree)g.drawImage(tree,x-tw/2,y-th,tw,th);}
+  if(ti){const th=u*4.5,tw=th*ti.naturalWidth/ti.naturalHeight;g.fillStyle='rgba(40,60,120,.16)';g.beginPath();g.ellipse(x,y-u*.05,tw*.42,u*.16,0,0,7);g.fill();g.drawImage(ti,x-tw/2,y-th,tw,th);if(tree)g.drawImage(tree,x-tw/2,y-th,tw,th);}
   else{
   g.fillStyle='#c9876a';rr(x-u*1.1,y-u*1.3,u*2.2,u*1.3,u*.15);g.fill();
   g.fillStyle='#8f5039';rr(x-u*.3,y-u*.9,u*.6,u*.9,u*.25);g.fill();
@@ -409,10 +411,12 @@ function towerDraw(u,z){
   const fall=collapseAnim>0?Math.min(1,collapseAnim/1.2):0;
   const feetY=H*L.feet,cx=W/2;
   g.save();g.translate(cx,feetY);g.scale(z,z);
+  g.fillStyle='rgba(40,60,120,.16)';g.beginPath();g.ellipse(0,u*.02,u*.5,u*.09,0,0,7);g.fill();   // shadow on the snow
   cat(0,0,u*.95,s.phase==='walk'?s.time:0);
   g.translate(0,-BASE*u);g.rotate(s.theta+Math.sign(s.theta||1)*fall*1.2);
   let y=-u*.06;const n=s.layers.length,bw=u*LAYER_W;
-  g.fillStyle='#b98a58';rr(-bw*.655,-u*.06,bw*1.31,u*.12,u*.06);g.fill();          // tray
+  const tg=g.createLinearGradient(0,-u*.06,0,u*.06);tg.addColorStop(0,'#dcae74');tg.addColorStop(.45,'#b98a58');tg.addColorStop(1,'#8a5f36');
+  g.fillStyle=tg;rr(-bw*.655,-u*.06,bw*1.31,u*.12,u*.06);g.fill();          // tray
   s.layers.forEach((l,i)=>{const m=T.MATERIALS[l.kind];let h=u*LAYER_H*m.height,w=bw;
     if(i===n-1&&squash>0&&!reduce){const k=Math.sin(squash/.35*Math.PI)*.28;h*=1-k;w*=1+k*.7;}
     bread(l.kind,l.offset*bw+(fall?Math.sin(i*2.1)*fall*u*.5*i:0),y-(fall?fall*i*u*.2:0),w,h);y-=h;});
@@ -435,6 +439,7 @@ function customerFigure(u){
   // customer sprites, facing the tower; a dark silhouette while approaching
   const key='customers/'+CUST_IMG[s.customer%6],im=img(key);
   if(im){const ph=uu*1.7,pw=ph*im.naturalWidth/im.naturalHeight,f0=CUST_FACE[s.customer%6],flip=f0!==0&&f0!==-side;
+    if(s.approach<=0){g.fillStyle='rgba(40,60,120,.16)';g.beginPath();g.ellipse(x,feetY+uu*.02,pw*.42,uu*.09,0,0,7);g.fill();}
     g.translate(x,feetY);if(flip)g.scale(-1,1);g.drawImage(s.approach>0?tinted(key,'#1a2246'):im,-pw/2,-ph,pw,ph);g.restore();}
   else{
   g.fillStyle=col;g.beginPath();g.ellipse(x,feetY-uu*.55,uu*.38,uu*.55,0,0,7);g.fill();
@@ -585,9 +590,9 @@ function ruler(x,y,w,u,ticks,value,mark,col,unit){
 // Slots are fractions of the frame: title, seal (layer count), plate (score · breads · tip/best),
 // ruler fields, button. A paper band is stretched in at `band` for the stats and the next-step line.
 const CARD_FR={
-  U03:{title:[.44,.165],seal:[.833,.183,.088],plate:[.167,.275,.80,.575],rulers:[[.1,.608,.9,.703],[.1,.72,.9,.797]],btn:[.13,.817,.87,.925],band:.811},
-  U04:{title:[.46,.16],seal:[.81,.208,.09],plate:[.14,.285,.85,.6],rulers:[[.09,.663,.91,.731],[.09,.731,.91,.80]],btn:[.05,.82,.93,.936],band:.814},
-  U06:{title:[.39,.135],seal:[.845,.125,.08],plate:[.18,.36,.80,.63],rulers:[[.05,.71,.95,.78],[.05,.78,.95,.85]],btn:[.2,.858,.76,.968],band:.856}};
+  U03:{title:[.44,.165,.52],seal:[.833,.183,.088],plate:[.167,.275,.80,.575],rulers:[[.1,.608,.9,.703],[.1,.72,.9,.797]],btn:[.13,.817,.87,.925],band:.811},
+  U04:{title:[.46,.16,.55],seal:[.81,.208,.09],plate:[.14,.285,.85,.6],rulers:[[.09,.663,.91,.731],[.09,.731,.91,.80]],btn:[.05,.82,.93,.936],band:.814},
+  U06:{title:[.52,.13,.42],seal:[.845,.125,.08],plate:[.18,.36,.80,.63],rulers:[[.05,.71,.95,.78],[.05,.78,.95,.85]],btn:[.2,.858,.76,.968],band:.856}};
 for(const k in CARD_FR)img('ui/'+k);
 function fitFont(t,weight,size,max){g.font=`${weight} ${Math.round(size)}px system-ui`;const w=g.measureText(t).width;if(w>max)g.font=`${weight} ${Math.floor(size*max/w)}px system-ui`;}
 function cardFramed(){
@@ -613,7 +618,7 @@ function cardFramed(){
   g.textAlign='center';g.textBaseline='middle';
   // title in the banner, layer count in the seal
   const ttl=r.restartFrom==='day'?'오늘 배달 끝!':r.delivered?'배달 성공!':'탑이 무너졌어요';
-  g.fillStyle='#4a2b18';fitFont(ttl,900,cw*.066,cw*.6);g.fillText(ttl,X(F.title[0]),Y(F.title[1]));
+  g.fillStyle='#4a2b18';fitFont(ttl,900,cw*.066,cw*F.title[2]);g.fillText(ttl,X(F.title[0]),Y(F.title[1]));
   const n=r.height||s.layers.length,shownN=reduce?n:Math.min(n,Math.floor(scene.card/.07));
   g.fillStyle=r.delivered?'#2f7a55':'#d8312b';g.font=`900 ${Math.round(cw*F.seal[2]*.62)}px system-ui`;
   g.fillText(shownN+'층',X(F.seal[0]),Y(F.seal[1]));
@@ -747,8 +752,25 @@ function tutorial(u){
   return null;
 }
 
+// first load (e.g. GitHub Pages): wait at most 3 s for the sprites, so the drawn
+// stand-ins never flash. Only the title and a thin bar; the rules don't start until then.
+let loading=true;const loadT0=performance.now();
+function spritesLoaded(){
+  const all=[...Object.values(BREAD_IMG),...Object.values(CAT_IMG),...Object.entries(IMG).filter(([k])=>!k.startsWith('ui/')).map(e=>e[1])];
+  return all.filter(im=>im.complete).length/all.length;
+}
+function loadingFrame(now){
+  const p=spritesLoaded();
+  if(p>=1||now-loadT0>3000){loading=false;last=now;return false;}
+  const u=unit();snowBack();
+  outlined(T.TITLE,W/2,H*.3,u*.7,'#ffd45a','#4a2b18');
+  const bw=W*.36,bx=(W-bw)/2,by=H*.3+u*.5;
+  g.fillStyle='#0b123066';rr(bx,by,bw,5,2.5);g.fill();g.fillStyle='#ffd45a';rr(bx,by,Math.max(5,bw*p),5,2.5);g.fill();
+  return true;
+}
 let last=performance.now();
 function frame(now){
+  if(loading&&loadingFrame(now)){requestAnimationFrame(frame);return;}
   const dt=Math.min(.05,(now-last)/1000);last=now;
   const u=unit(),uc=Math.min(W/7.5,H/11);
   scene.rects={};
@@ -779,8 +801,9 @@ function frame(now){
   if(flash){g.fillStyle=`rgba(255,255,255,${flash*.6})`;g.fillRect(0,0,W,H);}
   g.restore();
   for(const p of popups){p.t+=dt;if(p.t<0)continue;g.globalAlpha=Math.max(0,1-p.t/.9);
+    if(p.slot==null){const used=popups.filter(q=>q!==p&&q.slot!=null&&q.t>=0&&q.t<.6).map(q=>q.slot);let k=0;while(used.includes(k))k++;p.slot=k;}   // stack over a popup still rising
     const col=p.kind==='combo'?'#ffb3d1':p.kind==='perfect'?'#ffd23c':p.kind==='good'?'#7ef0a8':p.kind==='fever'?'#ff8a3c':p.kind==='check'?'#bfe3ff':p.kind==='save'?'#ffb15c':'#ff8a8a';
-    outlined(p.text,W/2,H*.4-p.t*u*.5,u*(p.kind==='fever'?.6:.42),col,'#4a2b18');g.globalAlpha=1;}
+    outlined(p.text,W/2,H*.4-p.t*u*.5-p.slot*u*.66,u*(p.kind==='fever'?.6:.42),col,'#4a2b18');g.globalAlpha=1;}
   popups=popups.filter(p=>p.t<.9);
   bubble(fig,u);
   scene.tutorial=null;tutorial(u);

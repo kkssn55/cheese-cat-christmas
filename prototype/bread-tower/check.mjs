@@ -370,6 +370,10 @@ ok(T.TITLE === '한 층만 더' && /<title>한 층만 더<\/title>/.test(html), 
   ok(ui.every(u => existsSync(u) && head(u, 4).toString() === 'RIFF' && statSync(u).size < 120000), '결과 카드 틀 3장(WEBP, 각 120KB 미만)');
   ok(/key=!r\.delivered\?'U06':best\.isNew\?'U04':'U03'/.test(html) && /if\(s\.result&&cardFramed\(\)\)return;\s*cardPlain\(u\);/.test(html)
     && (html.match(/ruler\(/g) || []).length >= 4 && (html.match(/'탭 · '\+next/g) || []).length === 2, '결과 카드: 성공 U03·최고 기록 U04·무너짐 U06 틀, 같은 내용(점수·빵·눈금·다음 단계), 못 불러오면 기존 카드');
+  ok(/now-loadT0>3000/.test(html) && /if\(loading&&loadingFrame\(now\)\)\{requestAnimationFrame\(frame\);return;\}/.test(html)
+    && (html.match(/if\(loading\)return;/g) || []).length === 2 && !/ui\//.test(html.slice(html.indexOf('function spritesLoaded'), html.indexOf('function loadingFrame')).replace("!k.startsWith('ui/')", '')), '처음 불러올 때: 그림을 최대 3초 기다리고(카드 틀 제외), 그동안 입력은 무시');
+  ok(/H\*\.4-p\.t\*u\*\.5-p\.slot\*u\*\.66/.test(html) && /while\(used\.includes\(k\)\)k\+\+;p\.slot=k;/.test(html), '같이 뜬 판정 글자는 겹치지 않게 위로 쌓임');
+  ok((html.match(/rgba\(40,60,120,\.16\)/g) || []).length === 3, '고양이·손님·트리하우스 발밑 그림자');
 }
 
 console.log(failed ? `\n${failed}/${count} FAILED` : `\nALL PASS (${count})`);
