@@ -1,4 +1,4 @@
-// node prototype/bread-tower/check.mjs · rule checks for 한 층만 더 (피클 최종 델타)
+// node prototype/bread-tower/check.mjs · rule checks for 한 층만 더 (피클 최종 델타 + 2026-12-20 조작 완화 · 튜토리얼 · 영어판 · 게이지 없는 빵)
 import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -12,7 +12,7 @@ const dt = 1 / 120;
 let failed = 0, count = 0;
 const ok = (cond, label, extra = '') => { count++; console.log((cond ? 'PASS ' : 'FAIL ') + label + (extra ? ' · ' + extra : '')); if (!cond) failed++; };
 const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
-const pd = s => Math.max(-1, Math.min(1, 2.5 * s.theta + .8 * s.omega));   // a careful player (stronger since the confirmed k)
+const pd = s => Math.max(-1, Math.min(1, 2.5 * s.theta + .8 * s.omega));   // a careful player
 // step until a condition (or a time limit), collecting events
 function run(s, secs, stick = pd, until = () => false) {
   const evs = []; let t = 0;
@@ -34,12 +34,19 @@ const lineUp = s => { s.swing = 0; while (Math.abs(T.swingX(s) - T.targetX(s)) >
 const forceCatch = s => { s.phase = 'catch'; s.hold = 0; s.env = null; s.approach = 0; s.hitstop = 0; s.cells = 1; s.leg = 1; lineUp(s); };
 
 // ── Physics (final delta correction) ──
-ok(INPUT.uMax === 2.4 && INPUT.deadPx === 8 && INPUT.fullPx === 96 && INPUT.smooth === .06 && INPUT.release === .12,
-  '입력: u_max 2.4 · 데드존 ±8px · 96px 풀입력 · 평활 0.06초 · 복귀 0.12초');
-ok(T.stickFromDrag(8) === 0 && T.stickFromDrag(-8) === 0 && T.stickFromDrag(9) > 0 && near(T.stickFromDrag(52), .5) && T.stickFromDrag(96) === 1 && T.stickFromDrag(300) === 1 && T.stickFromDrag(-96) === -1,
-  '드래그 거리 → 입력: ±8px까지 0, 96px부터 최대', `52px → ${T.stickFromDrag(52)}`);
+ok(INPUT.uMax === 4.4 && INPUT.deadPx === 5 && INPUT.fullPx === 56 && INPUT.smooth === .06 && INPUT.release === .12,
+  '입력(완화): u_max 4.4 · 데드존 ±5px · 56px 풀입력 · 평활 0.06초 · 복귀 0.12초');
+ok(T.stickFromDrag(5) === 0 && T.stickFromDrag(-5) === 0 && T.stickFromDrag(6) > 0 && near(T.stickFromDrag(30.5), .5) && T.stickFromDrag(56) === 1 && T.stickFromDrag(300) === 1 && T.stickFromDrag(-56) === -1,
+  '드래그 거리 → 입력: ±5px까지 0, 56px부터 최대', `30.5px → ${T.stickFromDrag(30.5)}`);
 {
-  const s = T.create(); s.approach = 0;
+  // the drag origin follows the finger past 56 px, so turning back answers at once
+  const f = T.followOrigin;
+  ok(f(100, 130) === 100 && f(100, 156) === 100 && f(100, 200) === 144 && f(100, 44) === 100 && f(100, 0) === 56, '끄는 기준점: 56px 안에서는 그대로, 넘으면 손가락을 따라옴', `200px → 기준 ${f(100, 200)} · 0px → 기준 ${f(100, 0)}`);
+  let x0 = 100; for (const x of [150, 220, 300]) x0 = f(x0, x);
+  ok(T.stickFromDrag(300 - x0) === 1 && T.stickFromDrag(300 - 112 - x0) === -1, '멀리 끈 뒤에도 112px(56px×2)만 되돌리면 반대쪽 최대 입력', `기준 ${x0}`);
+}
+{
+  const s = T.create(); s.approach = 0; s.startHold = 0;
   s.theta = 10 * DEG; s.omega = .3; s.stick = 0; const row = T.kcRow(s), c = row.c * T.avgDamp(s);
   const om0 = s.omega, th0 = s.theta;
   T.step(s, dt, 0, false);
@@ -48,7 +55,7 @@ ok(T.stickFromDrag(8) === 0 && T.stickFromDrag(-8) === 0 && T.stickFromDrag(9) >
 }
 {
   const s = T.create(); let t = 0; while (t < 1) { T.step(s, dt, 1, true); s.theta = 0; s.omega = 0; t += dt; }
-  ok(near(s.stick, 1, 1e-3) && near(s.u, -2.4, 3e-3), '최대 입력이면 u = ∓2.4 rad/s²', `u=${s.u.toFixed(3)}`);
+  ok(near(s.stick, 1, 1e-3) && near(s.u, -4.4, 3e-3), '최대 입력이면 u = ∓4.4 rad/s²', `u=${s.u.toFixed(3)}`);
 }
 {
   const h = .01, s = T.create(); for (let i = 0; i < 6; i++) T.step(s, h, 1, true);
@@ -58,12 +65,12 @@ ok(T.stickFromDrag(8) === 0 && T.stickFromDrag(-8) === 0 && T.stickFromDrag(9) >
   ok(near(half, .5, .02) && s2.stick === 0, '손 떼면 0.12초 안에 입력 0', `0.06초 ${half.toFixed(2)} → 0.12초 ${s2.stick}`);
 }
 {
-  const a = T.create(); a.approach = 0; let t = 0;
-  while (t < .29) { a.theta = 33 * DEG; a.omega = 0; T.step(a, dt, 0, false); t += dt; }
-  ok(a.phase !== 'result', '32° 초과 0.29초는 버팀');
-  run(a, .05, 0); ok(a.phase === 'result' && !a.result.delivered, '32° 초과 0.3초면 붕괴');
+  const a = T.create(); a.approach = 0; a.startHold = 0; let t = 0;
+  while (t < .49) { a.theta = 33 * DEG; a.omega = 0; T.step(a, dt, 0, false); t += dt; }
+  ok(a.phase !== 'result' && RULES.collapseHold === .5, '32° 초과 0.49초는 버팀(완화: 0.3초 → 0.5초)');
+  run(a, .05, 0); ok(a.phase === 'result' && !a.result.delivered, '32° 초과 0.5초면 붕괴');
 }
-// k·u_max table (CONFIRMED, 커밋 큐 C) · boundary values by layer count
+// k table (confirmed, 커밋 큐 C) and the eased u_max · c (2026-12-20) · boundary values by layer count
 {
   const K = {1: 2.2, 2: 2.4, 5: 3.0, 6: 3.35, 7: 3.7, 9: 4.4, 10: 4.8, 11: 5.3, 12: 5.8};
   ok(Object.entries(K).every(([n, k]) => near(T.kAt(+n), k, 1e-9)), 'k 경계: 1층 2.2 · 5층 3.0 · 6층 3.35 · 9층 4.4 · 10층 4.8 · 11층 5.3', Object.keys(K).map(n => `${n}층 ${T.kAt(+n).toFixed(2)}`).join(' '));
@@ -72,18 +79,25 @@ ok(T.stickFromDrag(8) === 0 && T.stickFromDrag(-8) === 0 && T.stickFromDrag(9) >
   ok(step(6, 9).every(d => near(d, .35, 1e-9)), 'k 6~9층: 층마다 +0.35', step(6, 9).join(','));
   ok(step(10, 14).every(d => near(d, .5, 1e-9)), 'k 10층부터: 층마다 +0.5', step(10, 14).join(','));
   ok(near(T.kAt(6) - T.kAt(5), .35, 1e-9) && near(T.kAt(10) - T.kAt(9), .4, 1e-9), 'k 구간 경계: 5→6층 +0.35, 9→10층 +0.4(표 그대로)');
-  ok([1, 5, 6, 8, 9].every(n => T.uMaxAt(n) === 2.4), 'u_max 1~9층 2.4 고정', [1, 5, 6, 8, 9].map(n => T.uMaxAt(n)).join(','));
-  ok(near(T.uMaxAt(10), 2.46, 1e-9) && near(T.uMaxAt(11), 2.52, 1e-9) && near(T.uMaxAt(15), 2.76, 1e-9), 'u_max 10층부터 2.4 + 0.06·(층−9)', `10층 ${T.uMaxAt(10).toFixed(2)} · 11층 ${T.uMaxAt(11).toFixed(2)} · 15층 ${T.uMaxAt(15).toFixed(2)}`);
-  ok(/CONFIRMED k·u_max table/.test(towerSrc) && /c is not in the confirmed table: these c rows are still PROVISIONAL/.test(towerSrc), 'k·u_max는 확정값, c는 확정 표에 없어 잠정값으로 표시');
-  const s = T.create(); ok(near(T.kcRow(s).k, 2.6, 1e-9) && T.kcRow(s).uMax === 2.4, '3층 시작: k 2.6 · u_max 2.4');
+  ok([1, 5, 6, 8, 9].every(n => T.uMaxAt(n) === 4.4), 'u_max 1~9층 4.4 고정(완화: 2.4 → 4.4)', [1, 5, 6, 8, 9].map(n => T.uMaxAt(n)).join(','));
+  ok(near(T.uMaxAt(10), 4.67, 1e-9) && near(T.uMaxAt(11), 4.94, 1e-9) && near(T.uMaxAt(15), 6.02, 1e-9), 'u_max 10층부터 4.4 + 0.27·(층−9)', `10층 ${T.uMaxAt(10).toFixed(2)} · 11층 ${T.uMaxAt(11).toFixed(2)} · 15층 ${T.uMaxAt(15).toFixed(2)}`);
+  ok([1, 3, 6, 9, 12, 20].every(n => T.cAt(n) === 4.2) && T.C_ROWS.length === 1, 'c는 모든 층에서 4.2(완화: 1.4~0.95 → 4.2)', [1, 3, 6, 9, 12].map(n => T.cAt(n)).join(','));
+  ok(/k table by layer count n \(confirmed, 커밋 큐 C · unchanged\)/.test(towerSrc) && /EASED u_max and c \(2026-12-20\)/.test(towerSrc), 'k는 확정 표 그대로, u_max·c는 12/20 완화값으로 표시');
+  const s = T.create(); ok(near(T.kcRow(s).k, 2.6, 1e-9) && T.kcRow(s).uMax === 4.4 && T.kcRow(s).c === 4.2, '3층 시작: k 2.6 · u_max 4.4 · c 4.2');
+  {
+    // full drag near upright moves the tower at about u_max / c; a let-go tower drifts off slowly
+    const v = n => T.uMaxAt(n) / T.cAt(n) / DEG, edge = n => (T.uMaxAt(n) - T.kAt(n) * Math.sin(32 * DEG)) / T.cAt(n) / DEG;
+    ok([3, 6, 9, 12].every(n => v(n) > 55 && v(n) < 75), '끝까지 끌면 초당 약 60° 속도로 기울기가 움직임(3~12층)', [3, 6, 9, 12].map(n => `${n}층 ${v(n).toFixed(0)}°/s`).join(' · '));
+    ok([3, 6, 9, 12].every(n => edge(n) > 25), '32°에서도 끝까지 끌면 초당 25° 넘게 되돌아옴(3~12층)', [3, 6, 9, 12].map(n => `${n}층 ${edge(n).toFixed(0)}°/s`).join(' · '));
+  }
   // the step really uses the table: 6 layers, and full drag at 10 layers
-  const a = T.create(); a.approach = 0; a.layers = Array.from({length: 6}, () => ({kind: 'milk', offset: 0})); a.theta = 10 * DEG; a.omega = 0; a.stick = 0;
+  const a = T.create(); a.approach = 0; a.startHold = 0; a.layers = Array.from({length: 6}, () => ({kind: 'milk', offset: 0})); a.theta = 10 * DEG; a.omega = 0; a.stick = 0;
   T.step(a, dt, 0, false); ok(near(a.omega, T.kAt(6) * Math.sin(10 * DEG) * dt, 1e-9), '물리 계산이 층수별 k를 씀(6층 k 3.35)');
   const b = T.create(); b.layers = Array.from({length: 10}, () => ({kind: 'milk', offset: 0})); let t = 0;
   while (t < 1) { b.theta = 0; b.omega = 0; T.step(b, dt, 1, true); t += dt; }
-  ok(near(b.u, -2.46, 3e-3), '10층에서 끝까지 끌면 u = −2.46', b.u.toFixed(3));
+  ok(near(b.u, -4.67, 3e-3), '10층에서 끝까지 끌면 u = −4.67', b.u.toFixed(3));
   const hold = n => Math.asin(Math.min(1, T.uMaxAt(n) / T.kAt(n))) / DEG;
-  ok([1, 3, 5, 6, 9].every(n => hold(n) > 32), '1~9층: 32°에서도 끝까지 끌면 되돌릴 수 있음', [3, 6, 9].map(n => `${n}층 ${hold(n).toFixed(1)}°까지`).join(' · '));
+  ok([1, 3, 5, 6, 9, 10, 12, 15].every(n => hold(n) > 32), '1~15층: 32°에서도 끝까지 끌면 되돌릴 수 있음', [3, 9, 12, 15].map(n => `${n}층 ${hold(n).toFixed(1)}°까지`).join(' · '));
 }
 {
   const s = T.create(); run(s, 20, 0);
@@ -92,6 +106,29 @@ ok(T.stickFromDrag(8) === 0 && T.stickFromDrag(-8) === 0 && T.stickFromDrag(9) >
 {
   const res = T.CUSTOMERS.map((_, i) => play(i));
   ok(res.every(s => s.result && s.result.delivered), '드래그 균형+타이밍 꽂기로 손님 6명 모두 배달', res.map(s => s.result && s.result.height + '층').join(' '));
+}
+// 2026-12-20 · a player with human limits: sees the tower late, touches the
+// screen late, and lifts the finger for every tap (no drag while tapping).
+// With the old values this player lost every run at 1.1 s.
+function human(customer, {delay = .24, first = .7, gap = .32, kp = 3, kd = .3, aim = .06} = {}) {
+  const s = T.create({customer}), hist = []; let t = 0, lift = 0, tapAt = -1;
+  while (s.phase !== 'result' && t < 90) {
+    hist.push([s.theta, s.omega]); const [th, om] = hist[Math.max(0, hist.length - 1 - Math.round(delay / dt))];
+    const down = t >= first && t >= lift;
+    T.step(s, dt, down ? Math.max(-1, Math.min(1, kp * th + kd * om)) : 0, down);
+    if (T.ready(s) && t >= first && t > lift + .15 && tapAt < 0 && Math.abs(T.swingX(s) - T.targetX(s)) < aim) { lift = t + gap; tapAt = t + gap * .45; }
+    if (tapAt > 0 && t >= tapAt) { tapAt = -1; if (T.ready(s)) T.tap(s); }
+    t += dt;
+  }
+  return s;
+}
+{
+  const avg = T.CUSTOMERS.map((_, i) => human(i));
+  ok(avg.every(s => s.result.delivered), '사람 손(0.24초 늦게 보고, 0.7초에 첫 터치, 톡할 때 0.32초 손 뗌)으로 손님 6명 모두 배달', avg.map(s => s.result.height + '층').join(' '));
+  const slow = [0, 1, 2].map(i => human(i, {delay: .32, first: 1.1, gap: .42, kp: 2, kd: .1, aim: .09}));
+  ok(slow.every(s => s.result.delivered), '느린 손(0.32초 늦게 보고, 1.1초에 첫 터치, 0.42초 손 뗌)도 앞 손님 3명 배달', slow.map(s => s.result.height + '층').join(' '));
+  const late = T.create(); let t = 0; while (t < 2) { T.step(late, dt, 0, false); t += dt; }
+  ok(late.phase !== 'result' && Math.abs(late.theta) < RULES.collapseAngle, '2초 동안 손을 안 대도 아직 무너지지 않음(전에는 1.1초에 붕괴)', `${(late.theta / DEG).toFixed(1)}°`);
 }
 
 // ── 5) customers ──
@@ -140,13 +177,13 @@ ok(T.CUSTOMERS.every(c => c.side === 1 || c.side === -1), '손님은 화면 가�
   s.env = {type: 'gust', side: -1, t: RULES.warnSeconds}; const ws = [], cm = [];
   let t = 0; while (t < .9) { T.step(s, dt, pd(s), true); ws.push(s.w); cm.push(s.grace); t += dt; }
   const on = ws.filter(w => w !== 0);
-  ok(on.length && on.every(w => w === 1.8) && near(on.length * dt, .5, dt * 1.5), '돌풍 w = ±1.8 rad/s² · 0.5초(손님 쪽 가장자리에서 반대로)', `${(on.length * dt).toFixed(3)}초`);
+  ok(on.length && on.every(w => w === 2.6) && near(on.length * dt, .5, dt * 1.5), '돌풍 w = ±2.6 rad/s² · 0.5초(손님 쪽 가장자리에서 반대로 · 완화: c를 올려 1.8 → 2.6)', `${(on.length * dt).toFixed(3)}초`);
   ok(near(cm.filter(Boolean).length * dt, .3, dt * 1.5) && RULES.grace.damp === 1.5, '돌풍 뒤 0.3초 감쇠 c×1.5');
 }
 {
   const mk = () => { const s = T.create(); s.approach = 0; s.env = {type: 'gust', side: 1, t: RULES.warnSeconds + RULES.gust.seconds}; return s; };
   const a = mk(); a.stick = 1; let t = 0; while (t < .29) { a.theta = 34 * DEG; a.omega = 0; T.step(a, dt, 1, true); t += dt; }
-  const b = mk(); t = 0; while (t < .29 && b.phase !== 'result') { b.theta = 34 * DEG; b.omega = 0; T.step(b, dt, 0, false); t += dt; }
+  const b = mk(); b.startHold = 0; t = 0; while (t < .49 && b.phase !== 'result') { b.theta = 34 * DEG; b.omega = 0; T.step(b, dt, 0, false); t += dt; }
   b.theta = 34 * DEG; run(b, .05, 0);
   ok(a.phase !== 'result' && a.over === 0 && b.phase === 'result', '회복 유예 중 되돌려 끌면 생존(안 끌면 붕괴)');
 }
@@ -202,13 +239,23 @@ ok(T.CUSTOMERS.every(c => c.side === 1 || c.side === -1), '손님은 화면 가�
 // ── 9/10/11/12) HUD, input, camera, layout ──
 {
   ok(!/function intro\(|ZONE|orderSlots|T\.preview|controlRow|dragMeter|previewBox/.test(html), '띠 없음: 손님 소개 띠·주문서·엄지 구역(B안) 코드 제거');
-  ok(/outlined\(String\(n\)/.test(html) && /'최고 '\+Math\.max\(bestLayers,s\.best\)\+'층'/.test(html) && /#c9cfdc/.test(html), 'HUD 왼쪽 위: 현재 층수(큰 숫자·검은 외곽선) + 최고 M층(작게·회색)');
+  ok(/outlined\(String\(n\)/.test(html) && /g\.fillText\(TX\.best\(Math\.max\(bestLayers,s\.best\)\),/.test(html) && /best:n=>`최고 \$\{n\}층`/.test(html) && /#c9cfdc/.test(html), 'HUD 왼쪽 위: 현재 층수(큰 숫자·검은 외곽선) + 최고 M층(작게·회색)');
   ok(/n5=T\.RULES\.feverAfter/.test(html) && /g\.arc\(x,cy,r\*pop/.test(html), 'HUD 오른쪽 위: 원형 콤보 칸 5개 금색 점등');
   ok(LAYOUT.top === .12 && LAYOUT.feet === .72 && LAYOUT.safeBottom === .28 && near(LAYOUT.feet + LAYOUT.safeBottom, 1), '배치: 탑·고양이 12%~72%, 하단 28% 안전 여백');
-  ok(LAYOUT.ring === 96 && LAYOUT.ringSeconds === .3 && /T\.stickFromDrag\(ptr\.dx\)/.test(html) && !/inZone/.test(html), '화면 어디서나 드래그 · 시작점 96px 링 0.3초');
+  ok(LAYOUT.ring === 56 && LAYOUT.ring === INPUT.fullPx && LAYOUT.ringSeconds === .3 && /T\.stickFromDrag\(ptr\.dx\)/.test(html) && !/inZone/.test(html), '화면 어디서나 드래그 · 시작점 56px 링 0.3초(끝까지 끄는 거리)');
+  ok(/ptr\.x0=T\.followOrigin\(ptr\.x0,e\.clientX\);ptr\.dx=e\.clientX-ptr\.x0;/.test(html), '화면 코드가 끄는 기준점을 손가락 따라 옮김(T.followOrigin)');
+  ok(/<script src="tower\.js\?v=\d{8}[a-z]?"><\/script>/.test(html), '규칙 파일에 버전 표시: 캐시에 남은 옛 tower.js가 새 화면과 섞이지 않게');
+  ok(/const taps=new Map\(\)/.test(html) && /if\(ptr&&e\.pointerId!==ptr\.id\)\{taps\.set\(/.test(html) && /if\(!cancelled&&T\.isTap\(performance\.now\(\)-tp\.t,tp\.moved\)\)press\(\)/.test(html), '두 번째 손가락은 톡만: 끌던 손가락은 그대로 유지');
+  ok(/for\(const type of \['touchstart','touchmove','touchend','touchcancel'\]\)cv\.addEventListener\(type,e=>\{if\(e\.cancelable\)e\.preventDefault\(\);\},\{passive:false\}\)/.test(html)
+    && /-webkit-touch-callout:none/.test(html) && /'contextmenu','selectstart','dragstart','gesturestart','gesturechange'/.test(html), '아이폰 사파리: 길게 눌러도 돋보기·메뉴·확대가 뜨지 않게 막음');
   ok(CAMERA.feet === .72 && CAMERA.topLimit === .14 && CAMERA.perLayer === .03 && CAMERA.minZoom === .65, '카메라: 발 72% 고정 · 꼭대기 14% · 층당 3% · 최대 0.65배');
   ok(T.zoomFor(9, null) === 1 && near(T.zoomFor(8, 8), .97) && near(T.zoomFor(10, 8), .91) && T.zoomFor(30, 8) === .65 && T.zoomFor(9, 8, .8) === .8 && T.zoomFor(9, 8, .3) === .65, '줌: 14% 닿은 뒤 층당 −3%(넘칠 땐 더), 0.65 아래로는 안 감');
-  ok(/scene\.rects\.cells=\[sx\(-\.3\),/.test(html) && /W\*\.6/.test(html) && /const sx=x=>W\/2\+x\*W/.test(html), '표적 3칸: 탑 꼭대기 바로 위 · 화면 너비 60%');
+  // 2026-12-20 (냥펭): the target strip (3 cells, perfect bar, patience bar) is gone; only the bread moves above the tower top
+  ok(/const swingAt=x=>topAt\[0\]\+x\*SWING_W\*unit\(\)\*LAYER_W\*scene\.zoom/.test(html) && /const SWING_W=2\.6;/.test(html) && /by=topAt\[1\]-u\*\.2\*z/.test(html)
+    && /bread\(kind,bx,by,bw,bh,show\)/.test(html) && /breadSwing\(u\);/.test(html), '꽂을 빵: 탑 꼭대기 바로 위에서 좌우로 움직임(탑 층과 같은 크기)');
+  ok(!/cellsStrip/.test(html) && !/rects\.cells/.test(html) && !/T\.CELLS/.test(html) && !/pbw/.test(html) && !/const sx=/.test(html), '게이지 없음: 표적 3칸·Perfect 막대·인내심 줄을 그리지 않음');
+  ok(/if\(tx!==0\)bread\(kind,swingAt\(tx\),by,bw,bh,\.42\*show\)/.test(html), '놓을 자리가 탑 한가운데가 아닌 손님(지그재그·움직이는 표적)만 흐린 빵으로 자리 표시');
+  ok(/function impatientMark\(fig,u\)/.test(html) && /if\(!fig\|\|s\.phase!=='catch'\|\|!s\.impatient\)return;/.test(html) && /bubble\(fig,u\);impatientMark\(fig,u\);/.test(html), '인내심 30% 아래: 줄 대신 손님 머리 위 느낌표');
   ok(/blue flash/.test(html) && /frost fog|const fog=/.test(html) && /#8fd3ff/.test(html), '얼음판 예고 화면: 판 파랗게 깜빡임 + 서리 안개');
   ok(/e\.t<\.3\)\{g\.save\(\);g\.strokeStyle=`rgba\(255,255,255/.test(html) && /2 blinking white arrows/.test(html) && /p\.leaf/.test(html), '돌풍 예고 화면: 바람 쪽 0.3초 흰 소용돌이 + 눈송이·나뭇잎 + 흰 화살표 2개 깜빡임');
   ok(/if\(s\.grace\)\{const gr=/.test(html) && /if\(s\.grace&&!fall\)/.test(html), '회복 유예 0.3초: 가장자리 밝아짐');
@@ -216,30 +263,55 @@ ok(T.CUSTOMERS.every(c => c.side === 1 || c.side === -1), '손님은 화면 가�
   ok(/fig\.headY-bh/.test(html) && /fig\.side<0/.test(html), '말풍선은 손님 머리 위(가장자리 쪽)에만');
 }
 
-// ── tap boundary (B안: 120 ms · 10 px) ──
+// ── tap boundary (완화: 200 ms · 16 px, was B안 120 ms · 10 px) ──
 {
-  ok(INPUT.tapMs === 120 && INPUT.tapPx === 10, '톡 판정 B안: 120 ms · 10 px', `tapMs ${INPUT.tapMs} · tapPx ${INPUT.tapPx}`);
-  const inside = [[0, 0], [60, 5], [119, 0], [119.9, 9], [0, 9.9], [119, -9]], outside = [[120, 0], [0, 10], [120, 10], [121, 3], [50, 11], [80, -10], [250, 0], [100, 12]];
-  ok(inside.every(([ms, px]) => T.isTap(ms, px)), '경계 안쪽(120 ms 미만이고 10 px 미만)은 톡', inside.map(v => v.join('ms/') + 'px').join(', '));
-  ok(outside.every(([ms, px]) => !T.isTap(ms, px)), '경계 바깥(120 ms 이상이거나 10 px 이상)은 드래그', outside.map(v => v.join('ms/') + 'px').join(', '));
-  ok(!T.isTap(250 - 1, 0) && !T.isTap(0, 12 - 1), '이전 기준(250 ms · 12 px)으로는 톡이던 249 ms·0 px, 0 ms·11 px도 이제 드래그');
-  ok(/const quick=T\.isTap\(performance\.now\(\)-ptr\.t,ptr\.moved\)/.test(html) && !/<250&&ptr\.moved<12/.test(html), '화면 코드가 T.isTap(120 ms · 10 px)으로 판정');
+  ok(INPUT.tapMs === 200 && INPUT.tapPx === 16, '톡 판정(완화): 200 ms · 16 px', `tapMs ${INPUT.tapMs} · tapPx ${INPUT.tapPx}`);
+  const inside = [[0, 0], [60, 5], [119, 0], [150, 9], [199.9, 15], [0, 15.9], [199, -15]], outside = [[200, 0], [0, 16], [200, 16], [201, 3], [50, 17], [80, -16], [250, 0], [100, 18]];
+  ok(inside.every(([ms, px]) => T.isTap(ms, px)), '경계 안쪽(200 ms 미만이고 16 px 미만)은 톡', inside.map(v => v.join('ms/') + 'px').join(', '));
+  ok(outside.every(([ms, px]) => !T.isTap(ms, px)), '경계 바깥(200 ms 이상이거나 16 px 이상)은 톡이 아님', outside.map(v => v.join('ms/') + 'px').join(', '));
+  ok(T.isTap(150, 0) && T.isTap(0, 11) && T.isTap(120, 14), '120 ms · 10 px 기준으로는 놓치던 150 ms 톡, 11 px·14 px 미끄러진 톡도 꽂힘');
+  ok(/const quick=T\.isTap\(performance\.now\(\)-ptr\.t,ptr\.moved\)/.test(html) && !/<250&&ptr\.moved<12/.test(html), '화면 코드가 T.isTap(200 ms · 16 px)으로 판정');
+  // 2026-12-20 (냥펭): a touch of 0.2 s or less never changes the tilt
+  ok([[0, 0], [50, 0], [120, 40], [199, 200], [200, 300]].every(([ms, px]) => !T.dragLive(ms, px)) && [[200.1, 0], [201, 0], [250, 60], [1000, 0]].every(([ms, px]) => T.dragLive(ms, px)),
+    '짧은 터치: 0.2초까지는 얼마나 미끄러져도 탑을 밀지 않음, 0.2초를 넘기면 끌기');
+  ok(/function dragOn\(\)\{return !!ptr&&T\.dragLive\(performance\.now\(\)-ptr\.t,ptr\.moved\);\}/.test(html) && /function stickNow\(\)\{return ptr\?\(dragOn\(\)\?T\.stickFromDrag\(ptr\.dx\):0\):keyStick;\}/.test(html)
+    && /T\.step\(s,dt,stick,dragOn\(\)\|\|keyStick!==0\);/.test(html), '화면 코드: 0.2초 전에는 스틱 0 · 누름 아님으로 규칙에 넘김');
+  {
+    // a tap-length touch leaves the physics exactly as an untouched run
+    const a = T.create(), b = T.create(); a.startHold = b.startHold = 0;
+    for (let t = 0; t < .2; t += dt) { T.step(a, dt, 0, false); T.step(b, dt, T.dragLive(t * 1000, 80) ? 1 : 0, T.dragLive(t * 1000, 80)); }
+    ok(a.theta === b.theta && a.omega === b.omega && b.stick === 0, '0.2초 동안 80px을 미끄러진 터치: 기울기·각속도가 손 안 댄 판과 똑같음', `${(b.theta / DEG).toFixed(3)}°`);
+  }
 }
 
 // ── first 5 seconds, no words (첫 플레이어블 점검) ──
 {
-  ok(RULES.startTilt === 20 * DEG && near(T.create().theta / DEG, 20), '시작 기울기 실제 값 20°(확정)', (T.create().theta / DEG).toFixed(1) + '°');
-  ok(!/fillText\('어디서나 좌우로/.test(html), '무설명: 첫 화면 설명 글귀 없음');
-  ok(/function tutorial\(u\)/.test(html) && /if\(s\.time<1\)\{\s*scene\.tutorial='drag'/.test(html) && /for\(const d of \[-1,1\]\)/.test(html) && /hand\(W\/2\+Math\.sin\(s\.time\*Math\.PI\*2\)/.test(html), '튜토리얼: 기운 3층 + 좌우 화살표 + 손가락 1초');
-  ok(/T\.ready\(s\)&&s\.cells>=T\.RULES\.cellsSweep\)\{\s*scene\.tutorial='tap'/.test(html) && /sx\(T\.CELLS\[T\.targetCell\(s\)\]\)/.test(html) && /s\.customer!==0\|\|s\.resumed\|\|s\.leg!==0\|\|s\.judgments\.length/.test(html), '튜토리얼: 포슬 표적 칸 위 톡 아이콘(첫 꽂기까지)');
+  ok(RULES.startTilt === 12 * DEG && near(T.create().theta / DEG, 12), '시작 기울기 실제 값 12°(완화: 20° → 12°)', (T.create().theta / DEG).toFixed(1) + '°');
+  {
+    // start hold: the tower waits for the first touch, at most 2.5 s
+    const w = T.create(); let t = 0; while (t < 2.4) { T.step(w, dt, 0, false); t += dt; }
+    ok(RULES.startHold === 2.5 && w.startHold > 0 && near(w.theta, 12 * DEG, 1e-12) && w.omega === 0 && w.time > 2.3, '시작 대기: 손대기 전 2.4초 동안 탑이 12° 그대로(시간·손님 접근은 흐름)', `${(w.theta / DEG).toFixed(1)}° · 손님 접근 ${w.approach}`);
+    const h = T.create(); T.step(h, dt, 0, true);
+    ok(h.startHold === 0 && h.omega !== 0, '시작 대기: 손을 대는 순간 풀림(끌지 않고 대기만 해도)');
+    const idle = T.create(); run(idle, 20, 0);
+    ok(idle.phase === 'result' && !idle.result.delivered && idle.time > 2.5 + 1, '시작 대기: 2.5초가 지나면 손대지 않아도 움직이기 시작해 무너짐', `${idle.time.toFixed(1)}초`);
+    const c = T.create(); c.result = {restartFrom: 'start'}; c.phase = 'result'; T.restart(c);
+    ok(c.startHold === RULES.startHold && near(c.theta, 12 * DEG), '재시작한 판도 첫 손대기를 기다림');
+    ok(/if\(s\.tutorial===1\|\|s\.startHold>0\|\|s\.time<1\)\{\s*scene\.tutorial='drag'/.test(html) && /const waitShake=s\.startHold>0/.test(html), '화면: 기다리는 동안 탑이 살짝 떨리고 끌기 안내가 계속 보임');
+  }
+  ok(!/fillText\('어디서나 좌우로/.test(html) && /if\(s\.tutorial===1\)lines=TX\.coach\.drag;/.test(html) && /else if\(scene\.coachDone>0&&scene\.coachDone<4\)\{lines=TX\.coach\.done;/.test(html) && /if\(!lines\)return;/.test(html),
+    '설명 글귀는 첫 판 튜토리얼(coach) 때만, 그 밖에는 없음');
+  ok(/function tutorial\(u\)/.test(html) && /for\(const d of \[-1,1\]\)/.test(html) && /const lean=Math\.sign\(s\.theta\)\|\|1/.test(html) && /hand\(W\/2\+lean\*ease\(ph\/\.7\)\*u\*1\.1/.test(html), '튜토리얼: 기운 3층 + 좌우 화살표(기운 쪽이 또렷) + 기운 쪽으로 쓸어 주는 손가락');
+  ok(!/scene\.tutorial='tap'/.test(html) && /s\.customer!==0\|\|s\.resumed\|\|s\.leg!==0\|\|s\.judgments\.length/.test(html)
+    && /if\(T\.isFirstBread\(s\)&&Math\.abs\(T\.swingX\(s\)-tx\)<=T\.perfectWindow\(s\)\)\{g\.strokeStyle='#ffd23c'/.test(html), '톡 손가락 아이콘 없음(게이지와 함께 뺌) · 첫 빵은 맞는 순간 빵 테두리가 금색');
   const s = T.create(); run(s, 5, pd, T.ready);
-  ok(T.ready(s) && s.time < 5 && T.customer(s).name === '포슬', '톡 아이콘이 뜨는 첫 표적은 5초 안(포슬)', s.time.toFixed(2) + '초');
+  ok(T.ready(s) && s.time < 5 && T.customer(s).name === '포슬', '첫 빵이 나오는 때는 5초 안(포슬)', s.time.toFixed(2) + '초');
 }
 
 // ── kept from earlier deltas ──
 {
   const s = T.create();
-  ok(s.layers.length === 3 && near(s.theta, 20 * DEG), '빵 3층·20° 기울어진 시작', `${s.layers.length}층, ${(s.theta / DEG).toFixed(1)}°`);
+  ok(s.layers.length === 3 && near(s.theta, 12 * DEG), '빵 3층·12° 기울어진 시작', `${s.layers.length}층, ${(s.theta / DEG).toFixed(1)}°`);
   toReady(s); lineUp(s); T.tap(s);
   let t = 0; while (s.phase === 'walk') { T.step(s, dt, pd(s), true); t += dt; }
   ok(near(t, 2, dt * 1.5), '탭 후 2초 걷기', t.toFixed(3) + '초');
@@ -369,11 +441,73 @@ ok(T.TITLE === '한 층만 더' && /<title>한 층만 더<\/title>/.test(html), 
   const ui = ['U03', 'U04', 'U06'].map(k => new URL('assets/ui/' + k + '.webp', here));
   ok(ui.every(u => existsSync(u) && head(u, 4).toString() === 'RIFF' && statSync(u).size < 120000), '결과 카드 틀 3장(WEBP, 각 120KB 미만)');
   ok(/key=!r\.delivered\?'U06':best\.isNew\?'U04':'U03'/.test(html) && /if\(s\.result&&cardFramed\(\)\)return;\s*cardPlain\(u\);/.test(html)
-    && (html.match(/ruler\(/g) || []).length >= 4 && (html.match(/'탭 · '\+next/g) || []).length === 2, '결과 카드: 성공 U03·최고 기록 U04·무너짐 U06 틀, 같은 내용(점수·빵·눈금·다음 단계), 못 불러오면 기존 카드');
+    && (html.match(/ruler\(/g) || []).length >= 4 && (html.match(/const next=TX\.next\(r\);/g) || []).length === 2 && /next:r=>'탭 · '\+\(/.test(html), '결과 카드: 성공 U03·최고 기록 U04·무너짐 U06 틀, 같은 내용(점수·빵·눈금·다음 단계), 못 불러오면 기존 카드');
   ok(/now-loadT0>3000/.test(html) && /if\(loading&&loadingFrame\(now\)\)\{requestAnimationFrame\(frame\);return;\}/.test(html)
     && (html.match(/if\(loading\)return;/g) || []).length === 2 && !/ui\//.test(html.slice(html.indexOf('function spritesLoaded'), html.indexOf('function loadingFrame')).replace("!k.startsWith('ui/')", '')), '처음 불러올 때: 그림을 최대 3초 기다리고(카드 틀 제외), 그동안 입력은 무시');
   ok(/H\*\.4-p\.t\*u\*\.5-p\.slot\*u\*\.66/.test(html) && /while\(used\.includes\(k\)\)k\+\+;p\.slot=k;/.test(html), '같이 뜬 판정 글자는 겹치지 않게 위로 쌓임');
   ok((html.match(/rgba\(40,60,120,\.16\)/g) || []).length === 3, '고양이·손님·트리하우스 발밑 그림자');
+}
+
+// ── 2026-12-20 · tutorial (first play, in words) ──
+{
+  ok(T.create().tutorial === 0 && T.create({customer: 0}).tutorial === 0 && T.create({customer: 1, tutorial: true}).tutorial === 0, '튜토리얼: 요청한 첫 손님 판에서만 켜짐(기본은 꺼짐)');
+  const s = T.create({customer: 0, tutorial: true});
+  ok(s.tutorial === 1 && s.events.some(e => e.type === 'tutorial' && e.step === 1), '튜토리얼 1단계(끌어서 세우기)로 시작');
+  run(s, 12, 0);
+  ok(s.tutorial === 1 && near(s.theta, 12 * DEG, 1e-12) && s.approach === RULES.approachSeconds && s.phase === 'catch', '1단계: 손대기 전에는 12초가 지나도 탑·손님이 그대로 기다림', `${(s.theta / DEG).toFixed(1)}° · 접근 ${s.approach}`);
+  // holding without dragging: the tower falls onto the 32° line and stays (no collapse)
+  const h = T.create({customer: 0, tutorial: true}); let t = 0; while (t < 8) { T.step(h, dt, 0, true); t += dt; }
+  ok(h.phase !== 'result' && near(Math.abs(h.theta), RULES.collapseAngle, 1e-9) && h.over === 0 && h.tutorial === 1, '1단계: 누르기만 하면 32°까지 기울지만 무너지지 않음', `${(h.theta / DEG).toFixed(1)}°`);
+  const e2 = run(s, 6, pd, s => s.tutorial === 2);
+  ok(s.tutorial === 2 && Math.abs(s.theta) <= RULES.tutorialUpright + 1e-9 && e2.some(e => e.type === 'tutorial' && e.step === 2) && RULES.tutorialUpright === 5 * DEG, '끌어서 5° 안으로 세우면 2단계(빵 톡)', `${(s.theta / DEG).toFixed(1)}° · ${s.time.toFixed(1)}초`);
+  run(s, 5, pd, T.ready);
+  const p0 = s.patience; run(s, 9, pd);
+  ok(T.ready(s) && s.patience === p0 && s.phase === 'catch' && s.judgments.length === 0, '2단계: 9초를 기다려도 인내심이 줄지 않고 빵이 저절로 떨어지지 않음');
+  lineUp(s); const j = T.tap(s);
+  ok(j && j.judge === 'perfect' && s.tutorial === 3 && s.events.some(e => e.type === 'tutorial' && e.step === 3), '빵을 꽂으면 3단계(걸으며 균형)');
+  const e3 = run(s, 6, pd, s => s.tutorial === 0);
+  ok(s.tutorial === 0 && s.phase === 'catch' && s.leg === 1 && e3.some(e => e.type === 'tutorial' && e.step === 0) && Math.abs(s.theta) <= RULES.tutorialSafe, '첫 걸음을 마치면 튜토리얼 끝', `${s.time.toFixed(1)}초`);
+  // after the tutorial the normal rules are back: the tower can fall, and a restart has no tutorial
+  run(s, 30, 0);
+  ok(s.phase === 'result' && !s.result.delivered, '튜토리얼이 끝난 뒤에는 원래대로 무너질 수 있음');
+  T.restart(s);
+  ok(s.tutorial === 0 && s.startHold === RULES.startHold, '다시 시작한 판에는 튜토리얼이 없음');
+  // a full careful run with the tutorial still delivers
+  const full = T.create({customer: 0, tutorial: true}); let tt = 0;
+  while (full.phase !== 'result' && tt < 120) { T.step(full, dt, pd(full), true); if (T.ready(full) && Math.abs(T.swingX(full) - T.targetX(full)) < .015) T.tap(full); tt += dt; }
+  ok(full.phase === 'result' && full.result.delivered && full.tutorial === 0, '튜토리얼로 시작한 판도 끝까지 배달됨', `${full.time.toFixed(1)}초`);
+  ok(/const TUT_KEY='hanCheungManDeo\.tutorialDone';/.test(html) && /QS\.get\('tutorial'\)/.test(html) && /T\.create\(\{customer:0,tutorial:wantTutorial\}\)/.test(html)
+    && /if\(ev\.step===0\)\{scene\.coachDone=\.0001;try\{localStorage\.setItem\(TUT_KEY,'1'\);\}catch\{\}\}/.test(html), '화면: 처음 한 번만(기기에 기억), ?tutorial=1 다시 보기 · ?tutorial=0 건너뛰기');
+  ok(/function coach\(u\)/.test(html) && /tutorial\(u\);coach\(u\);/.test(html) && /else if\(s\.tutorial===2\)lines=T\.ready\(s\)&&s\.cells>=T\.RULES\.cellsSweep\?TX\.coach\.tap:TX\.coach\.come;/.test(html)
+    && /else if\(s\.tutorial===3\)lines=TX\.coach\.walk;/.test(html), '화면: 단계마다 안내 글(끌기 → 손님 오는 중 → 톡 → 걷기 → 마무리)');
+}
+
+// ── 2026-12-20 · English version ──
+{
+  const hangul = /[\u3131-\u318e\uac00-\ud7a3]/, ascii = v => typeof v === 'string' && v.length > 0 && !hangul.test(v);
+  ok(T.TITLE_EN === 'One More Layer' && T.TITLE === '한 층만 더', '제목: 한 층만 더 / One More Layer');
+  ok(Object.values(T.MATERIALS).every(m => ascii(m.en)) && T.COMBOS.every(c => ascii(c.en)) && T.CUSTOMERS.every(c => c.en && ascii(c.en.name) && ascii(c.en.rule) && ascii(c.en.bubble)), '빵 5종·조합 3종·손님 6명에 영어 이름과 말풍선');
+  ok(/const LANG=\(\(\)=>\{const q=QS\.get\('lang'\);/.test(html) && /if\(q==='en'\|\|q==='ko'\)return q;/.test(html) && !/LANG_KEY/.test(html)
+    && /return \/\^ko\\b\/i\.test\(typeof navigator!=='undefined'&&navigator\.language\|\|''\)\?'ko':'en';/.test(html), '언어: ?lang=en · ?lang=ko로 고름(그 방문만), 아니면 한국어 브라우저만 한국어 · 나머지는 영어');
+  // both text tables: same keys, and no Korean left in the English one
+  const a = html.indexOf('const TX=EN?{'), b = html.indexOf('\n}:{\n', a), c = html.indexOf('\n};\n', b);
+  const mk = lit => new Function('T', 'cName', 'cRule', 'pct', 'return (' + lit + ')')(T, c => c.en.name, c => c.en.rule, v => Math.round(v * 100));
+  const en = mk(html.slice(a + 12, b + 2)), ko = mk(html.slice(b + 3, c + 2));
+  const flat = (o, out = []) => { for (const v of Object.values(o)) { if (typeof v === 'string') out.push(v); else if (Array.isArray(v)) out.push(...v); else if (typeof v === 'object') flat(v, out); } return out; };
+  const r = {restartFrom: 'next', delivered: true, perfects: 3, goods: 2, misses: 1, bestStreak: 3, tilt: 4, progress: .7, fevers: 1, saves: 1, tip: 120, patience: .6, combos: []};
+  const calls = t => [t.combo('Cheese Milk', 60), t.save(50), t.best(9), t.seal(9), t.height(9), t.score(900), t.bonus(60), t.bonusIn(60), t.stat1(r), t.stat2(r), t.stat2({...r, delivered: false}), t.tip(r), t.bestScore(900),
+    ...['start', 'checkpoint', 'next', 'day'].flatMap(k => [t.ahead({...r, restartFrom: k}, T.CUSTOMERS[0], T.CUSTOMERS[1]), t.next({...r, restartFrom: k}), t.ttl({...r, restartFrom: k}), t.ttl({...r, restartFrom: k, delivered: false})])];
+  ok(JSON.stringify(Object.keys(en)) === JSON.stringify(Object.keys(ko)) && JSON.stringify(Object.keys(en.coach)) === JSON.stringify(Object.keys(ko.coach)), '글 표: 한국어와 영어의 항목이 같음', Object.keys(en).length + '개');
+  const enAll = [...flat(en), ...calls(en)], koAll = [...flat(ko), ...calls(ko)];
+  ok(enAll.every(ascii), '영어판: 한글이 한 글자도 남지 않음', enAll.filter(v => !ascii(v)).join(' | '));
+  ok(koAll.every(v => typeof v === 'string' && v.length > 0) && ko.best(9) === '최고 9층' && ko.next({restartFrom: 'start'}) === '탭 · 처음부터 다시' && ko.ttl({delivered: false}) === '탑이 무너졌어요', '한국어판: 글귀는 그대로');
+  // every drawn literal goes through the table: no Korean string literal is left in a draw call
+  const body = html.slice(html.indexOf('\n};\ntry{document.documentElement.lang'));
+  const left = body.split('\n').filter(l => !/^\s*\/\//.test(l)).map(l => l.replace(/\/\/.*$/, '')).filter(l => /fillText\([^)]*[\uac00-\ud7a3]|outlined\('[^']*[\uac00-\ud7a3]|text:'[^']*[\uac00-\ud7a3]/.test(l));
+  ok(left.length === 0, '화면에 그리는 글귀는 모두 글 표(TX)를 거침', left.map(l => l.trim().slice(0, 60)).join(' | '));
+  ok(/,TITLE=EN\?T\.TITLE_EN:T\.TITLE;/.test(html) && !/T\.TITLE[,)]/.test(html.replace('EN?T.TITLE_EN:T.TITLE', '')) && /scene\.bubbleText=cBubble\(T\.customer\(s\)\)/.test(html) && /TX\.combo\(comboName\(ev\.name\),ev\.bonus\)/.test(html),
+    '제목·손님 말풍선·조합 이름도 언어를 따름');
+  ok(/document\.documentElement\.lang=LANG;document\.title=TITLE;cv\.setAttribute\('aria-label',TX\.aria\);document\.getElementById\('turn'\)\.textContent=TX\.turn;/.test(html), '문서 언어·제목·화면 읽기 설명·가로 안내도 바뀜');
 }
 
 console.log(failed ? `\n${failed}/${count} FAILED` : `\nALL PASS (${count})`);
