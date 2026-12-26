@@ -139,10 +139,10 @@
   const MIX = {
     order: ['warn', 'lure', 'perfect', 'land', 'ui', 'steps', 'ambience', 'bgm'],
     buses: {warn: {db: -4, priority: 7}, lure: {db: -6, priority: 6}, perfect: {db: -5, priority: 5}, land: {db: -5, priority: 4},
-      ui: {db: -8, priority: 3}, steps: {db: -13, priority: 2}, ambience: {db: -15, priority: 0}, bgm: {db: -17, priority: 0}},
+      ui: {db: -8, priority: 3}, steps: {db: -13, priority: 2}, ambience: {db: -12, priority: 0}, bgm: {db: -17, priority: 0}},
     duck: {by: ['warn', 'lure'], target: 'bgm', db: -6, seconds: .5},
     fever: {semitones: 2},
-    master: -3, limiter: {threshold: -6, ratio: 12, attack: .003, release: .12}, voices: 9,
+    master: 1, limiter: {threshold: -6, ratio: 12, attack: .003, release: .12}, voices: 9,
   };
 
   // small deterministic random numbers, so a run can be replayed in a test

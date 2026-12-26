@@ -197,7 +197,7 @@ function loop(id, out, vol) {      // two sources crossfading, so a short record
 }
 function duck() { if (!ac) return; const d = T.MIX.duck, t = ac.currentTime, p = duckNode.gain; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(db(d.db), t + .03); p.setValueAtTime(db(d.db), t + d.seconds); p.linearRampToValueAtTime(1, t + d.seconds + .15); }
 function sfx(id, b, {vol = 1, st = 0, when = 0, name = id} = {}) {
-  mixLog.push({name, id, bus: b, at: +clock.toFixed(2)}); if (mixLog.length > 200) mixLog.shift();
+  mixLog.push({name, id, bus: b, at: +clock.toFixed(2), vol, st, when}); if (mixLog.length > 200) mixLog.shift();
   if (T.MIX.duck.by.includes(b)) duck();
   if (!ac || !buf[id] || muted) return;
   const t = ac.currentTime + when, pr = T.MIX.buses[b].priority;
