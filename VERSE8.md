@@ -1,5 +1,12 @@
 # 한 층만 더 · Verse8 출품 준비물 최종 점검
 
+> **2026-12-26 갱신 (v3)** · 아래 본문은 12/19~12/20 점검 기록이고, 파일 구성은 v3에서 바뀌었습니다.
+> - 출품용 ZIP은 잼 전용 브랜치 `claude/one-more-layer-jam-verse8`에서 `bash christmas-jam-only/tower/build.sh <새 폴더>`로 만듭니다. 효과음·환경음·배경음악이 모두 VARCO입니다.
+> - 들어가는 파일은 `index.html`, `package.json`, `.gitignore`와 `public/` 아래 `tower.js`·`stats.js`·`game.js`·`sounds.js`, `assets/`(빵, `cat`, `customers`, `fonts`, `scene`, `sky`, `treats`, `ui`)입니다. 71개, ZIP 4.2 MB입니다.
+> - `vite build --base ./`(Vite 5.4.21)를 돌려 결과물의 코드와 소리가 원본과 같은 바이트인 것을 확인했습니다. Verse8에 올려 보지는 않았습니다.
+> - 표지와 스크린샷은 `prototype/bread-tower/shots/`, 설명 글은 `prototype/bread-tower/SUBMISSION.md`에 있습니다.
+> - 마감은 잼 페이지에서 다시 읽었습니다: 2026-12-29 17:00 KST. 참가 신청과 태그 `2026 x mas`가 둘 다 필요합니다.
+
 2026-12-19에 `main`(`7a8cffa`)의 `prototype/bread-tower/`를 기준으로 점검했습니다. 게임 코드·규칙·수치·소리는 바꾸지 않았습니다. 마감은 **2026-12-29 17:00 KST**입니다.
 
 ## 하지 않은 것, 하지 않는 것
