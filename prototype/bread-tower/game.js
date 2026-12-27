@@ -38,7 +38,10 @@ const WORDS = {
     daySum: (s, m) => `${s} / ${m} stars`, total: 'Total', rank: ['Apprentice baker', 'Snow village baker', 'Master of balance', 'Legend of Christmas'],
     howTitle: 'How to play', how: [['Balance', 'Drag toward the lean', 'Arrow keys toward the lean'], ['Drop', 'Tap when the loaf is above the tower', 'Space when the loaf is above the tower'], ['Hearts', 'Past the red line, the top loaf falls', 'Past the red line, the top loaf falls'], ['One more?', 'Every 5 layers, deliver or push your luck', 'Every 5 layers, deliver or push your luck']],
     practice: 'Practice', gotIt: 'Got it', pause: 'Paused', resume: 'Resume', help: 'How to play', soundOn: 'Sound on', soundOff: 'Sound off', other: '한국어',
-    newRec: n => `${n} layers, your tallest yet`,
+    ranking: 'Ranking', rankTag: 'Rank', mine: 'My climbs', you: 'You', place: n => `#${n}`, nLayers: n => `${n} layers`, nPoints: n => `${n} pts`, newName: 'New name', close: 'Close', bestPlace: (n, r) => `Best ${n} layers  ·  #${r}`,
+    joining: 'Finding the other bakers…', offline: 'Ranking is resting. Your climbs are safe', noRuns: 'No climbs yet. Stack your first tower!', noRank: 'Stack a tower to join', sample: 'Preview only: sample players', bakers: n => `${n} baker${n === 1 ? '' : 's'}`,
+    rankNow: r => `You are #${r}`, rankUp: (a, b) => `#${a} to #${b}!`, bestIs: n => `Your best: ${n} layers`, beat: n => `You beat your ${n} layers!`, firstRec: 'Your first record!',
+    moreRec: n => n === 1 ? 'One more for a new record!' : `${n} more for a new record`, moreRank: (n, r) => n === 1 ? `One more layer for #${r}!` : `${n} more for #${r}!`, isFirst: 'You are at the very top!', recNow: 'New record!', rankPass: r => `Now #${r}!`,
   },
   ko: {
     title: '한 층만 더', logo: ['한 층', '만 더'], tag: '쌓고, 버티고, 딱 한 층만 더',
@@ -65,7 +68,10 @@ const WORDS = {
     daySum: (s, m) => `별 ${s} / ${m}`, total: '합계', rank: ['견습 제빵사', '눈꽃 마을 제빵사', '균형의 달인', '크리스마스의 전설'],
     howTitle: '게임 방법', how: [['균형', '탑이 기운 쪽으로 끌어요', '탑이 기운 쪽 방향키를 눌러요'], ['쌓기', '빵이 탑 바로 위에 오면 톡', '빵이 탑 바로 위에 오면 스페이스'], ['하트', '빨간 선을 넘으면 맨 위 빵을 잃어요', '빨간 선을 넘으면 맨 위 빵을 잃어요'], ['한 층만 더?', '5층마다 배달할지 더 쌓을지 골라요', '5층마다 배달할지 더 쌓을지 골라요']],
     practice: '연습하기', gotIt: '알겠어요', pause: '잠깐 멈춤', resume: '계속하기', help: '게임 방법', soundOn: '소리 켜짐', soundOff: '소리 꺼짐', other: 'English',
-    newRec: n => `${n}층, 지금까지 가장 높아요`,
+    ranking: '랭킹', rankTag: '랭킹', mine: '내 기록', you: '나', place: n => `${n}위`, nLayers: n => `${n}층`, nPoints: n => `${n}점`, newName: '이름 바꾸기', close: '닫기', bestPlace: (n, r) => `최고 ${n}층  ·  ${r}위`,
+    joining: '다른 제빵사를 찾는 중…', offline: '랭킹이 잠시 쉬어요. 내 기록은 그대로예요', noRuns: '아직 기록이 없어요. 첫 탑을 쌓아 봐요!', noRank: '탑을 쌓으면 순위에 올라요', sample: '미리보기용 예시 순위예요', bakers: n => `제빵사 ${n}명`,
+    rankNow: r => `지금 ${r}위`, rankUp: (a, b) => `${a}위에서 ${b}위로!`, bestIs: n => `내 최고 ${n}층`, beat: n => `지난 최고 ${n}층을 넘었어요!`, firstRec: '첫 기록이에요!',
+    moreRec: n => n === 1 ? '한 층만 더 쌓으면 새 기록!' : `${n}층 더 쌓으면 새 기록`, moreRank: (n, r) => n === 1 ? `한 층만 더 쌓으면 ${r}위!` : `${n}층 더 쌓으면 ${r}위!`, isFirst: '지금 가장 높은 탑이에요!', recNow: '새 기록!', rankPass: r => `${r}위로 올라섰어요!`,
   },
 };
 let TX = WORDS[LANG];
@@ -77,11 +83,14 @@ function applyLang() { try { document.documentElement.lang = LANG; document.titl
 applyLang();
 
 // ---------------------------------------------------------------- saved progress
-const SAVE_KEY = 'oneMoreLayer.save.v3', TUT_KEY = 'oneMoreLayer.tutorialDone', BEST_KEY = 'hanCheungManDeo.bestLayers';
+const SAVE_KEY = 'oneMoreLayer.save.v3', TUT_KEY = 'oneMoreLayer.tutorialDone';
 const save = (() => { const d = {customer: 0, day: 0, daily: []}; try { Object.assign(d, JSON.parse(store.get(SAVE_KEY) || '{}')); } catch {}
   if (!(d.customer >= 0 && d.customer < 6)) d.customer = 0; if (!Array.isArray(d.daily)) d.daily = []; return d; })();
 const putSave = () => store.set(SAVE_KEY, JSON.stringify(save));
-let bestLayers = +store.get(BEST_KEY) || 0;
+const rank = OneMoreLayerRank.create({get: store.get, set: store.set}), rName = n => OneMoreLayerRank.nameOf(n, LANG), rFace = n => T.CUSTOMERS[OneMoreLayerRank.faceOf(n)];
+// A page that has a server for the ranking (the Verse8 edition) hands it over here; every other page keeps this device's own climbs.
+const joinRank = () => { if (window.OneMoreLayerServer && !rank.linked()) rank.link(window.OneMoreLayerServer); };
+addEventListener('one-more-layer-server', joinRank);
 const tutorialWanted = () => { const q = QS.get('tutorial'); return q === '1' ? true : q === '0' ? false : store.get(TUT_KEY) !== '1'; };
 
 // ---------------------------------------------------------------- layout
@@ -229,7 +238,7 @@ function ambience() {      // the wind grows with height and swells in a gust; t
 // ---------------------------------------------------------------- state
 let mode = 'title', s = T.create({customer: save.customer, day: save.day}), clock = 0, playT = 0, titleT = 0;
 let popups = [], sparks = [], debris = [], flakes = null, puffs = [], prints = [], coins = [];
-let shake = 0, flash = 0, ground = 0, slow = 0, drop = null, land = 0, jelly = 0, jellyV = 0, cardT = 0, best = {isNew: false}, stepT = 0, stepI = 0, heartPop = 0, coachDone = 0, helpFrom = null, walkClock = 0, offerT = 0, bubbleT = 0, iris = 0, shownScore = 0, tutStep = 0, steerHint = 0, autoTutorial = false, starSaid = 0;
+let shake = 0, flash = 0, ground = 0, slow = 0, drop = null, land = 0, jelly = 0, jellyV = 0, cardT = 0, best = {isNew: false, was: 0}, passed = 0, stepT = 0, stepI = 0, heartPop = 0, coachDone = 0, helpFrom = null, walkClock = 0, offerT = 0, bubbleT = 0, iris = 0, shownScore = 0, tutStep = 0, steerHint = 0, autoTutorial = false, starSaid = 0;
 const cam = {x: 0, y: 0, z: 1.3}, sky = {a: 3};
 const stats = BreadTowerStats.create(BreadTowerStats.localStore());
 window.__breadTowerStats = () => stats.get();
@@ -238,7 +247,7 @@ function begin(tutorial) {
   s = T.create({customer: tutorial ? 0 : save.customer, day: tutorial ? 0 : save.day, tutorial, seed: Math.floor(Math.random() * 1e6)}); if (!tutorial) s.daily = save.daily.slice();
   autoTutorial = tutorial; mode = 'play'; resetView(); stats.runStarted(); handle();
 }
-function resetView() { popups = []; sparks = []; debris = []; coins = []; drop = null; land = 0; jelly = jellyV = 0; cardT = 0; iris = .0001; slow = 0; bubbleT = 0; coachDone = 0; shownScore = 0; tutStep = s.tutorial; starSaid = 0; if (bgm) bgm.rate(1); }
+function resetView() { popups = []; sparks = []; debris = []; coins = []; drop = null; land = 0; jelly = jellyV = 0; cardT = 0; iris = .0001; slow = 0; bubbleT = 0; coachDone = 0; shownScore = 0; tutStep = s.tutorial; starSaid = 0; passed = 0; if (bgm) bgm.rate(1); }
 function goHome() { mode = 'title'; titleT = 0; s = T.create({customer: save.customer, day: save.day}); s.events.length = 0; resetView(); iris = 0; }
 function pop(t, kind, delay = 0, px = 0) { popups.push({t, kind, a: -delay, px}); }
 
@@ -285,9 +294,9 @@ addEventListener('keydown', e => {
   if (loading) return;
   if (go) keyboardUser = true;
   if (c === 'KeyM' && !e.repeat) setMuted(!muted);
-  if ((c === 'Escape' || c === 'KeyP') && !e.repeat) { if (mode === 'play' && s.phase !== 'result') { mode = 'pause'; sfx('S04', 'ui'); } else if (mode === 'pause') resume(); else if (mode === 'help') closeHelp(); return; }
+  if ((c === 'Escape' || c === 'KeyP') && !e.repeat) { if (mode === 'play' && s.phase !== 'result') { mode = 'pause'; sfx('S04', 'ui'); } else if (mode === 'pause') resume(); else if (mode === 'help') closeHelp(); else if (mode === 'rank') closeRank(); return; }
   if (!go) return;
-  if (mode === 'title') startPlay(); else if (mode === 'pause') resume(); else if (mode === 'help') closeHelp();
+  if (mode === 'title') startPlay(); else if (mode === 'pause') resume(); else if (mode === 'help') closeHelp(); else if (mode === 'rank') closeRank();
   else if (s.phase === 'offer') { if (offerT > .6) pick(c === 'Enter' ? 'deliver' : 'more'); }
   else if (s.phase === 'result') { if (cardT > .7) advance(); } else press();
 });
@@ -298,6 +307,9 @@ const stickNow = () => ptr ? (dragOn() ? T.stickFromDrag(ptr.dx) : 0) : keyStick
 function startPlay() { sfx('S01', 'ui', {name: 'start'}); begin(tutorialWanted() && !(save.customer > 0)); }
 function resume() { sfx('S05', 'ui'); mode = 'play'; }
 function openHelp(from) { sfx('S07', 'ui'); helpFrom = from; mode = 'help'; }
+let rankFrom = 'title';
+function openRank(from) { sfx('S07', 'ui'); rankFrom = from; mode = 'rank'; if (rank.linked()) rank.sync(); }
+function closeRank() { sfx('S03', 'ui'); mode = rankFrom; }
 function closeHelp() { sfx('S03', 'ui'); mode = helpFrom === 'play' ? 'pause' : 'title'; }
 function press() { if (loading || mode !== 'play' || s.phase === 'result' || s.phase === 'offer') return; T.tap(s); handle(); }
 function pick(what) { if (s.phase !== 'offer') return; T.choose(s, what); sfx(what === 'more' ? 'S25' : 'S02', 'ui', {name: 'choose:' + what}); handle(); }
@@ -329,6 +341,7 @@ function handle() {
         if (ev.judge === 'perfect') { flash = .14; burst(tx, ty, 20, ['#ffd23c', '#fff6c2', T.MATERIALS[ev.kind].color], 190, true); } else burst(tx, ty, 8, ['#fff', T.MATERIALS[ev.kind].color], 90);
         if (ev.judge === 'miss') sfx('S10', 'ui', {vol: .6});
         if (T.overtime(s)) pop(mName(ev.kind), 'treat', .35);
+        if (T.overtime(s)) { const h = s.layers.length, b = rank.best().layers, at = h > b ? rank.rankAt(h) : null; if (at && at < (rank.rankAt(h - 1) || 1e9) && at !== passed) { passed = at; pop(TX.rankPass(at), 'arrive', .55, 1.1); sfx('S46', 'ui', {when: .5, st: 4, name: 'rank'}); } else if (h === b + 1 && b >= R.legs + 3) { pop(TX.recNow, 'arrive', .55, 1.1); sfx('S46', 'ui', {when: .5, st: 4, name: 'record'}); } }
       }
     }
     if (ev.type === 'combo') { pop(TX.combo(comboName(ev.name), ev.bonus), 'combo', .3); sfx('S35', 'ui', {when: .14, st: 3, name: 'combo'}); }
@@ -341,7 +354,7 @@ function handle() {
     if (ev.type === 'arrive') { sfx('S46', 'land', {name: 'arrive'}); pop(TX.arrive, 'arrive', .2, 1.3); }
     if (ev.type === 'bulb') { sfx('S47', 'ui', {st: ev.index * .6, vol: .7, name: 'bulb'}); if (ev.index === R.bulbs - 1) { const [x, y] = treeStar(); burst(x, y, 30, ['#ffd23c', '#fff'], 260, true); sfx('S16', 'lure', {name: 'cheer'}); } }
     if (ev.type === 'delivered' || ev.type === 'topple' || ev.type === 'collapse') {
-      const r = ev.result; stats.resultShown(); best = {isNew: r.height > bestLayers && r.height > 3, old: bestLayers}; if (r.height > bestLayers) { bestLayers = r.height; store.set(BEST_KEY, String(bestLayers)); }
+      const r = ev.result; stats.resultShown(); { const a = rank.add(r.height, r.score); best = {isNew: a.isNew, was: a.was.layers}; }
       cardT = ev.type === 'delivered' ? 0 : -1.5;
       if (r.delivered) { save.daily = s.daily.slice(); save.day = s.day; save.customer = Math.min(5, s.customer + 1); if (r.restartFrom === 'day') save.customer = 5; putSave(); }
       if (ev.type === 'delivered') sfx(r.restartFrom === 'day' ? 'S49' : 'S48', 'ui', {name: 'delivered'});
@@ -446,7 +459,8 @@ function snowfall(dt, front) {
   const wind = s.w ? Math.sign(s.w) * 2.2 : 0, thin = 1 - .75 * smooth(20, 30, sky.a);
   for (const f of flakes) { const near = f.d > .82; if (near !== front) continue; if (!paused()) { f.y += dt * (.05 + .1 * f.d); f.x += dt * (Math.sin(clock * .7 + f.p) * .012 + wind * .3 * f.d); if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } f.x = (f.x + 1) % 1; } const r = near ? u * .07 * f.d : 1.2 + f.d * 1.9; pic('props/snow.png', f.x * W, f.y * H, r * 2, r * 2, {a: (near ? .6 : .35 + .6 * f.d) * thin}); }
 }
-const paused = () => mode === 'pause' || mode === 'help';
+const paused = () => mode === 'pause' || mode === 'help' || mode === 'rank';
+const onTitle = () => mode === 'title' || (mode === 'help' && helpFrom === 'title') || (mode === 'rank' && rankFrom === 'title');
 
 // close to the camera: drifts and a few things half out of the picture
 const NEAR = ['scene/pines.webp', 'sky/gift.webp', 'treats/yulelog.webp', 'scene/pines.webp', 'treats/wreath.webp', 'scene/snowcat.webp', 'scene/pines.webp', 'sky/cheese.webp'];
@@ -573,6 +587,7 @@ function coinDraw(dt) { for (const c of coins) { if (!paused()) c.t += dt; if (c
 function offer(dt) {
   if (s.phase !== 'offer') return; offerT += dt; const k = back((offerT - .1) / .3); g.fillStyle = `rgba(10,14,50,${.42 * clamp(offerT / .3, 0, 1)})`; g.fillRect(0, 0, W, H); const w = Math.min(CW * .94, Math.max(u * 5.2, 300)), x = W / 2 - w / 2, bh = Math.max(48, u * 1.12), y = H - SAB - u * .4 - bh * 2 - u * .26 + (1 - k) * u * 3;
   text(s.extra ? TX.offerMore(s.layers.length) : TX.offer, W / 2, y - u * 1.0, u * .4, '#fff', {stroke: '#1a2050', max: CW * .94}); text(s.pot ? TX.riskPot(s.pot) : TX.risk, W / 2, y - u * .45, u * .28, '#ffd9a0', {stroke: '#1a2050', max: CW * .92});
+  const ch = rank.chase(s.layers.length), aim = !ch ? null : ch.first ? TX.isFirst : ch.self ? TX.moreRec(ch.more) : TX.moreRank(ch.more, ch.rank); if (aim) text(aim, W / 2, y - u * 1.62, u * .34, '#ffd23c', {stroke: '#5a2a10', max: CW * .94});
   const go = what => () => { if (offerT > .35) pick(what); }, kb = keyboardUser;
   const next = T.TREATS[s.extra % T.TREATS.length], wob = reduce ? 0 : Math.sin(clock * 5) * u * .03;
   pill('more', TX.more, x, y + wob, w, bh * 1.12, 'red', go('more'), {sub: TX.morePot(T.potNext(s), T.nextGoal(s)), key: kb ? 'Space' : null, pad: bh * 1.0}); if (!kb) loaf(next, x + bh * .66, y + wob + bh * .95, bh * .86, Math.sin(clock * 3) * .1);
@@ -585,7 +600,7 @@ function starRow(n, x, y, r, t) { for (let i = 0; i < 3; i++) { const cx = x + (
 function row3(items, x, y, w, px) { const n = items.length; items.forEach(([a, b], i) => { const cx = x + w * (i + .5) / n; text(a, cx, y - px * .62, px * .82, '#7a5638', {max: w / n * .94}); text(b, cx, y + px * .5, px * 1.08, '#5a3420', {max: w / n * .94}); }); }
 function card(dt) {
   if (s.phase !== 'result') return; if (!paused()) cardT += dt; if (cardT < 0) return; const r = s.result, day = r.restartFrom === 'day' && r.delivered; if (day && cardT > 0 && dayPage) return dayCard();
-  const key = !r.delivered || r.toppled ? 'U06' : best.isNew ? 'U04' : 'U03', F = FR[key], im = img(`ui/${key}.webp`), k = reduce ? 1 : back(cardT / .42), cw = Math.min(CW * .95, H * .7, (H - 8 - Math.max(u * 1.75, 44 + u * .4)) / 1.25), ch = cw * 1.25, x = W / 2 - cw / 2, tot = ch + Math.max(u * 1.75, 44 + u * .4), y = Math.max(SAT + 4, (H - tot) / 2) + (1 - k) * H * .5, Y = f => y + f * ch;
+  const key = !r.delivered || r.toppled ? 'U06' : best.isNew ? 'U04' : 'U03', F = FR[key], im = img(`ui/${key}.webp`), k = reduce ? 1 : back(cardT / .42), wide = W - CW * .95 > 470, sh = Math.max(46, u * .82), above = wide ? 0 : sh + u * .14, cw = Math.min(CW * .95, H * .7, (H - SAT - 8 - above - Math.max(u * 1.6, 44 + u * .4)) / 1.25), ch = cw * 1.25, x = W / 2 - cw / 2, tot = above + ch + Math.max(u * 1.6, 44 + u * .4), y = Math.max(SAT + 4, (H - tot) / 2) + above + (1 - k) * H * .5, Y = f => y + f * ch;
   g.fillStyle = `rgba(10,12,44,${.6 * clamp(cardT / .3, 0, 1)})`; g.fillRect(0, 0, W, H); if (im) g.drawImage(im, x, y, cw, ch); else panel(x, y, cw, ch);
   const ttl = r.toppled ? TX.cardTopple : !r.delivered ? TX.cardFail : best.isNew ? TX.cardBest : TX.cardOk; text(ttl, x + F.title[0] * cw, Y(F.title[1]), cw * .078, '#5a3420', {max: cw * F.title[2]});
   text(String(r.height), x + F.seal[0] * cw, Y(F.seal[1]) - cw * .008, cw * .062, r.delivered ? '#256a48' : '#a82a22'); text(TX.layers, x + F.seal[0] * cw, Y(F.seal[1]) + cw * .036, cw * .026, r.delivered ? '#256a48' : '#a82a22');
@@ -598,6 +613,7 @@ function card(dt) {
   else if (!r.delivered) { panel(x + cw * .2, Y(F.btn[0]), cw * .56, ch * (F.btn[1] - F.btn[0]), cw / 900); const cy = Y((F.btn[0] + F.btn[1]) / 2); for (let i = 0; i < 3; i++) heart(W / 2 + (i - 1) * cw * .085 - cw * .02, cy, cw * .032 * (reduce ? 1 : back((cardT - .6 - i * .12) / .3))); }
   const by = y + ch + u * .22, bh = Math.max(44, u * .95), main = day ? TX.cardDay : r.delivered ? TX.next : TX.retry, sw = bh * 1.35, bwid = Math.min(cw, Math.max(u * 5, 250)), bx = x + (cw - bwid) / 2, ok = f => () => { if (cardT > .5) f(); };
   if (r.delivered) pill('again', TX.again, bx, by, sw, bh, 'cream', ok(() => advance('retry')), {px: bh * .32}); else pill('homeB', TX.home, bx, by, sw, bh, 'cream', ok(goHome), {px: bh * .3});
+  const yy = Math.max(SAT + 4, (H - tot) / 2); g.save(); g.globalAlpha = clamp((cardT - .35) / .25, 0, 1); if (wide) rankStrip(x + cw + 14, yy + ch * .06, Math.min(290, W - x - cw - 28), Math.max(sh, 50)); else rankStrip(x + cw * .03, yy, cw * .94, sh); g.restore();
   pill('main', main, bx + sw + u * .16, by, bwid - sw - u * .16, bh, r.delivered ? 'green' : 'red', ok(() => day ? (dayPage = true, cardT = .0001, sfx('S49', 'ui')) : advance()), {key: keyboardUser ? 'Enter' : null});
 }
 let dayPage = false;
@@ -627,8 +643,9 @@ function title(dt) {
   const prog = save.customer > 0 || save.day > 0, bw = Math.min(CW * .7, Math.max(u * 3.5, 180)), bh = Math.max(44, u * .92), by = Math.min(H - SAB - u * (prog ? 1.03 : .63) - bh, cy + z * .3) , pulse = reduce ? 1 : 1 + .018 * Math.sin(clock * 4); g.save(); g.translate(cx, by + bh / 2); g.scale(pulse, pulse); g.translate(-cx, -by - bh / 2); pill('play', prog ? TX.cont : TX.play, cx - bw / 2, by, bw, bh, 'red', startPlay, {key: keyboardUser ? 'Enter' : null}); g.restore();
   const iy = by + bh + u * .3; if (prog) { T.CUSTOMERS.forEach((c, i) => { const x = cx + (i - 2.5) * u * .62, e = save.daily[i], cur = i === save.customer; g.globalAlpha = e || cur ? 1 : .55; face(c, x, iy, u * .2); g.globalAlpha = 1; for (let q = 0; q < 3; q++) starPic(x + (q - 1) * u * .14, iy + u * .3, u * .075, !!e && q < e.stars, e ? 1 : .6); }); }
   else { const y = iy + u * .02, half = Math.min(CW * .25, u * 1.25), kk = keyboardUser; if (kk) { keycap('ArrowLeft', cx - half - u * .52, y, u * .34); keycap('ArrowRight', cx - half - u * .12, y, u * .34); text(TX.keyDrag, cx - half + u * .14, y, u * .25, '#3a4684', {align: 'left'}); const w = keycap('Space', cx + half - u * .1, y, u * .34); text(TX.keyTap, cx + half - u * .02 + w / 2, y, u * .25, '#3a4684', {align: 'left'}); } else { text(TX.ctlDrag + '   ·   ' + TX.ctlTap, cx, y, u * .27, '#3a4684', {max: CW * .92}); } }
-  if (bestLayers > 3) text(TX.best(bestLayers), cx, H - SAB - u * .2, u * .22, '#4a578f', {max: CW * .8});
+  const bl = rank.best().layers; if (bl > 3) text(rank.me && rank.state === 'on' ? TX.bestPlace(bl, rank.me.rank) : TX.best(bl), ...(L0 < 110 || H - SAB - u * .2 - iy > (prog ? u * .45 : u * .14) + MIN() * .8 ? [cx, H - SAB - u * .2, u * .22, '#4a578f', {max: CW * .8}] : [L0 - 24, H - SAB - u * .35, u * .3, '#3a4684', {align: 'right', max: L0 - 36}]));
   const s0 = Math.max(44, u * .66), yy = SAT + 10 + u * .2, rx = L0 + CW - s0 - 8; icon('mute', muted ? 'sound-off' : 'sound-on', rx, yy, s0, () => { setMuted(!muted); sfx('S02', 'ui'); }); disc('help', '?', rx, yy + s0 + 6, s0, () => openHelp('title')); disc('lang', LANG === 'en' ? '한' : 'EN', L0 + 8, yy, s0, () => { sfx('S08', 'ui'); setLang(LANG === 'en' ? 'ko' : 'en'); }, LANG === 'en' ? .42 : .34);
+  button('rank', L0 + 8, yy + s0 + 6, s0, s0, () => openRank('title'), () => { const q = L0 + 8 + s0 / 2, w = yy + s0 + 6; pic('ui/cookie.webp', q, w + s0 / 2, s0, s0 * .96); starPic(q, w + s0 * .33, s0 * .17); text(TX.rankTag, q, w + s0 * .67, s0 * .2, '#6a2f1a', {max: s0 * .92}); });
 }
 function sheet(w, h) {      // the ribbon-and-bell page; its bow and bell stick out past the paper
   g.fillStyle = 'rgba(10,12,44,.62)'; g.fillRect(0, 0, W, H); const k = w / 562, x = W / 2 - w / 2, y = Math.max(SAT + 4 + 76 * k, (H - h) / 2 + 30 * k); slice('ui/sheet.webp', x - 43 * k, y - 76 * k, 640 * k, h + 84 * k, [250, 205, 170, 92], k); return [x, y];
@@ -640,6 +657,31 @@ function help() {
     if (i === 0) { const th = .24 * Math.sin(clock * 2); mini(th); arrow(ix + Math.sign(th) * q * .33, iy - q * .2, Math.sign(th) || 1, q * .26, 1); } else if (i === 1) { const sx = Math.sin(clock * 2.6), p = mini(0, 2); if (Math.abs(sx) < .25) glow(ix, p[1] - q * .16, q * .4, '#ffe26a', .8); loaf('berry', ix + sx * q * .34, p[1] - q * .08, q * .46); } else if (i === 2) { mini(.45, 3); for (let k = 0; k < 4; k++) pic('props/bar-red.webp', ix + q * (.2 + k * .075), iy + q * (.24 - k * .16), q * .14, q * .045, {rot: -1.13}); for (let k = 0; k < 3; k++) heart(ix - q * .34 + k * q * .19, iy - q * .33, q * .08, k < 2); } else { const p = mini(.04 * Math.sin(clock * 3), 4); glow(ix, p[1] - q * .1, q * .4, '#ffe26a', .6); loaf('treeloaf', p[0], p[1] + q * .02, q * .3, .04); }
     text(a, x + w * .345, ry + rh * .27, u * .33, '#a82a22', {align: 'left', max: w * .56}); wrap(K ? c : b, x + w * .345, ry + rh * .62, u * .25, w * .57, '#5a3420'); });
   const by = y + h * .935 - bh; pill('practice', TX.practice, x + w * .09, by, w * .4, bh, 'cream', () => { sfx('S02', 'ui'); begin(true); }); pill('ok', TX.gotIt, x + w * .52, by, w * .4, bh, 'red', closeHelp);
+}
+// The ranking: everybody's best climb where there is a server, this device's own climbs where there is none.
+function rankSheet() {
+  const on = rank.linked(), live = rank.state === 'on', w = Math.min(CW * .9, Math.max(u * 5.4, 300)), full = Math.min(H * .9 - w * .1, Math.max(u * 8.3, 340)), bh = Math.max(44, full * .095);
+  const list = live ? rank.top : rank.runs.map((c, i) => ({rank: i + 1, layers: c.layers, score: c.score, own: true})), note = rank.example ? TX.sample : live ? TX.bakers(rank.total) : on ? (rank.state === 'off' ? TX.offline : TX.joining) : list.length ? null : TX.noRuns;
+  const want = list.length + (live && !rank.me ? 1 : 0), h = Math.min(full, w * (note ? .25 : .2) + Math.max(want, 3) * u * .8 + bh + full * .06 + u * .2), [x, y] = sheet(w, h), by = y + h - full * .06 - bh;
+  text(on ? TX.ranking : TX.mine, W / 2 + w * .06, y + w * .115, u * .42, '#a82a22', {max: w * .44});
+  if (note) text(note, W / 2, y + w * .205, u * .25, '#6b4a34', {max: w * .84});
+  const y0 = y + w * (note ? .25 : .2), room = by - y0 - u * .12, least = Math.max(37, u * .62), n = Math.min(8, Math.floor(room / least)), rh = Math.min(room / clamp(want, 1, n), u * .8); let rows = list.slice(0, n);
+  if (!want) { const im = img('cat/hello.webp'), ch = room * .92; if (im) g.drawImage(im, W / 2 - ch * im.naturalWidth / im.naturalHeight / 2, y0 + room * .04, ch * im.naturalWidth / im.naturalHeight, ch); }
+  if (live && !rows.some(e => e.me)) { rows = rows.slice(0, n - 1); rows.push(rank.me ? {...rank.me, name: rank.name, me: true} : {rank: 0, name: rank.name, me: true}); }
+  const rx = x + w * .07, rw = w * .86; rows.forEach((e, i) => { const cy = y0 + rh * (i + .5), bx = rx + rh * .5, big = Math.min(u * .32, rh * .42), low = Math.min(u * .23, rh * .3); if (e.me) panel(rx - w * .02, cy - rh * .49, rw + w * .04, rh * .98, rh / 190);
+    if (e.rank && e.rank <= 3) { pic(`ui/seal${e.rank === 1 ? '' : '-green'}.webp`, bx, cy, rh * .82, rh * .79); text(String(e.rank), bx, cy + rh * .01, big, '#fff'); } else text(e.rank ? String(e.rank) : '?', bx, cy, big, '#5a3420', {max: rh * .95});
+    if (e.own) loaf(['milk', 'cheese', 'berry', 'honey', 'apple'][i % 5], bx + rh * .95, cy + rh * .24, rh * .72); else face(rFace(e.name), bx + rh * .95, cy, rh * .36);
+    const nx = bx + rh * 1.4, end = rx + rw - w * .015, two = LANG === 'en', lw = e.layers ? (g.font = font(Math.max(two ? low : big, MIN())), g.measureText(two ? TX.layers : TX.nLayers(e.layers)).width + rh * .12) : 0; text(e.own ? TX.nPoints(e.score.toLocaleString('en-US')) : rName(e.name), nx, cy - (e.own ? 0 : rh * .17), Math.min(u * .245, rh * .36), e.me ? '#a82a22' : '#5a3420', {align: 'left', max: end - lw - nx});
+    if (!e.own) text(e.layers ? (e.me ? TX.you + '  ·  ' : '') + TX.nPoints(e.score.toLocaleString('en-US')) : TX.noRank, nx, cy + rh * .23, low, '#6b4a34', {align: 'left', max: (e.layers ? end - lw : end) - nx});
+    if (e.layers && two) { text(String(e.layers), end, cy - rh * .15, big, '#a82a22', {align: 'right'}); text(TX.layers, end, cy + rh * .23, low, '#a82a22', {align: 'right'}); } else if (e.layers) text(TX.nLayers(e.layers), end, cy, big, '#a82a22', {align: 'right'}); });
+  if (on) { pill('newName', TX.newName, x + w * .09, by, w * .4, bh, 'cream', () => { sfx('S02', 'ui'); rank.rename(); }); pill('ok', TX.close, x + w * .52, by, w * .4, bh, 'red', closeRank); } else pill('ok', TX.close, x + w * .26, by, w * .48, bh, 'red', closeRank);
+}
+// On the result card: where this climb stands and how little is missing for the next step. Opens the ranking.
+function rankStrip(x, y, w, h) {
+  const live = rank.state === 'on' && rank.me, b = rank.best().layers, c = rank.chase(live ? b + 1 : b), nx = live ? rank.chase(b + 1) : null, next = nx && !nx.first ? TX.moreRank(nx.more + 1, nx.rank) : nx ? TX.isFirst : TX.moreRec(1);
+  const a = live ? (rank.before && rank.me.rank < rank.before ? TX.rankUp(rank.before, rank.me.rank) : TX.rankNow(rank.me.rank)) : best.isNew ? (best.was > 3 ? TX.beat(best.was) : TX.firstRec) : TX.bestIs(b);
+  button('rank', x, y, w, h, () => openRank('play'), () => { pic('props/shadow.webp', x + w / 2, y + h, w * 1.03, h * .4); panel(x, y, w, h, h / 150); const q = h * .74, sx = x + h * .62; if (live) { pic(`ui/seal${rank.me.rank === 1 ? '' : '-green'}.webp`, sx, y + h / 2, q, q * .96); text(String(rank.me.rank), sx, y + h * .51, h * .34, '#fff', {max: q * .8}); } else starPic(sx, y + h / 2, q * .42);
+    const tx = x + h * 1.12, tw = w - h * 1.12 - h * .75; text(a, tx, y + h * .33, h * .31, '#a82a22', {align: 'left', max: tw}); text(next, tx, y + h * .69, h * .27, '#5a3420', {align: 'left', max: tw}); pic('props/arrow.png', x + w - h * .42, y + h / 2, h * .36, h * .28, {tint: '#8a2a20cc'}); });
 }
 function wrap(t, x, y, px, max, col) { px = Math.max(px, MIN()); g.font = font(px); if (g.measureText(t).width <= max) return text(t, x, y, px, col, {align: 'left'}); const ws = t.split(' '), lines = ['']; for (const w of ws) { const q = lines[lines.length - 1]; if (q && g.measureText(q + ' ' + w).width > max) lines.push(w); else lines[lines.length - 1] = q ? q + ' ' + w : w; } if (lines.length === 2) for (let more = true; more;) { const a = lines[0].split(' '), m = a.pop(), l0 = a.join(' '), l1 = m + ' ' + lines[1]; more = a.length > 0 && g.measureText(l1).width < g.measureText(lines[0]).width; if (more) { lines[0] = l0; lines[1] = l1; } } if (lines.length > 3) tight.add(t); lines.slice(0, 3).forEach((l, i) => text(l, x, y + (i - (lines.length - 1) / 2) * px * 1.14, px, col, {align: 'left', max})); }
 function pauseSheet() { const w = Math.min(CW * .82, Math.max(u * 4.5, 270)), h = Math.min(H * .84, Math.max(u * 6.3, 330)), [x, y] = sheet(w, h); text(TX.pause, W / 2 + w * .06, y + w * .13, u * .46, '#a82a22', {max: w * .42}); const bh = Math.max(44, h * .125), bx = x + w * .13, bw = w * .74; [['resume', TX.resume, 'green', resume], ['helpB', TX.help, 'cream', () => openHelp('play')], ['muteB', muted ? TX.soundOff : TX.soundOn, 'cream', () => { setMuted(!muted); sfx('S02', 'ui'); }], ['langB', TX.other, 'cream', () => { sfx('S08', 'ui'); setLang(LANG === 'en' ? 'ko' : 'en'); }], ['homeB', TX.home, 'red', () => { sfx('S03', 'ui'); goHome(); }]].forEach(([id, l, st, fn], i) => pill(id, l, bx, y + h * (.215 + i * .145), bw, bh, st, fn, {key: i === 0 && keyboardUser ? 'Enter' : null})); }
@@ -665,24 +707,24 @@ function frame(t) {
   shake = Math.max(0, shake - dt); flash = Math.max(0, flash - dt); if (mode !== 'title' && !paused()) camera(dt); ambience();
   g.save(); if (shake && !reduce) g.translate((Math.random() - .5) * 26 * shake, (Math.random() - .5) * 16 * shake);
   const a = sky.a; skyFill(a); stars(a); aurora(a); moon(a); clouds(a, false); skyThings(a); snowfall(dt, false); village();
-  if (mode === 'title' || (helpFrom === 'title' && mode === 'help')) { if (mode === 'title') title(dt); }
+  if (onTitle()) { if (mode === 'title') title(dt); }
   else { treeHouse(); customer(); weather(dt); tower(dt); drawDebris(dt); foreground(); swingLoaf(); clouds(a, true); }
   for (const p of sparks) { p.t += dt; const x = p.x + p.vx * p.t, y = p.y + p.vy * p.t + 260 * p.t * p.t, k = 1 - p.t / p.life; if (k <= 0) continue; const q = p.star ? 9 + 9 * k : 5 + 4 * k; pic(p.star ? 'sky/star.webp' : 'props/snow.png', x, y, q, q, {a: k, rot: p.star ? p.t * 4 : 0, tint: p.c === '#fff' && !p.star ? null : p.c.length > 5 ? p.c + 'b0' : '#ffffffb0'}); } sparks = sparks.filter(p => p.t < p.life);
   snowfall(dt, true); g.restore();
-  if (mode !== 'title' && !(mode === 'help' && helpFrom === 'title')) {
+  if (!onTitle()) {
     if (s.fever > 0 && !reduce) { g.fillStyle = `rgba(255,205,70,${.07 + .04 * Math.sin(clock * 8)})`; g.fillRect(0, 0, W, H); }
     const lk = (Math.abs(s.theta) / R.collapseAngle - .65) / .35; if (lk > 0 && s.phase !== 'result') { const gr = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .32, W / 2, H / 2, Math.max(W, H) * .72), p = reduce ? 1 : .75 + .25 * Math.sin(clock * (s.over > 0 ? 26 : 9)); gr.addColorStop(0, 'rgba(216,49,43,0)'); gr.addColorStop(1, `rgba(216,49,43,${Math.min(.6, lk * .55) * p})`); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
     if (flash) { g.fillStyle = `rgba(255,255,255,${flash * 1.6})`; g.fillRect(0, 0, W, H); }
     if (mode === 'play') { bubble(); steer(dt); ringDraw(); popupDraw(dt); coinDraw(dt); hud(dt); coach(); offer(dt); card(dt); } else hudQuiet();
   }
   if (iris > 0) { iris += dt; const k = iris / .5; if (k >= 1) iris = 0; else { g.fillStyle = `rgba(11,18,48,${1 - ease(k)})`; g.fillRect(0, 0, W, H); } }
-  if (mode === 'help') { btns = []; help(); } if (mode === 'pause') { btns = []; pauseSheet(); }
+  if (mode === 'help') { btns = []; help(); } if (mode === 'rank') { btns = []; rankSheet(); } if (mode === 'pause') { btns = []; pauseSheet(); }
 }
 function hudQuiet() { const b = btns; hud(0); btns = b; }
 function ringDraw() { if (!ptr || !dragOn() || s.phase === 'result') return; const r = T.INPUT.fullPx, y = ptr.y, x = ptr.sx + (ptr.x0 - ptr.xs); g.globalAlpha = .55; bar('white', x - r, y - 7, r * 2, 14); g.globalAlpha = 1; pic('props/snow.png', x + clamp(ptr.dx, -r, r), y, 34, 34); }
 
 // ?stats=1 · the restart counter, for the owner
 if (QS.get('stats') === '1') { const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:9;padding:6px 10px;border-radius:10px;background:#000c;color:#fff;font:700 13px system-ui;text-align:center;pointer-events:none'; document.body.append(box); setInterval(() => { box.textContent = BreadTowerStats.format(stats.get()); }, 500); }
-window.__game = {T, get state() { return s; }, get mode() { return mode; }, get lang() { return LANG; }, get loading() { return loading; }, get buttons() { return btns; }, get cam() { return cam; }, get sky() { return sky; }, get stick() { return stickNow(); }, get cardT() { return cardT; }, get popups() { return popups; }, get tutStep() { return tutStep; }, mixLog, tight, get best() { return bestLayers; }, get save() { return save; }, press, pick, advance, setLang};
-addEventListener('resize', size); size(); requestAnimationFrame(frame);
+window.__game = {T, get state() { return s; }, get mode() { return mode; }, get lang() { return LANG; }, get loading() { return loading; }, get buttons() { return btns; }, get cam() { return cam; }, get sky() { return sky; }, get stick() { return stickNow(); }, get cardT() { return cardT; }, get popups() { return popups; }, get tutStep() { return tutStep; }, mixLog, tight, get best() { return rank.best().layers; }, rank, get save() { return save; }, press, pick, advance, setLang};
+addEventListener('resize', size); size(); joinRank(); requestAnimationFrame(frame);
 })();

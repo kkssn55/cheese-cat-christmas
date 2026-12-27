@@ -8,7 +8,7 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-text = ''.join(open(os.path.join(HERE, f), encoding='utf8').read() for f in ('game.js', 'tower.js'))
+text = ''.join(open(os.path.join(HERE, f), encoding='utf8').read() for f in ('game.js', 'tower.js', 'rank.js'))
 chars = {c for c in text if ord(c) >= 32} | set(map(chr, range(32, 127)))
 font = TTFont(sys.argv[1])
 missing = sorted(c for c in chars if ord(c) not in font.getBestCmap())

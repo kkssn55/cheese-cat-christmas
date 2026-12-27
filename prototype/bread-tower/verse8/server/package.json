@@ -1,0 +1,8 @@
+{
+  "name": "one-more-layer-server",
+  "version": "1.0.0",
+  "description": "The ranking of One More Layer on Verse8's game server",
+  "private": true,
+  "scripts": { "build": "gameserver-node build", "test": "gameserver-node test" },
+  "devDependencies": { "@agent8/gameserver-node": "^2.0.1" }
+}
