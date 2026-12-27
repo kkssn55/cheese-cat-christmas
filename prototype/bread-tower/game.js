@@ -677,7 +677,7 @@ function rankSheet() {
 }
 // On the result card: where this climb stands and how little is missing for the next step. Opens the ranking.
 function rankStrip(x, y, w, h) {
-  const live = rank.state === 'on' && rank.me, b = rank.best().layers, c = rank.chase(live ? b + 1 : b), nx = live ? rank.chase(b + 1) : null, next = nx && !nx.first ? TX.moreRank(nx.more + 1, nx.rank) : nx ? TX.isFirst : TX.moreRec(1);
+  const live = rank.state === 'on' && rank.me, b = rank.best().layers, nx = rank.next(), next = nx && !nx.first ? TX.moreRank(nx.more, nx.rank) : nx ? TX.isFirst : TX.moreRec(1);
   const a = live ? (rank.before && rank.me.rank < rank.before ? TX.rankUp(rank.before, rank.me.rank) : TX.rankNow(rank.me.rank)) : best.isNew ? (best.was > 3 ? TX.beat(best.was) : TX.firstRec) : TX.bestIs(b);
   button('rank', x, y, w, h, () => openRank('play'), () => { pic('props/shadow.webp', x + w / 2, y + h, w * 1.03, h * .4); panel(x, y, w, h, h / 150); const q = h * .74, sx = x + h * .62; if (live) { pic(`ui/seal${rank.me.rank === 1 ? '' : '-green'}.webp`, sx, y + h / 2, q, q * .96); text(String(rank.me.rank), sx, y + h * .51, h * .34, '#fff', {max: q * .8}); } else starPic(sx, y + h / 2, q * .42);
     const tx = x + h * 1.12, tw = w - h * 1.12 - h * .75; text(a, tx, y + h * .33, h * .31, '#a82a22', {align: 'left', max: tw}); text(next, tx, y + h * .69, h * .27, '#5a3420', {align: 'left', max: tw}); pic('props/arrow.png', x + w - h * .42, y + h / 2, h * .36, h * .28, {tint: '#8a2a20cc'}); });

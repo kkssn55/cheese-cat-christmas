@@ -182,6 +182,7 @@ const Rank = require('./rank.js'), settle = async () => { for (let i = 0; i < 60
   a.add(15, 9000); await settle(); b.add(15, 9500); await settle(); c.add(20, 100); await settle(); a.add(12, 99999); await settle();
   ok(a.state === 'on' && a.me.rank === 3 && a.me.layers === 15 && a.total === 3 && a.top.map(e => e.layers).join() === '20,15,15' && a.top[1].name === b.name && a.top.filter(e => e.me).length === 1, '유저마다 최고 기록 하나씩, 층이 높은 순(같으면 점수 순)', a.top.map(e => `${e.rank}위 ${e.layers}층`).join(' '));
   const n = a.chase(16); ok(n.more === 5 && n.rank === 1 && n.name === c.name && a.chase(15).self && a.chase(15).more === 1 && a.chase(21).first, '바로 위 상대까지 몇 층 남았는지 맞게 셈', `16층에서 ${n.more}층 더 쌓으면 ${n.rank}위`);
+  ok(a.next().more === 1 && a.next().rank === 2 && c.me.rank === 1, '점수로 밀린 자리는 한 층만 더 쌓으면 올라간다고 알려 줌', `${a.me.rank}위 → ${a.next().rank}위`);
   a.add(21, 500); await settle(); ok(a.me.rank === 1 && a.before === 3 && a.rankAt(21) === 1, '신기록을 세우면 순위가 오름', `${a.before}위 → ${a.me.rank}위`);
   const was = a.name; a.rename(); await settle(); ok(a.name !== was && a.top[0].name === a.name && v.rows.get('a').layers === 21, '이름을 바꿔도 기록은 그대로', `${Rank.nameOf(a.name, 'ko')} · ${Rank.nameOf(a.name, 'en')}`);
   ok(!JSON.stringify(await v.as('b').call('board', [])).includes('account'), '다른 사람의 계정 정보는 내보내지 않음');
