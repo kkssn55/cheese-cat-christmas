@@ -2,7 +2,8 @@
 
 > **2026-12-27 갱신 (v3.1)** · 아래 본문은 12/19~12/20 점검 기록이고, 파일 구성은 v3에서 바뀌었습니다.
 > - 출품용 ZIP은 잼 전용 브랜치 `claude/one-more-layer-jam-verse8`에서 `bash christmas-jam-only/tower/build.sh <새 폴더>`로 만듭니다. 효과음·환경음·배경음악이 모두 VARCO입니다.
-> - 들어가는 파일은 `index.html`, `package.json`, `.gitignore`와 `public/` 아래 `tower.js`·`stats.js`·`game.js`·`sounds.js`, `assets/`(빵, `cat`, `customers`, `fonts`, `props`, `scene`, `sky`, `treats`, `ui`)입니다. 119개, ZIP 약 4.6 MB입니다.
+> - 들어가는 파일은 `index.html`, `package.json`, `.gitignore`와 `public/` 아래 `tower.js`·`stats.js`·`rank.js`·`game.js`·`sounds.js`, `assets/`(빵, `cat`, `customers`, `fonts`, `props`, `scene`, `sky`, `treats`, `ui`), 랭킹용 `rank-link.js`와 `server/`입니다. ZIP 약 4.6 MB입니다.
+> - **랭킹** · Verse8 공식 안내(`@verse8/mcp` 0.13.0에 들어 있는 leaderboard·gameserver 문서)대로 만들었습니다. 서버 코드는 `server/src/server.ts`에 있고 미리보기나 배포 때 Verse8이 빌드해 올립니다. 문서에 서버 사용료 이야기는 없습니다. 실제 서버에서는 아직 돌려 보지 못했습니다. 미리보기 서버(`-preview`)와 출시 서버의 순위는 따로입니다.
 > - `vite build --base ./`(Vite 5.4.21)를 돌려 결과물의 코드와 소리가 원본과 같은 바이트인 것을 확인했습니다. Verse8에 올려 보지는 않았습니다.
 > - 표지와 스크린샷은 `prototype/bread-tower/shots/`, 설명 글은 `prototype/bread-tower/SUBMISSION.md`에 있습니다.
 > - 마감은 잼 페이지에서 다시 읽었습니다: 2026-12-29 17:00 KST. 참가 신청과 태그 `2026 x mas`가 둘 다 필요합니다.

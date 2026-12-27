@@ -135,7 +135,7 @@ function screen({lang = 'en-US', search = '', desktop = false, store = {}, view 
   const box = {console, URLSearchParams, Image, Path2D: class { constructor() { return new Proxy({}, {get: () => noop}); } }, setInterval: noop, setTimeout: noop, devicePixelRatio: 2, addEventListener: L('win'), performance: {now: () => now}, requestAnimationFrame: f => rafs.push(f), location: {search}, navigator: {language: lang},
     matchMedia: q => ({matches: /pointer: fine/.test(q) && desktop}), getComputedStyle: () => ({getPropertyValue: () => '0'}), localStorage: {getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; }},
     document: {hidden: false, getElementById: () => cv, documentElement: {}, fonts: {load: () => ({then: f => f()})}, addEventListener: L('doc'), createElement: () => ({...canvas(), append: noop}), body: {append: noop}}};
-  box.window = box; vm.createContext(box); for (const f of ['tower.js', 'stats.js', 'game.js']) vm.runInContext(src(f), box, {filename: f});
+  box.window = box; vm.createContext(box); for (const f of ['tower.js', 'stats.js', 'rank.js', 'game.js']) vm.runInContext(src(f), box, {filename: f});
   const G = box.__game, frames = secs => { for (let i = 0; i < Math.max(1, Math.round(secs * 60)); i++) { now += 1000 / 60; for (const f of rafs.splice(0)) f(now); if (G.mode) inspect(); } };
   const inspect = () => { const b = G.buttons; b.forEach((p, i) => { if (Math.min(p.w, p.h) < 43.99) look.touch.add(`${p.id} ${p.w.toFixed(0)}x${p.h.toFixed(0)}`); if (p.x < -1 || p.y < -1 || p.x + p.w > view[0] + 1 || (p.y + p.h > view[1] + 1 && !(G.state.phase === 'result' && G.cardT < .7) && G.state.phase !== 'offer')) look.out.add(p.id); for (const q of b.slice(i + 1)) if (Math.min(p.x + p.w, q.x + q.w) - Math.max(p.x, q.x) > 1 && Math.min(p.y + p.h, q.y + q.h) - Math.max(p.y, q.y) > 1) look.over.add(`${p.id}/${q.id}`); }); };
   const fire = (t, id, x, y, type = 'touch') => { for (const f of on.cv[t] || []) f({pointerId: id, clientX: x, clientY: y, pointerType: type, cancelable: true, preventDefault: noop}); };
@@ -165,11 +165,42 @@ tryIt('일부러 쓰러뜨리기: 하트 0 → 이어하기 단추 → 같은 �
 tryIt('화면을 벗어나면 멈추고, 그림이 안 와도 오류가 없음', () => { const r = screen({missingArt: true, store: {'oneMoreLayer.tutorialDone': '1'}}); r.frames(12); return !!r.G; });
 tryIt('넓은 화면·아주 작은 화면에서도 그려짐', () => { for (const view of [[320, 480], [844, 390], [768, 1024], [1920, 1080]]) { const r = screen({view}); r.frames(1.2); r.click('play'); r.frames(1); r.play(s => s.tutorial === 0); for (const b of r.G.buttons) if (b.x < -1 || b.y < -1 || b.x + b.w > view[0] + 1 || b.y + b.h > view[1] + 1) throw new Error(view + ' ' + b.id); } });
 
+console.log('── 랭킹 · 서버(verse8/server)를 흉내 낸 저장소로 끝까지');
+// Verse8's documented collections in memory: whole-item upsert by id, filters, one-field order, limit.
+function verse8() {
+  const {stripTypeScriptTypes} = require('module'), rows = new Map(), warn = process.emitWarning; process.emitWarning = () => {};
+  const js = stripTypeScriptTypes(src('verse8/server/src/server.ts')).replace(/^export class/m, 'class') + '\nServer;'; process.emitWarning = warn;
+  const pass = (e, f) => f.operator === '==' ? e[f.field] === f.value : f.operator === '>' ? e[f.field] > f.value : (() => { throw new Error('operator ' + f.operator); })();
+  const find = (id, {filters = [], orderBy = [], limit = 100} = {}) => { if (filters.length && orderBy.length && filters.some(f => f.field !== orderBy[0].field) || orderBy.length > 1) throw new Error('needs an index'); const a = [...rows.values()].filter(e => filters.every(f => pass(e, f))); for (const o of orderBy) a.sort((x, y) => (o.direction === 'desc' ? -1 : 1) * (x[o.field] - y[o.field])); return a.slice(0, Math.min(100, limit)).map(e => ({...e})); };
+  const box = {$sender: {account: ''}, $lock: (k, f) => f(), $global: {getCollectionItems: async (...a) => find(...a), countCollectionItems: async (id, o = {}) => [...rows.values()].filter(e => (o.filters || []).every(f => pass(e, f))).length, addCollectionItem: async (id, e, o) => { rows.set(o.id, {...e, __id: o.id}); return e; }}, Promise, Math, Date, Number, Error};
+  const Server = vm.runInNewContext(js, box); let line = Promise.resolve();
+  return {rows, down: false, asked: 0, as(account) { return {call: (fn, args) => { this.asked++; const go = line.then(() => { if (this.down) throw new Error('down'); box.$sender.account = account; return new Server()[fn](...JSON.parse(JSON.stringify(args))); }); line = go.catch(() => {}); return go; }}; }};
+}
+const Rank = require('./rank.js'), settle = async () => { for (let i = 0; i < 60; i++) await null; }, phone = (store = {}, random = Math.random) => Rank.create({get: k => store[k] ?? null, set: (k, v) => { store[k] = v; }, random, wait: () => {}});
+{
+  const v = verse8(), a = phone(), b = phone(), c = phone(); for (const [p, id] of [[a, 'a'], [b, 'b'], [c, 'c']]) await p.link(v.as(id));
+  a.add(15, 9000); await settle(); b.add(15, 9500); await settle(); c.add(20, 100); await settle(); a.add(12, 99999); await settle();
+  ok(a.state === 'on' && a.me.rank === 3 && a.me.layers === 15 && a.total === 3 && a.top.map(e => e.layers).join() === '20,15,15' && a.top[1].name === b.name && a.top.filter(e => e.me).length === 1, '유저마다 최고 기록 하나씩, 층이 높은 순(같으면 점수 순)', a.top.map(e => `${e.rank}위 ${e.layers}층`).join(' '));
+  const n = a.chase(16); ok(n.more === 5 && n.rank === 1 && n.name === c.name && a.chase(15).self && a.chase(15).more === 1 && a.chase(21).first, '바로 위 상대까지 몇 층 남았는지 맞게 셈', `16층에서 ${n.more}층 더 쌓으면 ${n.rank}위`);
+  a.add(21, 500); await settle(); ok(a.me.rank === 1 && a.before === 3 && a.rankAt(21) === 1, '신기록을 세우면 순위가 오름', `${a.before}위 → ${a.me.rank}위`);
+  const was = a.name; a.rename(); await settle(); ok(a.name !== was && a.top[0].name === a.name && v.rows.get('a').layers === 21, '이름을 바꿔도 기록은 그대로', `${Rank.nameOf(a.name, 'ko')} · ${Rank.nameOf(a.name, 'en')}`);
+  ok(!JSON.stringify(await v.as('b').call('board', [])).includes('account'), '다른 사람의 계정 정보는 내보내지 않음');
+  const bad = []; for (const args of [[15.5, 1, 1], [500, 1, 1], ['20', 1, 1], [20, -1, 1], [20, 1, 1e9], [20, NaN, 1]]) bad.push(await v.as('x').call('climb', args).then(() => 1, () => 0)); const cut = await v.as('x').call('climb', [10, 9999999, 5]); ok(!bad.some(Boolean) && cut.me.score < 90000, '말이 안 되는 기록은 서버가 거절하거나 깎음');
+}
+{
+  const v = verse8(), store = {}; v.down = true; const a = phone(store); await a.link(v.as('a')); a.add(17, 4000); await settle(); const off = a.state; v.down = false; await a.sync(); await settle();
+  ok(off === 'off' && a.state === 'on' && v.rows.get('a').layers === 17, '연결이 끊겨도 기록을 잃지 않고, 다시 이어지면 보냄');
+  const asked = v.asked, again = phone(store); await again.link(v.as('a')); ok(again.best().layers === 17 && again.me.rank === 1 && v.asked === asked + 1, '다시 열어도 내 기록과 이름이 그대로');
+  const p = phone({'hanCheungManDeo.bestLayers': '14'}); ok(p.best().layers === 14 && p.state === 'solo' && p.rankAt(20) === null && p.chase(14).more === 1, '서버가 없는 곳에서는 이 기기의 기록만(예전 최고 기록 이어받기)');
+  for (let i = 0; i < 60; i++) await v.as('p' + i).call('climb', [30 - i % 3, 1000 + i, i]); await again.sync(); ok(again.top.length === 50 && again.total === 61 && again.me.rank === 61 && again.rankAt(18) === null && again.chase(18).rank === 41, '사람이 많아도 순위가 맞음', `61명 중 ${again.me.rank}위`);
+  let most = 0; for (let k = 0; k < 6; k++) { const s = T.create({customer: k, seed: k + 1}); run(s, {aim: .02, more: 40, secs: 500}); most = Math.max(most, s.result.score / (20000 + s.result.height * 1500 + s.result.height ** 2 * 400)); } ok(most > .05 && most < .8, '정직한 최고 점수는 깎이지 않음', `한도의 ${Math.round(most * 100)}%`);
+}
 console.log('── 4 · 화면 기준: 글자 30px@1080, 누르는 곳 44pt, 겹침과 잘림 0');
 for (const view of [[320, 568], [360, 640], [390, 760], [430, 932], [768, 1024], [844, 390], [1280, 720]]) for (const lang of ['en-US', 'ko-KR']) tryIt(`${view.join('×')} ${lang.slice(0, 2)}: 제목, 게임 방법, 일시정지, 튜토리얼, 선택, 결과 화면`, () => {
   const r = screen({view, lang, desktop: view[0] > 1000}), {G, look} = r; r.frames(1.2); r.click('help'); r.frames(.3); r.click('ok'); r.frames(.2); r.click('play'); r.frames(.6); r.click('pause'); r.frames(.3); r.click('resume'); r.frames(.1);
   r.play(s => s.tutorial === 0); r.play(s => s.phase === 'offer'); r.frames(.9); r.click('more'); r.play(s => s.phase === 'offer' || s.phase === 'result'); r.frames(.9); if (G.state.phase === 'offer') { r.click('deliver'); r.play(s => s.phase === 'result'); } r.frames(2.5);
   r.click('again'); r.frames(1); G.state.customer = 5; G.state.phase = 'offer'; G.state.leg = 7; r.frames(1); r.click('deliver'); r.play(s => s.phase === 'result'); r.frames(2.6); r.click('main'); r.frames(1.5); r.click('homeB'); r.frames(1);
+  r.click('rank'); r.frames(.3); r.click('ok'); r.frames(.2); G.rank.state = 'on'; G.rank.linked = () => true; G.rank.sync = () => {}; for (let i = 0; i < 256; i += 8) { G.rank.top = Array.from({length: 10}, (_, k) => ({rank: k + 1, name: 98 * 256 + (i + k) % 256, layers: 128 - k, score: 99999, me: k === (i % 16 ? 1 : 9)})); G.rank.total = 1234; G.rank.me = {rank: 10, layers: 119, score: 99999}; if (!i) { r.click('rank'); } r.frames(.03); } r.click('newName'); r.frames(.1); r.click('ok'); r.frames(.2); r.click('play'); r.frames(.5); G.state.phase = 'offer'; G.state.leg = 7; r.frames(1); r.click('deliver'); r.play(s => s.phase === 'result'); r.frames(2.6); r.click('rank'); r.frames(.3); if (G.mode !== 'rank') throw new Error('no ranking from the card'); r.click('ok'); r.frames(.2); if (G.state.phase !== 'result') throw new Error('card lost');
   const bad = Object.entries({...look, tight: G.tight}).filter(([, v]) => v.size).map(([k, v]) => `${k}: ${[...v].slice(0, 6).join(', ')}`); if (bad.length) throw new Error(bad.join(' | ')); });
 
 console.log('── 5 · 파일, 소리, 문구');
@@ -179,7 +210,7 @@ console.log('── 5 · 파일, 소리, 문구');
   // every shape on screen is a picture: no path drawing, no emoji, nothing filled but the whole screen (or a tint over a loaded picture)
   const paths = game.match(/\.(arc|arcTo|ellipse|lineTo|moveTo|quadraticCurveTo|bezierCurveTo|rect|roundRect|stroke|fill|clip|beginPath|closePath|setLineDash|strokeRect)\(/g) || [], fills = [...game.matchAll(/\.fillRect\(([^)]*)\)/g)].map(m => m[1]).filter(a => !['0, 0, W, H', '0, 0, c.width, c.height', '0, H * .55, W, H * .45'].includes(a));
   ok(!paths.length && !fills.length && !/Path2D|<svg/i.test(game + html), '코드로 그린 도형이 하나도 없음: 모두 그림 파일', [...paths, ...fills].slice(0, 4).join(' '));
-  ok(!/\p{Extended_Pictographic}/u.test(game + html + src('tower.js')), '시스템 이모지가 없음');
+  ok(!/\p{Extended_Pictographic}/u.test(game + html + src('tower.js') + src('rank.js')), '시스템 이모지가 없음');
   const FACELESS = ['berrytart', 'cookie', 'snowcake', 'treeloaf', 'wreath', 'yulelog'];      // looked at one by one: none has a face
   ok(readdirSync(new URL('assets/treats', here)).every(f => FACELESS.includes(f.replace('.webp', ''))) && T.TREATS.every(k => FACELESS.includes(k)), '얼굴 있는 빵이 없음', `특별 빵 ${T.TREATS.length}종`);
   const size = d => readdirSync(new URL(d, here), {withFileTypes: true}).reduce((a, f) => a + (f.isDirectory() ? size(`${d}/${f.name}`) : statSync(new URL(`${d}/${f.name}`, here)).size), 0);
@@ -193,7 +224,7 @@ console.log('── 5 · 파일, 소리, 문구');
   ok(MIX.order[0] === 'warn' && MIX.buses.warn.db > MIX.buses.ambience.db && MIX.buses.ambience.db > MIX.buses.bgm.db - 3, '소리 우선순위: 경고가 가장 잘 들림');
   const W = vm.runInNewContext(`(${game.slice(game.indexOf('const WORDS = ') + 14, game.indexOf('\n};', game.indexOf('const WORDS = ')) + 2)})`, {R: RULES, Math}), shape = o => Object.keys(o).sort().map(k => k + ':' + (Array.isArray(o[k]) ? 'a' : typeof o[k])).join();
   ok(shape(W.en) === shape(W.ko), '영어와 한국어 문구가 빠짐없이 짝이 맞음', `${Object.keys(W.en).length}개`);
-  const letters = new Set(src('asset-tools/jua-letters.txt')), lack = [...new Set((game + src('tower.js')).replace(/^\s*\/\/.*$/gm, '').match(/[가-힣]/g))].filter(c => !letters.has(c)); ok(!lack.length, '글꼴에 빠진 글자가 없음', lack.join(''));
+  const letters = new Set(src('asset-tools/jua-letters.txt')), lack = [...new Set((game + src('tower.js') + src('rank.js')).replace(/^\s*\/\/.*$/gm, '').match(/[가-힣]/g))].filter(c => !letters.has(c)); ok(!lack.length, '글꼴에 빠진 글자가 없음', lack.join(''));
   ok(!/[가-힣]/.test(JSON.stringify(W.en, (k, v) => typeof v === 'function' ? String(v) : k === 'other' ? '' : v)), '영어 화면에 한글이 섞이지 않음');
 }
 console.log(`\n${count - failed}/${count} 통과`); process.exit(failed ? 1 : 0);
