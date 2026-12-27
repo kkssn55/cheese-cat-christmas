@@ -14,25 +14,30 @@
   const faceOf = n => (n * 7 + Math.floor(n / 16)) % 6;
   const value = c => c ? c.layers * 1e7 + c.score : -1;                    // one number to sort by
   const whole = (v, max) => Number.isFinite(+v) ? Math.max(0, Math.min(max, Math.floor(+v))) : 0;
-  const RUNS = 'oneMoreLayer.runs', NAME = 'oneMoreLayer.name', SENT = 'oneMoreLayer.sent', BEST = 'hanCheungManDeo.bestLayers';
+  const RUNS = 'oneMoreLayer.runs', NAME = 'oneMoreLayer.name', SENT = 'oneMoreLayer.sent', KEY = 'oneMoreLayer.guest', BEST = 'hanCheungManDeo.bestLayers';
 
   function create({get, set, random = Math.random, wait = (f, ms) => setTimeout(f, ms), limit = 9000}) {
     const r = {state: 'solo', example: false, top: [], me: null, total: 0, before: null, busy: false};
     try { r.runs = JSON.parse(get(RUNS) || '[]').map(c => ({layers: whole(c.layers, MAX_LAYERS), score: whole(c.score, MAX_SCORE)})).filter(c => c.layers > 0).sort((a, b) => value(b) - value(a)).slice(0, KEEP); } catch { r.runs = []; }
     const old = whole(get(BEST), MAX_LAYERS); if (old > 0 && !(r.runs[0] && r.runs[0].layers >= old)) { r.runs.unshift({layers: old, score: 0}); r.runs.length = Math.min(r.runs.length, KEEP); }
     const n = parseInt(get(NAME), 10); r.name = n >= 0 && n < NAME_COUNT ? n : Math.floor(random() * NAME_COUNT); set(NAME, String(r.name));
+    const keep = () => { set(RUNS, JSON.stringify(r.runs)); set(BEST, String(r.best().layers)); };
     r.best = () => r.runs[0] || {layers: 0, score: 0};
+    let key = get(KEY) || ''; if (!/^[a-z0-9]{16,40}$/.test(key)) { key = Array.from({length: 24}, () => Math.floor(random() * 36).toString(36)).join(''); set(KEY, key); }      // who a guest is, told to the server only
     let link = null, tries = 0, waiting = false;
 
     // ---- talking to the server
     const timed = p => new Promise((ok, no) => { wait(() => no(new Error('timeout')), limit); Promise.resolve(p).then(ok, no); });
     const take = b => { if (!b || !Array.isArray(b.top)) throw new Error('bad answer');
       r.top = b.top.map(e => ({rank: whole(e.rank, 1e9), name: whole(e.name, NAME_COUNT - 1), layers: whole(e.layers, MAX_LAYERS), score: whole(e.score, MAX_SCORE), me: !!e.me}));
-      r.me = b.me ? {rank: whole(b.me.rank, 1e9), layers: whole(b.me.layers, MAX_LAYERS), score: whole(b.me.score, MAX_SCORE)} : null; r.total = Math.max(whole(b.total, 1e9), r.top.length); r.state = 'on'; tries = 0; };
+      r.me = b.me ? {rank: whole(b.me.rank, 1e9), layers: whole(b.me.layers, MAX_LAYERS), score: whole(b.me.score, MAX_SCORE)} : null; r.total = Math.max(whole(b.total, 1e9), r.top.length); r.state = 'on'; tries = 0;
+      if (r.me && value(r.me) > value(r.best())) { r.runs = [{layers: r.me.layers, score: r.me.score}, ...r.runs].slice(0, KEEP); r.name = whole(b.me.name, NAME_COUNT - 1); keep(); set(NAME, String(r.name)); set(SENT, `${value(r.best())}:${r.name}`); } };      // the same player on another device
     r.sync = async () => {      // sends the best climb if the server has not seen it, and reads the list
       if (!link || r.busy) return; r.busy = true; if (r.state !== 'on') r.state = 'joining';
       const b = r.best(), mark = `${value(b)}:${r.name}`, from = r.me && r.me.rank;
-      try { const send = b.layers > 3 && get(SENT) !== mark; take(await timed(send ? link.call('climb', [b.layers, b.score, r.name]) : link.call('board', []))); if (send) set(SENT, mark); if (from && r.me && r.me.rank < from) r.before = from; }
+      try { const send = b.layers > 3 && get(SENT) !== mark; const climb = () => link.call('climb', [b.layers, b.score, r.name, key]).then(v => { set(SENT, mark); return v; });
+        take(await timed(send ? climb() : link.call('board', [key]))); if (!send && !r.me && b.layers > 3) take(await timed(climb()));      // a new account here (just signed in, or a new list)
+        if (from && r.me && r.me.rank < from) r.before = from; }
       catch { r.state = 'off'; if (tries++ < 5 && !waiting) { waiting = true; wait(() => { waiting = false; r.sync(); }, 4000 * tries); } }
       r.busy = false; if (r.state === 'on' && `${value(r.best())}:${r.name}` !== mark) return r.sync();      // something new came in while this was on its way
     };
@@ -41,7 +46,7 @@
 
     // ---- this device's climbs
     r.add = (layers, score) => { const c = {layers: whole(layers, MAX_LAYERS), score: whole(score, MAX_SCORE)}, was = r.best(); r.before = null; if (c.layers < 4) return {isNew: false, was};
-      r.runs = [...r.runs, c].sort((a, b) => value(b) - value(a)).slice(0, KEEP); set(RUNS, JSON.stringify(r.runs)); set(BEST, String(r.best().layers)); if (link) r.sync(); return {isNew: c.layers > was.layers, was}; };
+      r.runs = [...r.runs, c].sort((a, b) => value(b) - value(a)).slice(0, KEEP); keep(); if (link) r.sync(); return {isNew: c.layers > was.layers, was}; };
     r.rename = () => { const was = r.name; while (r.name === was) r.name = Math.floor(random() * NAME_COUNT); set(NAME, String(r.name)); const mine = r.top.find(e => e.me); if (mine) mine.name = r.name; if (link) r.sync(); return r.name; };
 
     // ---- who is next
