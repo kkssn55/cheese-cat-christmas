@@ -82,12 +82,12 @@
     // Christmas treats: only as extra layers (overtime)
     cookie: {name: '버터쿠키', en: 'Butter Cookie', mass: .9, height: 1.15, width: .9, damp: 1.0, slip: .9, stick: .9, color: '#ffd45a', treat: true},
     snowcake: {name: '첫눈 케이크', en: 'First Snow Cake', mass: 1.0, height: 1.35, width: .8, damp: 1.0, slip: .9, stick: .9, color: '#ff9ab8', treat: true},
-    santacake: {name: '산타 케이크', en: 'Santa Cake', mass: 1.2, height: 1.3, width: .95, damp: 1.0, slip: .9, stick: .9, color: '#ff7a6a', treat: true},
+    berrytart: {name: '딸기 타르트', en: 'Strawberry Tart', mass: 1.2, height: 1.3, width: .95, damp: 1.0, slip: .9, stick: .9, color: '#ff7a6a', treat: true},
     yulelog: {name: '부쉬 드 노엘', en: 'Yule Log', mass: 1.2, height: 1.05, width: 1, damp: 1.1, slip: .9, stick: .9, color: '#e9c9a0', treat: true},
     wreath: {name: '성탄 리스', en: 'Fruit Wreath', mass: 1.0, height: 1.0, width: .95, damp: 1.0, slip: 1.0, stick: .9, color: '#ffe08a', treat: true},
     treeloaf: {name: '별빛 트리빵', en: 'Starlit Tree', mass: 1.1, height: 1.5, width: .8, damp: 1.0, slip: 1.0, stick: .9, color: '#8fe0a0', treat: true},
   };
-  const TREATS = ['cookie', 'snowcake', 'santacake', 'yulelog', 'wreath', 'treeloaf'];
+  const TREATS = ['cookie', 'snowcake', 'berrytart', 'yulelog', 'wreath', 'treeloaf'];
 
   // Six customers, one new difficulty each.
   //   steady: gravity while a loaf swings; gravity: while walking; sway: push of the walk;
