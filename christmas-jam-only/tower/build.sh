@@ -14,7 +14,7 @@ mkdir -p "$out/public/assets/ui"
 cp "$game/index.html" "$out/"
 cp "$game"/{tower,stats,game}.js "$out/public/"
 cp "$game"/assets/bread-*.png "$out/public/assets/"
-cp -r "$game"/assets/{cat,customers,fonts,scene,sky,treats,ui} "$out/public/assets/"
+cp -r "$game"/assets/{cat,customers,fonts,props,scene,sky,treats,ui} "$out/public/assets/"
 node "$game/make-sounds.mjs" --sfx "$here/sfx" --music "$here/../VARCO/game/BGM_main_christmas_bakery.mp3" --loop 122.1892 --out "$out/public/sounds.js" > /dev/null
 cat > "$out/package.json" <<'J'
 {
