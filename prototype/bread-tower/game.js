@@ -340,8 +340,7 @@ function handle() {
         const sm = T.streakMult(s.streak); pop(ev.judge === 'perfect' ? (sm > 1 ? `${TX.perfect} ×${sm.toFixed(1)}` : TX.perfect) : ev.judge === 'good' ? TX.good : TX.miss, ev.judge, .07);
         if (ev.judge === 'perfect') { flash = .14; burst(tx, ty, 20, ['#ffd23c', '#fff6c2', T.MATERIALS[ev.kind].color], 190, true); } else burst(tx, ty, 8, ['#fff', T.MATERIALS[ev.kind].color], 90);
         if (ev.judge === 'miss') sfx('S10', 'ui', {vol: .6});
-        if (T.overtime(s)) pop(mName(ev.kind), 'treat', .35);
-        if (T.overtime(s)) { const h = s.layers.length, b = rank.best().layers, at = h > b ? rank.rankAt(h) : null; if (at && at < (rank.rankAt(h - 1) || 1e9) && at !== passed) { passed = at; pop(TX.rankPass(at), 'arrive', .55, 1.1); sfx('S46', 'ui', {when: .5, st: 4, name: 'rank'}); } else if (h === b + 1 && b >= R.legs + 3) { pop(TX.recNow, 'arrive', .55, 1.1); sfx('S46', 'ui', {when: .5, st: 4, name: 'record'}); } }
+        if (T.overtime(s)) { const h = s.layers.length, b = rank.best().layers, at = h > b ? rank.rankAt(h) : null; if (at && at < (rank.rankAt(h - 1) || 1e9) && at !== passed) { passed = at; pop(TX.rankPass(at), 'arrive', .35, 1.1); sfx('S46', 'ui', {when: .5, st: 4, name: 'rank'}); } else if (h === b + 1 && b >= R.legs + 3) { pop(TX.recNow, 'arrive', .35, 1.1); sfx('S46', 'ui', {when: .5, st: 4, name: 'record'}); } else pop(mName(ev.kind), 'treat', .35); }
       }
     }
     if (ev.type === 'combo') { pop(TX.combo(comboName(ev.name), ev.bonus), 'combo', .3); sfx('S35', 'ui', {when: .14, st: 3, name: 'combo'}); }
