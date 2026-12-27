@@ -189,6 +189,7 @@ console.log('── 5 · 파일, 소리, 문구');
   ok(MIX.order[0] === 'warn' && MIX.buses.warn.db > MIX.buses.ambience.db && MIX.buses.ambience.db > MIX.buses.bgm.db - 3, '소리 우선순위: 경고가 가장 잘 들림');
   const W = vm.runInNewContext(`(${game.slice(game.indexOf('const WORDS = ') + 14, game.indexOf('\n};', game.indexOf('const WORDS = ')) + 2)})`, {R: RULES, Math}), shape = o => Object.keys(o).sort().map(k => k + ':' + (Array.isArray(o[k]) ? 'a' : typeof o[k])).join();
   ok(shape(W.en) === shape(W.ko), '영어와 한국어 문구가 빠짐없이 짝이 맞음', `${Object.keys(W.en).length}개`);
+  const letters = new Set(src('asset-tools/jua-letters.txt')), lack = [...new Set((game + src('tower.js')).replace(/^\s*\/\/.*$/gm, '').match(/[가-힣]/g))].filter(c => !letters.has(c)); ok(!lack.length, '글꼴에 빠진 글자가 없음', lack.join(''));
   ok(!/[가-힣]/.test(JSON.stringify(W.en, (k, v) => typeof v === 'function' ? String(v) : k === 'other' ? '' : v)), '영어 화면에 한글이 섞이지 않음');
 }
 console.log(`\n${count - failed}/${count} 통과`); process.exit(failed ? 1 : 0);

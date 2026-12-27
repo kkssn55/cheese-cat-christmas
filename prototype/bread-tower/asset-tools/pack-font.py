@@ -15,4 +15,5 @@ missing = sorted(c for c in chars if ord(c) not in font.getBestCmap())
 o = subset.Options(); o.flavor = 'woff2'; o.layout_features = ['*']; o.notdef_outline = True; o.name_IDs = ['*']
 s = subset.Subsetter(o); s.populate(text=''.join(chars)); s.subset(font); font.flavor = 'woff2'
 font.save(os.path.join(HERE, 'assets', 'fonts', 'jua-subset.woff2'))
+open(os.path.join(HERE, 'asset-tools', 'jua-letters.txt'), 'w', encoding='utf8').write(''.join(sorted(c for c in chars if ord(c) in s.unicodes_requested)) + '\n')      # check.mjs compares the words with this
 print('not in Jua, drawn with the system font:', ' '.join(missing))
