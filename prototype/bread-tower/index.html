@@ -12,7 +12,7 @@
 html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#22306b,#0b1230 70%);overflow:hidden;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#4a2b18;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 body{display:flex;justify-content:center;align-items:center}
 canvas{display:block;height:100vh;height:100dvh;width:min(100vw,60vh);width:min(100vw,60dvh);box-shadow:0 0 0 1px #ffffff14,0 0 60px #0008;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#turn{position:fixed;left:16px;bottom:calc(16px + var(--sab));color:#ffffff88;font:700 14px system-ui;display:none}
+#turn{position:fixed;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(16px + var(--sab));max-width:calc(50vw - 30vh - 32px);color:#ffffffd9;font:700 16px/1.35 system-ui;display:none}
 @media (orientation:landscape) and (pointer:coarse){#turn{display:block}}
 </style>
 </head>
@@ -46,7 +46,7 @@ const TX=EN?{
   stat2:r=>`${r.delivered?'Arrival':'Collapse'} tilt ${r.tilt}° · progress ${pct(r.progress)}%`+(r.fevers?` · fever ×${r.fevers}`:'')+(r.saves?` · close calls ${r.saves}`:''),
   combos:'Combos ',ttl:r=>r.restartFrom==='day'?"That's all for today!":r.delivered?'Delivered!':'The tower fell',
   tip:r=>`Tip +${r.tip} (patience ${pct(r.patience)}%) · `,newBest:'New best!',bestScore:n=>`Best ${n} pts`,
-  progress:'Progress',tilt:'Tilt',
+  progress:'Progress',tilt:'Tilt',loading:p=>`Loading pictures ${p}%`,retry:'Some pictures did not arrive · touch the screen to try again',
   ahead:(r,c,nc)=>r.restartFrom==='next'&&nc?`Next: ${cName(nc)} · ${cRule(nc)}`
     :r.restartFrom==='day'?`All ${T.CUSTOMERS.length} customers served · tap to start from the first`
     :r.restartFrom==='checkpoint'?`${cName(c)} · keeps your loaves, from leg ${Math.ceil(T.RULES.legs*T.RULES.resumeAt)+1}`
@@ -65,7 +65,7 @@ const TX=EN?{
   stat2:r=>`${r.delivered?'도착':'무너진'} 기울기 ${r.tilt}° · 진행 ${pct(r.progress)}%`+(r.fevers?` · 피버 ${r.fevers}번`:'')+(r.saves?` · 아슬아슬 ${r.saves}번`:''),
   combos:'조합 ',ttl:r=>r.restartFrom==='day'?'오늘 배달 끝!':r.delivered?'배달 성공!':'탑이 무너졌어요',
   tip:r=>`팁 +${r.tip} (인내심 ${pct(r.patience)}%) · `,newBest:'최고 기록!',bestScore:n=>`최고 ${n}점`,
-  progress:'진행',tilt:'기울기',
+  progress:'진행',tilt:'기울기',loading:p=>`그림 불러오는 중 ${p}%`,retry:'그림을 다 받지 못했어요 · 화면을 누르면 다시 받아요',
   ahead:(r,c,nc)=>r.restartFrom==='next'&&nc?`다음 손님: ${nc.name} · ${nc.rule}`
     :r.restartFrom==='day'?`오늘 손님 ${T.CUSTOMERS.length}명 끝 · 1탭이면 첫 손님부터`
     :r.restartFrom==='checkpoint'?`${c.name} 손님 · 쌓은 빵 그대로, 구간 ${Math.ceil(T.RULES.legs*T.RULES.resumeAt)+1}부터`
@@ -84,7 +84,7 @@ const wantTutorial=(()=>{const q=QS.get('tutorial');if(q==='1')return true;if(q=
 let W=0,H=0,dpr=1;
 let SAT=0,SAB=0,top0=0,left0=0;
 function size(){dpr=Math.min(devicePixelRatio||1,2);const r=cv.getBoundingClientRect();W=r.width;H=r.height;top0=r.top;left0=r.left;
-  cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
+  cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
   const cs=getComputedStyle(document.documentElement);SAT=parseFloat(cs.getPropertyValue('--sat'))||0;SAB=parseFloat(cs.getPropertyValue('--sab'))||0;}
 addEventListener('resize',size);size();
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -139,6 +139,14 @@ function startBgm(){
   bgmSrc.connect(bgmDuck);bgmSrc.start();
 }
 function setBgmRate(r){bgmRate=r;if(bgmSrc)bgmSrc.playbackRate.setTargetAtTime(r,ac.currentTime,.05);}
+// The page went to the background (another app or tab): the picture stops there, so the
+// sound stops with it, and comes back when the page does.
+let heldSound=false;
+document.addEventListener('visibilitychange',()=>{
+  if(!ac)return;
+  if(document.hidden){heldSound=ac.state==='running';if(heldSound)ac.suspend();}
+  else if(heldSound){heldSound=false;ac.resume();}
+});
 function duck(){
   ducks++;if(!ac)return;
   const d=T.MIX.duck,t0=ac.currentTime,p=bgmDuck.gain;
@@ -227,7 +235,7 @@ stats.runStarted();   // the first run of this page (a reload is not a restart)
 let ptr=null;const taps=new Map();
 cv.addEventListener('pointerdown',e=>{
   audio();
-  if(loading)return;
+  if(loading){retryPics();return;}
   if(s.phase==='result'){press();return;}
   try{cv.setPointerCapture(e.pointerId);}catch{}
   const x=e.clientX-left0,y=e.clientY-top0;
@@ -267,7 +275,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{if(['ArrowLeft','KeyA','ArrowRight','KeyD'].includes(e.code))keyStick=0;});
 function press(){
-  if(loading)return;
+  if(loading){retryPics();return;}   // nothing starts before the pictures are in; a key asks again for one that failed
   const r=T.tap(s);
   if(r&&r.restart){stats.restarted();stats.runStarted();popups=[];sparks=[];comboPop=[];collapseAnim=0;tally=0;scene.iris=.0001;scene.card=0;scene.reachedAt=null;scene.zoom=1;scene.bubble=0;scene.particles=[];setBgmRate(1);}
   handle();
@@ -296,12 +304,12 @@ function handle(){
       const sm=T.streakMult(s.streak),label=ev.lost?TX.lost:ev.judge==='perfect'?(sm>1?'PERFECT ×'+sm.toFixed(1):'PERFECT'):ev.judge==='good'?'GOOD':'MISS';
       popups.push({text:label,kind:ev.judge,t:0});
       if(ev.judge==='perfect'){flash=.18;squash=.35;
-        for(let i=0;i<18;i++){const a=Math.PI*2*i/18;sparks.push({vx:Math.cos(a)*(120+60*(i%3)),vy:Math.sin(a)*(120+60*(i%3))-80,t:0,c:i%2?'#ffd23c':'#fff6c2'});}}
+        for(let i=0;i<18;i++){const a=Math.PI*2*i/18;sparks.push({vx:Math.cos(a)*(120+60*(i%3)),vy:Math.sin(a)*(120+60*(i%3))-80,t:0,gold:i%2===1});}}
       else if(ev.judge==='good')ui('good',660,.1,'triangle',.5,0);
       else{ui('miss',180,.18,'square',.3,.6);shake=.25;}
     }
     if(ev.type==='bulb'){synth('bulb','ui',(t,o)=>[tone(t,o,523*Math.pow(2,ev.index/12),.09,'sine',.5)],.1);bulbPop[ev.index]=.0001;
-      if(ev.index===T.RULES.bulbs-1)for(let i=0;i<26;i++){const a=Math.PI*2*i/26;sparks.push({vx:Math.cos(a)*220,vy:Math.sin(a)*220,t:0,star:true,c:i%2?'#ffd23c':'#fff'});}}
+      if(ev.index===T.RULES.bulbs-1)for(let i=0;i<26;i++){const a=Math.PI*2*i/26;sparks.push({vx:Math.cos(a)*220,vy:Math.sin(a)*220,t:0,star:true,gold:i%2===1});}}
     if(ev.type==='combo'){popups.push({text:TX.combo(comboName(ev.name),ev.bonus),kind:'combo',t:-.25});ui('combo',990,.2,'triangle',.5,1.33);}
     if(ev.type==='collapse'){stats.resultShown();recordBest(ev.result);collapseAnim=.001;ui('collapse',120,.5,'sawtooth',.45,.4);flash=.12;}
     if(ev.type==='delivered'){stats.resultShown();recordBest(ev.result);ui('delivered',784,.4,'triangle',.5,1.5);tally=.0001;}
@@ -330,11 +338,71 @@ if(new URLSearchParams(location.search).get('stats')==='1'){
 
 // --- drawing helpers ---
 const ease=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3);
-function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
-function outlined(text,x,y,size,fill,stroke='#111',weight=900,align='center'){
-  g.font=`${weight} ${Math.round(size)}px system-ui`;g.textAlign=align;g.lineJoin='round';
-  g.lineWidth=Math.max(3,size*.16);g.strokeStyle=stroke;g.strokeText(text,x,y);g.fillStyle=fill;g.fillText(text,x,y);
+// No text is smaller than 30 px on a 1080-wide screen (the same share of this canvas).
+const fpx=v=>Math.max(Math.ceil(W*30/1080),Math.round(v));
+// max: the width it may take; a longer line gets smaller letters
+function outlined(text,x,y,size,fill,stroke='#111',weight=900,align='center',max=W*.9){
+  let fz=fpx(size);const w=measure(text,weight,size);if(w>max)fz=fpx(Math.floor(fz*max/w));
+  g.font=`${weight} ${fz}px system-ui`;g.textAlign=align;g.lineJoin='round';
+  g.lineWidth=Math.max(3,fz*.16);g.strokeStyle=stroke;g.strokeText(text,x,y);g.fillStyle=fill;g.fillText(text,x,y);
 }
+function measure(t,weight,size){g.font=`${weight} ${fpx(size)}px system-ui`;return g.measureText(t).width;}
+// set the font for one line in a slot: `size` px, smaller when it must fit `max`, never under the floor
+function fit(t,weight,size,max){const w=measure(t,weight,size);if(w>max)g.font=`${weight} ${fpx(Math.floor(fpx(size)*max/w))}px system-ui`;}
+// lines that each fit `max` at `size`: a long one breaks at the " · " (or the space) nearest its middle
+function wrap(t,weight,size,max,depth=0){
+  if(depth>2||measure(t,weight,size)<=max)return [t];
+  const cuts=[];for(const sep of [' · ',' ']){for(let i=t.indexOf(sep);i>0;i=t.indexOf(sep,i+1))cuts.push([i,sep.length]);if(cuts.length)break;}
+  if(!cuts.length)return [t];
+  const [i,n]=cuts.reduce((a,c)=>Math.abs(c[0]+c[1]/2-t.length/2)<Math.abs(a[0]+a[1]/2-t.length/2)?c:a);
+  return [...wrap(t.slice(0,i),weight,size,max,depth+1),...wrap(t.slice(i+n),weight,size,max,depth+1)];
+}
+
+// --- pictures (2026-12-26) ---
+// Everything the game shows is a picture file under assets/, a line of text, or a colour
+// wash over the whole canvas. This page draws no shape of its own and keeps no drawn
+// stand-in: the rules start once every picture is in, and one that fails is asked for again.
+//   bread-*.png · cat/ · customers/ · scene/ · ui/U0x: as before
+//   props/*.png: tray, arrow, paw, drop, snow, mound, ice, pine, dial, needle, ring (asset-tools/props.cjs)
+//   props/star.webp, ui/bubble.webp: cut from the main game's own art (asset-tools/crop.cjs)
+//   props/glow.webp: that star, blurred into a soft light · scene/tree-star-off.webp: the tree house's
+//   own star in grey, laid over it until every bulb is lit (both made by asset-tools/crop.cjs)
+const PICS=[...Object.keys(T.MATERIALS).map(k=>'bread-'+k+'.png'),
+  ...['idle','cheer','ouch',...Array.from({length:12},(_,i)=>'run'+String(i).padStart(2,'0'))].map(k=>'cat/'+k+'.webp'),
+  ...['house','lamp','kiosk','tree','tree-star-off'].map(k=>'scene/'+k+'.webp'),
+  ...['posul','kakao','yuki','pureum','meri','chorong'].map(k=>'customers/'+k+'.webp'),
+  ...['U03','U04','U06','bubble'].map(k=>'ui/'+k+'.webp'),
+  ...['tray','arrow','paw','drop','snow','mound','ice','pine','dial','needle','ring'].map(k=>'props/'+k+'.png'),'props/star.webp','props/glow.webp'];
+const PIC={},PIC_TRIES=4;
+function fetchPic(path){
+  const p=PIC[path]||(PIC[path]={im:null,ok:false,tries:0,failed:false});
+  p.tries++;p.failed=false;const im=new Image();
+  im.onload=()=>{p.im=im;p.ok=true;};
+  im.onerror=()=>{if(p.tries<PIC_TRIES)setTimeout(()=>fetchPic(path),300*p.tries);else p.failed=true;};
+  im.src='assets/'+path+(p.tries>1?'?retry='+p.tries:'');
+}
+for(const k of PICS)fetchPic(k);
+const picsIn=()=>PICS.filter(k=>PIC[k].ok).length/PICS.length;
+const picsFailed=()=>PICS.some(k=>PIC[k].failed);
+function retryPics(){for(const k of PICS)if(PIC[k].failed){PIC[k].tries=0;fetchPic(k);}}
+// the picture filled with one colour inside its own outline (silhouettes, shadows, unlit lights, glows, haze)
+const TINT=new Map();
+function tinted(path,col){
+  const key=path+'|'+col;let c=TINT.get(key);if(c)return c;
+  const im=PIC[path].im;c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');
+  x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);TINT.set(key,c);return c;
+}
+// put a picture (a path, or a tinted copy) on the canvas: (x,y) is where the point (ax,ay) of the
+// picture goes, w is its width; the height follows the picture unless given
+function put(src,x,y,w,h,rot=0,ax=.5,ay=.5,flip=false){
+  const im=typeof src==='string'?PIC[src].im:src,iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;
+  if(h==null)h=w*ih/iw;
+  if(!rot&&!flip){g.drawImage(im,x-w*ax,y-h*ay,w,h);return;}
+  g.save();g.translate(x,y);if(rot)g.rotate(rot);if(flip)g.scale(-1,1);g.drawImage(im,-w*ax,-h*ay,w,h);g.restore();
+}
+// the shadow on the snow under a picture: its own outline in dark blue, laid flat
+const SHADE='#283c78';
+function shadow(path,x,y,w,h,flip=false,flat=.13){const a=g.globalAlpha;g.globalAlpha=a*.16;put(tinted(path,SHADE),x,y,w,h*flat,0,.5,.5,flip);g.globalAlpha=a;}
 
 // --- layout (final delta 10/11/12) ---
 // Feet fixed at 72 % of the height. The tower and the cat live between 12 %
@@ -347,7 +415,6 @@ const BREAD_SCALE=.65,LAYER_W=1.45*BREAD_SCALE,LAYER_H=.62*BREAD_SCALE;
 function stackHeight(u){let h=u*.06;for(const l of s.layers)h+=u*LAYER_H*T.MATERIALS[l.kind].height;return h;}
 const BASE=1.7;    // tray height above the feet, in u: the tray rests on the santa hat
 function towerTop(u,z){
-  const h=(BASE*u+0)+stackHeight(u)-u*.06;
   const feetY=H*L.feet,cx=W/2,bx=cx,by=feetY-BASE*u*z;
   const sh=stackHeight(u)*z;
   return [bx+Math.sin(s.theta)*sh,by-Math.cos(s.theta)*sh];
@@ -367,188 +434,159 @@ function updateCamera(u,dt){
 const SWING_W=2.6;
 const swingAt=x=>topAt[0]+x*SWING_W*unit()*LAYER_W*scene.zoom;
 
-// low-poly bread sprites (assets/bread-<kind>.png, rendered from assets/models/*.glb).
-// Same box as before; until a sprite loads, the drawn bread below is used.
-const BREAD_IMG={};
-for(const k of Object.keys(T.MATERIALS)){const im=new Image();im.src='assets/bread-'+k+'.png';BREAD_IMG[k]=im;}
-function bread(kind,x,y,w,h,alpha=1){
-  const m=T.MATERIALS[kind];g.save();g.globalAlpha=alpha;g.translate(x,y);
-  const im=BREAD_IMG[kind];
-  if(im&&im.complete&&im.naturalWidth){g.drawImage(im,-w*.53,-h*1.1,w*1.06,h*1.14);g.restore();return;}
-  if(kind==='apple'){g.fillStyle=m.color;g.beginPath();g.ellipse(0,-h/2,w*.5,h*.55,0,0,7);g.fill();g.fillStyle=m.crust;g.beginPath();g.ellipse(0,-h*.62,w*.46,h*.36,0,Math.PI,0);g.fill();g.fillStyle='#4f9a3c';g.beginPath();g.ellipse(w*.08,-h*1.05,w*.08,h*.12,.6,0,7);g.fill();}
-  else{
-    rr(-w/2,-h,w,h,h*.35);g.fillStyle=m.color;g.fill();
-    g.save();g.clip();g.fillStyle=m.crust;g.fillRect(-w/2,-h,w,h*.42);g.restore();
-    g.lineWidth=2;g.strokeStyle='#00000022';rr(-w/2,-h,w,h,h*.35);g.stroke();
-    if(kind==='cheese'){g.fillStyle='#e0a02099';for(const [a,b,r] of [[-.25,.62,.07],[.1,.7,.05],[.28,.55,.06]]){g.beginPath();g.arc(w*a,-h*b+h*.2,h*r*2.2,0,7);g.fill();}}
-    if(kind==='berry'){g.fillStyle='#e2587a';for(const a of [-.3,-.1,.12,.3]){g.beginPath();g.arc(w*a,-h*.45,h*.09,0,7);g.fill();}}
-    if(kind==='honey'){g.fillStyle='#f3a81f';g.beginPath();g.ellipse(w*.18,-h*.55,w*.05,h*.2,0,0,7);g.fill();}
-  }
-  g.restore();
+// low-poly bread pictures (assets/bread-<kind>.png, rendered from assets/models/*.glb), in the same box as ever.
+// tint: the bread's own outline in one colour (the gold glow of the first bread, the white flash of a rescue).
+function bread(kind,x,y,w,h,alpha=1,tint=null){
+  const path='bread-'+kind+'.png',a=g.globalAlpha;g.globalAlpha=a*alpha;
+  g.drawImage(tint?tinted(path,tint):PIC[path].im,x-w*.53,y-h*1.1,w*1.06,h*1.14);g.globalAlpha=a;
 }
-// santa cheese cat sprites (assets/cat/*.webp, the original game's renders).
-// idle = calm, cheer = happy, ouch = cry; tense adds a sweat drop; walk uses run00–11
-// mirrored to face the walking direction. Until they load, the drawn cat below is used.
-const CAT_IMG={};
-for(const k of ['idle','cheer','ouch',...Array.from({length:12},(_,i)=>'run'+String(i).padStart(2,'0'))]){const im=new Image();im.src='assets/cat/'+k+'.webp';CAT_IMG[k]=im;}
+// santa cheese cat pictures (assets/cat/*.webp, the main game's renders).
+// idle = calm, cheer = happy, ouch = cry; tense adds a drop of sweat and cry adds tears
+// (assets/props/drop.png); walk uses run00–11 mirrored to face the walking direction.
 // [image size, hat tip y, feet y] in pixels
 const CAT_BOX={still:[420,18,394],run:[244,13,231]};
-function catSprite(x,y,u,walk,f){
-  const run=walk>0&&!reduce,key=run?'run'+String(Math.floor(walk*14)%12).padStart(2,'0'):f==='happy'?'cheer':f==='cry'?'ouch':'idle';
-  const im=CAT_IMG[key];if(!(im&&im.complete&&im.naturalWidth))return false;
+function cat(x,y,u,walk){
+  const f=T.face(s),run=walk>0&&!reduce,key='cat/'+(run?'run'+String(Math.floor(walk*14)%12).padStart(2,'0'):f==='happy'?'cheer':f==='cry'?'ouch':'idle')+'.webp';
   const [size,top,feet]=CAT_BOX[run?'run':'still'],ch=BASE*u/.95,k=ch/(feet-top),d=size*k;   // hat tip touches the tray
   const bob=reduce?0:Math.sin(walk*12)*u*.03;
-  g.save();g.translate(x,y+bob);
-  g.save();if(run)g.scale(-1,1);g.drawImage(im,-d/2,-feet*k,d,d);g.restore();
-  if(f==='tense'){g.fillStyle='#8fd3ff';g.beginPath();g.moveTo(ch*.3,-ch*.8);g.quadraticCurveTo(ch*.36,-ch*.7,ch*.3,-ch*.68);g.quadraticCurveTo(ch*.24,-ch*.7,ch*.3,-ch*.8);g.fill();}
-  if(f==='cry'){g.fillStyle='#8fd3ffdd';for(const sx of [-1,1]){g.beginPath();g.ellipse(sx*ch*.1,-ch*.48,ch*.025,ch*.06,0,0,7);g.fill();}}
-  g.restore();return true;
+  shadow(key,x,y+u*.02,d,d,run);                                   // on the snow, under the feet
+  put(key,x,y+bob,d,d,0,.5,feet/size,run);
+  if(f==='tense')put('props/drop.png',x+ch*.3,y+bob-ch*.74,ch*.07);
+  if(f==='cry')for(const sx of [-1,1])put('props/drop.png',x+sx*ch*.1,y+bob-ch*.46,ch*.045);
 }
-function cat(x,y,u,walk){
-  if(catSprite(x,y,u,walk,T.face(s)))return;
-  const bob=reduce?0:Math.sin(walk*12)*u*.03;
-  g.save();g.translate(x,y+bob);
-  g.fillStyle='#ffb54a';g.beginPath();g.ellipse(0,-u*.55,u*.42,u*.5,0,0,7);g.fill();
-  g.fillStyle='#d8312b';rr(-u*.36,-u*.62,u*.72,u*.55,u*.18);g.fill();       // santa coat
-  g.fillStyle='#fff';g.fillRect(-u*.36,-u*.2,u*.72,u*.08);
-  g.fillStyle='#ffb54a';g.beginPath();g.arc(0,-u*1.12,u*.36,0,7);g.fill();
-  for(const sx of [-1,1]){g.beginPath();g.moveTo(sx*u*.32,-u*1.3);g.lineTo(sx*u*.16,-u*1.5);g.lineTo(sx*u*.08,-u*1.36);g.fill();}
-  faceDraw(T.face(s),u);
-  g.fillStyle='#d8312b';g.beginPath();g.moveTo(-u*.34,-u*1.32);g.quadraticCurveTo(0,-u*1.75,u*.36,-u*1.3);g.fill();
-  g.fillStyle='#fff';g.beginPath();g.arc(u*.38,-u*1.36,u*.07,0,7);g.fill();g.fillRect(-u*.36,-u*1.36,u*.72,u*.07);
-  g.restore();
-}
-function faceDraw(f,u){
-  g.fillStyle='#3a2416';g.strokeStyle='#3a2416';g.lineWidth=2.4;g.lineCap='round';
-  const ey=-u*1.13;
-  if(f==='happy'){for(const sx of [-1,1]){g.beginPath();g.arc(sx*u*.13,ey+u*.02,u*.06,Math.PI*1.1,Math.PI*1.9);g.stroke();}
-    g.fillStyle='#c0392b';g.beginPath();g.arc(0,-u*1.03,u*.08,0,Math.PI);g.fill();
-    g.fillStyle='#ff8fa3aa';for(const sx of [-1,1]){g.beginPath();g.ellipse(sx*u*.22,-u*1.04,u*.06,u*.035,0,0,7);g.fill();}}
-  else if(f==='tense'){for(const sx of [-1,1]){g.beginPath();g.arc(sx*u*.13,ey,u*.06,0,7);g.fillStyle='#fff';g.fill();g.stroke();g.fillStyle='#3a2416';g.beginPath();g.arc(sx*u*.13,ey,u*.028,0,7);g.fill();}
-    g.beginPath();for(let i=0;i<=4;i++)g.lineTo(-u*.1+i*u*.05,-u*1.0+(i%2?-u*.025:u*.025));g.stroke();
-    g.fillStyle='#8fd3ff';g.beginPath();g.ellipse(u*.3,-u*1.28,u*.04,u*.07,0,0,7);g.fill();}
-  else if(f==='cry'){for(const sx of [-1,1]){g.beginPath();g.moveTo(sx*u*.19,ey-u*.03);g.lineTo(sx*u*.07,ey+u*.02);g.stroke();}
-    g.beginPath();g.arc(0,-u*.96,u*.08,Math.PI*1.15,Math.PI*1.85);g.stroke();
-    g.fillStyle='#8fd3ff';for(const sx of [-1,1]){g.beginPath();g.ellipse(sx*u*.15,ey+u*.13,u*.035,u*.08,0,0,7);g.fill();}}
-  else{for(const sx of [-1,1]){g.beginPath();g.arc(sx*u*.13,ey,u*.045,0,7);g.fill();}
-    g.beginPath();g.arc(0,-u*1.04,u*.07,.2,Math.PI-.2);g.stroke();}
-}
-// scene sprites (assets/scene/*.webp from the original game; assets/customers/*.webp).
-// img(k) is null until loaded, and every caller keeps its drawn fallback.
-const IMG={};
-function img(path){let im=IMG[path];if(!im){im=new Image();im.src='assets/'+path+'.webp';IMG[path]=im;}return im.complete&&im.naturalWidth?im:null;}
-const TINT={};
-function tinted(path,col){   // the sprite filled with one colour (approach silhouette, unlit tree)
-  const im=img(path);if(!im)return null;const key=path+col;if(TINT[key])return TINT[key];
-  const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');
-  x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);return TINT[key]=c;
-}
-for(const k of ['scene/house','scene/lamp','scene/kiosk','scene/tree','customers/posul','customers/kakao','customers/yuki','customers/pureum','customers/meri','customers/chorong'])img(k);
 // a village row on the horizon, scrolling at half the ground speed while walking
-// [sprite, position in screen widths, height in u]; a light sky-blue haze keeps them behind the play
+// [picture, position in screen widths, height in u]; a light sky-blue haze keeps them behind the play
+const HAZE='rgba(120,145,205,.3)',HAZE_FAR='rgba(120,145,205,.4)';
 const PROPS=[['house',0,1.2],['lamp',.4,1.1],['kiosk',.85,1.3],['house',1.3,1.05],['lamp',1.65,1.1]];
 function props(ly){
   const u=unit(),P=W*2;
-  for(const [k,at,h] of PROPS){const im=img('scene/'+k);if(!im)continue;
-    const x=((at*W-ground*W*.5)%P+P)%P-W*.3,ph=h*u,pw=ph*im.naturalWidth/im.naturalHeight,y=ly+H*.012-ph;
-    g.drawImage(im,x-pw/2,y,pw,ph);g.drawImage(tinted('scene/'+k,'rgba(120,145,205,.3)'),x-pw/2,y,pw,ph);}
+  for(const [k,at,h] of PROPS){const path='scene/'+k+'.webp',im=PIC[path].im,x=((at*W-ground*W*.5)%P+P)%P-W*.3;
+    put(tinted(path,HAZE),x,ly+H*.012,h*u*im.naturalWidth/im.naturalHeight,h*u,0,.5,1);}
+}
+// the sky and the snow field: one wash over the whole canvas
+function sky(){
+  const hy=H*L.feet,k=g.createLinearGradient(0,0,0,H);k.addColorStop(0,'#1d2d6b');k.addColorStop(hy/H-.06,'#5d78b8');k.addColorStop(hy/H-.059,'#eef4ff');k.addColorStop(1,'#cfdcf2');
+  g.fillStyle=k;g.fillRect(0,0,W,H);
 }
 function snowBack(){
-  const hy=H*L.feet;
-  const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#1d2d6b');sky.addColorStop(hy/H-.06,'#5d78b8');sky.addColorStop(hy/H-.059,'#eef4ff');sky.addColorStop(1,'#cfdcf2');
-  g.fillStyle=sky;g.fillRect(0,0,W,H);
-  const ly=hy-H*.06;
-  for(let i=-1;i<8;i++){const x=((i*W/6-ground*W*.25)%(W*1.4)+W*1.4)%(W*1.4)-W*.2;g.fillStyle='#3f6f63';g.beginPath();g.moveTo(x,ly);g.lineTo(x+W*.06,ly-H*.1);g.lineTo(x+W*.12,ly);g.fill();g.fillStyle='#fff';g.beginPath();g.moveTo(x+W*.04,ly-H*.065);g.lineTo(x+W*.06,ly-H*.1);g.lineTo(x+W*.08,ly-H*.065);g.fill();}
+  const hy=H*L.feet,ly=hy-H*.06;
+  // snowy firs on the horizon (assets/props/pine.png), scrolling at a quarter of the ground speed
+  for(let i=-1;i<8;i++){const x=((i*W/6-ground*W*.25)%(W*1.4)+W*1.4)%(W*1.4)-W*.2,fh=H*(.085+.02*((i+8)%3));
+    put(tinted('props/pine.png',HAZE_FAR),x+W*.06,ly+H*.006,fh*192/266,fh,0,.5,1);}
   props(ly);
-  g.fillStyle='#ffffffcc';for(let i=0;i<40;i++){const x=(i*97.3+s.time*(10+i%5*4))%W,y=(i*53.7+s.time*(20+i%7*5))%(ly);g.beginPath();g.arc(x,y,1.2+i%3,0,7);g.fill();}
-  g.fillStyle='#dbe6f8';for(let i=0;i<12;i++){const x=((i*W/9-ground*W)%(W*1.2)+W*1.2)%(W*1.2)-W*.1;g.beginPath();g.ellipse(x,hy+H*.04+(i%3)*H*.06,W*.05,H*.01,0,0,7);g.fill();}
+  // falling snow (assets/props/snow.png)
+  g.globalAlpha=.85;for(let i=0;i<40;i++){const x=(i*97.3+s.time*(10+i%5*4))%W,y=(i*53.7+s.time*(20+i%7*5))%(ly);put('props/snow.png',x,y,2.6+(i%3)*2.2);}g.globalAlpha=1;
+  // drifts on the snow field (assets/props/mound.png), moving with the ground
+  for(let i=0;i<12;i++){const x=((i*W/9-ground*W)%(W*1.2)+W*1.2)%(W*1.2)-W*.1;put('props/mound.png',x,hy+H*.04+(i%3)*H*.06,W*.11);}
 }
 let starAt=[0,0];
+const DIM='rgba(20,28,70,.28)',STAR='props/star.webp',GLOW='props/glow.webp';
+// where the star sits in scene/tree.webp (257×360): the piece [left, top, width, height] that tree-star-off.webp covers
+const TREE={w:257,h:360,star:[92,0,74,52]};
 function treeHouse(x,y,u){
-  starAt=[x,y-u*4.2];
-  const lit=s.phase==='arrive'||s.phase==='result'&&s.result?.delivered?s.lit:0;
-  // the original game's tree house, 4.5u tall: star at 4.2u, cone 1.7–3.9u; dimmed until every bulb is lit
-  const tree=lit<T.RULES.bulbs?tinted('scene/tree','rgba(20,28,70,.28)'):null,ti=img('scene/tree');
-  if(ti){const th=u*4.5,tw=th*ti.naturalWidth/ti.naturalHeight;g.fillStyle='rgba(40,60,120,.16)';g.beginPath();g.ellipse(x,y-u*.05,tw*.42,u*.16,0,0,7);g.fill();g.drawImage(ti,x-tw/2,y-th,tw,th);if(tree)g.drawImage(tree,x-tw/2,y-th,tw,th);}
-  else{
-  g.fillStyle='#c9876a';rr(x-u*1.1,y-u*1.3,u*2.2,u*1.3,u*.15);g.fill();
-  g.fillStyle='#8f5039';rr(x-u*.3,y-u*.9,u*.6,u*.9,u*.25);g.fill();
-  g.fillStyle='#2f7a55';g.beginPath();g.moveTo(x,y-u*4.1);g.lineTo(x+u*1.6,y-u*1.15);g.lineTo(x-u*1.6,y-u*1.15);g.fill();
-  if(lit<T.RULES.bulbs){g.fillStyle='rgba(20,28,70,.28)';g.beginPath();g.moveTo(x,y-u*4.1);g.lineTo(x+u*1.6,y-u*1.15);g.lineTo(x-u*1.6,y-u*1.15);g.fill();}
-  }
+  const lit=s.phase==='arrive'||s.phase==='result'&&s.result?.delivered?s.lit:0,all=lit>=T.RULES.bulbs;
+  // the main game's tree house, 4.5u tall: star on top, cone 1.7–3.9u; dimmed until every bulb is lit
+  const path='scene/tree.webp',th=u*4.5,tw=th*TREE.w/TREE.h,[sl,st,sw,sh]=TREE.star;
+  const starX=x-tw/2+tw*(sl+sw/2)/TREE.w,starY=y-th+th*(st+sh/2)/TREE.h;
+  starAt=[starX,starY];
+  shadow(path,x,y-u*.05,tw,th,false,.07);
+  put(all?path:tinted(path,DIM),x,y,tw,th,0,.5,1);
+  // the bulbs are star pictures: small and dark until lit, then gold in a soft light
   for(let i=0;i<T.RULES.bulbs;i++){
-    const row=Math.floor(i/5),k=row%2?4-i%5:i%5,f=(k+.5)/5,half=ti?u*[1.4,1,.75,.5][row]:u*(1.4-row*.3);
-    const bx=x-half+f*half*2,by=y-u*(ti?1.85+row*.56:1.45+row*.62)+Math.sin(f*Math.PI)*u*.12;
-    if(i<lit){const c=['#fff1a8','#ffd36b','#ffe8c2','#ffc650'][i%4];const pop=bulbPop[i]?1+.9*Math.max(0,1-bulbPop[i]/.25):1;const gr=g.createRadialGradient(bx,by,0,bx,by,u*.32*pop);gr.addColorStop(0,c+'ee');gr.addColorStop(1,c+'00');g.fillStyle=gr;g.fillRect(bx-u*.32*pop,by-u*.32*pop,u*.64*pop,u*.64*pop);g.fillStyle='#fffbe6';g.beginPath();g.arc(bx,by,u*.07,0,7);g.fill();}
-    else{g.fillStyle='#4a3b31';g.beginPath();g.arc(bx,by,u*.055,0,7);g.fill();}
+    const row=Math.floor(i/5),k=row%2?4-i%5:i%5,f=(k+.5)/5,half=u*[1.4,1,.75,.5][row];
+    const bx=x-half+f*half*2,by=y-u*(1.85+row*.56)+Math.sin(f*Math.PI)*u*.12;
+    if(i<lit){const pop=bulbPop[i]?1+.9*Math.max(0,1-bulbPop[i]/.25):1;
+      put(GLOW,bx,by,u*.8*pop);put(STAR,bx,by,u*.26*pop);}
+    else put(tinted(STAR,'#4a3b31'),bx,by,u*.16);
   }
-  const star=lit>=T.RULES.bulbs;
-  if(!ti||!star){g.fillStyle=star?'#ffd23c':'#8f889a';g.beginPath();
-  for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,d=k%2?u*.16:u*.34;g.lineTo(x+Math.cos(a)*d,y-u*4.2+Math.sin(a)*d);}g.fill();}
-  if(star){const gr=g.createRadialGradient(x,y-u*4.2,0,x,y-u*4.2,u*1.4);gr.addColorStop(0,'#fff1a0aa');gr.addColorStop(1,'#fff1a000');g.fillStyle=gr;g.fillRect(x-u*1.4,y-u*5.6,u*2.8,u*2.8);}
+  // the star on top: grey until every bulb is lit, then it shines
+  if(!all)g.drawImage(PIC['scene/tree-star-off.webp'].im,x-tw/2+tw*sl/TREE.w,y-th+th*st/TREE.h,tw*sw/TREE.w,th*sh/TREE.h);
+  else put(GLOW,starX,starY,u*(2.6+(reduce?0:.3*Math.sin(s.time*6))));
 }
 let topAt=[0,0];
 function towerDraw(u,z){
   const fall=collapseAnim>0?Math.min(1,collapseAnim/1.2):0;
   const feetY=H*L.feet,cx=W/2;
   g.save();g.translate(cx,feetY);g.scale(z,z);
-  g.fillStyle='rgba(40,60,120,.16)';g.beginPath();g.ellipse(0,u*.02,u*.5,u*.09,0,0,7);g.fill();   // shadow on the snow
-  cat(0,0,u*.95,s.phase==='walk'?s.time:0);
+  cat(0,0,u*.95,s.phase==='walk'?s.time:0);                        // with its shadow on the snow
   const waitShake=s.startHold>0&&s.phase!=='result'&&!reduce?Math.sin(s.time*13)*.012:0;   // waiting for the first touch
   g.translate(0,-BASE*u);g.rotate(s.theta+waitShake+Math.sign(s.theta||1)*fall*1.2);
   let y=-u*.06;const n=s.layers.length,bw=u*LAYER_W;
-  const tg=g.createLinearGradient(0,-u*.06,0,u*.06);tg.addColorStop(0,'#dcae74');tg.addColorStop(.45,'#b98a58');tg.addColorStop(1,'#8a5f36');
-  g.fillStyle=tg;rr(-bw*.655,-u*.06,bw*1.31,u*.12,u*.06);g.fill();          // tray
+  put('props/tray.png',0,-u*.015,bw*1.36);                         // the wooden tray on the santa hat
   s.layers.forEach((l,i)=>{const m=T.MATERIALS[l.kind];let h=u*LAYER_H*m.height,w=bw;
     if(i===n-1&&squash>0&&!reduce){const k=Math.sin(squash/.35*Math.PI)*.28;h*=1-k;w*=1+k*.7;}
-    bread(l.kind,l.offset*bw+(fall?Math.sin(i*2.1)*fall*u*.5*i:0),y-(fall?fall*i*u*.2:0),w,h);y-=h;});
-  // final delta 3 · grace: the tower's edges brighten for 0.3 s
-  if(s.grace&&!fall){g.strokeStyle='#ffffffdd';g.lineWidth=4/z;rr(-bw*.55,y,bw*1.1,-y,u*.2);g.stroke();}
+    const lx=l.offset*bw+(fall?Math.sin(i*2.1)*fall*u*.5*i:0),ly=y-(fall?fall*i*u*.2:0);
+    bread(l.kind,lx,ly,w,h);
+    // final delta 3 · grace: the tower brightens for 0.3 s (each loaf's own outline in white)
+    if(s.grace&&!fall)bread(l.kind,lx,ly,w,h,.55,'#ffffff');
+    y-=h;});
   g.restore();
   topAt=towerTop(u,z);
 }
 // customers (final delta 5/12): a figure at the edge they come from
-const CUST_COLORS=['#f6c27a','#8a5a3c','#dff3ff','#5fa86a','#ff9ab8','#ffd23c'];
-// 포슬·카카오·유키·푸름·메리·초롱; CUST_FACE: which way the sprite looks (0 front, 1 right, -1 left)
+// 포슬·카카오·유키·푸름·메리·초롱; CUST_FACE: which way the picture looks (0 front, 1 right, -1 left)
 const CUST_IMG=['posul','kakao','yuki','pureum','meri','chorong'],CUST_FACE=[0,0,0,0,0,-1];
 function customerFigure(u){
   const c=T.customer(s),side=c.side,feetY=H*L.feet;
   if(s.phase==='arrive'||s.phase==='result')return null;
   const k=s.approach>0?1-s.approach/T.RULES.approachSeconds:1;
   const edge=side<0?W*.1:W*.9,x=edge+side*(1-ease(k))*W*.25,uu=u*.75;
-  g.save();g.globalAlpha=s.approach>0?.35+.65*k:1;
-  const col=s.approach>0?'#1a2246':CUST_COLORS[s.customer%6];
-  // customer sprites, facing the tower; a dark silhouette while approaching
-  const key='customers/'+CUST_IMG[s.customer%6],im=img(key);
-  if(im){const ph=uu*1.7,pw=ph*im.naturalWidth/im.naturalHeight,f0=CUST_FACE[s.customer%6],flip=f0!==0&&f0!==-side;
-    if(s.approach<=0){g.fillStyle='rgba(40,60,120,.16)';g.beginPath();g.ellipse(x,feetY+uu*.02,pw*.42,uu*.09,0,0,7);g.fill();}
-    g.translate(x,feetY);if(flip)g.scale(-1,1);g.drawImage(s.approach>0?tinted(key,'#1a2246'):im,-pw/2,-ph,pw,ph);g.restore();}
-  else{
-  g.fillStyle=col;g.beginPath();g.ellipse(x,feetY-uu*.55,uu*.38,uu*.55,0,0,7);g.fill();
-  g.beginPath();g.arc(x,feetY-uu*1.25,uu*.34,0,7);g.fill();
-  for(const sx of [-1,1]){g.beginPath();g.moveTo(x+sx*uu*.3,feetY-uu*1.42);g.lineTo(x+sx*uu*.14,feetY-uu*1.66);g.lineTo(x+sx*uu*.05,feetY-uu*1.5);g.fill();}
-  if(s.approach<=0){g.fillStyle='#3a2416';for(const sx of [-1,1]){g.beginPath();g.arc(x+sx*uu*.12,feetY-uu*1.27,uu*.04,0,7);g.fill();}}
-  g.restore();
-  }
-  // approach: a small arrow at the edge pointing in
+  // customer pictures, facing the tower; a dark silhouette while approaching
+  const key='customers/'+CUST_IMG[s.customer%6]+'.webp',im=PIC[key].im;
+  const ph=uu*1.7,pw=ph*im.naturalWidth/im.naturalHeight,f0=CUST_FACE[s.customer%6],flip=f0!==0&&f0!==-side;
+  if(s.approach<=0)shadow(key,x,feetY+uu*.02,pw,ph,flip);
+  g.globalAlpha=s.approach>0?.35+.65*k:1;
+  put(s.approach>0?tinted(key,'#1a2246'):key,x,feetY,pw,ph,0,.5,1,flip);
+  g.globalAlpha=1;
+  // approach: a small arrow at the edge pointing in (assets/props/arrow.png)
   if(s.approach>0){const ay=feetY-u*1.6,ax=side<0?W*.05:W*.95,bl=reduce?1:.6+.4*Math.sin(s.time*12);
-    g.save();g.globalAlpha=bl;g.fillStyle='#fff';g.beginPath();g.moveTo(ax-side*u*.16,ay);g.lineTo(ax+side*u*.08,ay-u*.13);g.lineTo(ax+side*u*.08,ay+u*.13);g.fill();g.restore();}
+    g.globalAlpha=bl;put('props/arrow.png',Math.max(u*.2,Math.min(W-u*.2,ax)),ay,u*.34,null,0,.5,.5,side>0);g.globalAlpha=1;}
   return {x,headY:feetY-uu*1.7,side};
+}
+// The crayon speech bubble of the main game (assets/ui/bubble.webp, 449×299): holly on one top
+// corner, a tail under the body. It is laid in strips so that only plain paper stretches —
+// the upper half as [holly][paper][end], the lower half as [end][paper][tail][paper][end].
+// (x,y,w,h) is the body; the holly rises above it and the tail hangs below.
+const BUB={w:449,h:299,top:68,body:188,split:150,holly:232,left:184,tail:80,mid:[264,392],end:57};
+function strips(im,sy,sh,dy,dh,list){let dx=0;for(const [s0,s1,dw] of list){if(dw>.01)g.drawImage(im,s0,sy,s1-s0,sh,dx-.3,dy,dw+.6,dh);dx+=dw;}}
+function paper(x,y,w,h,tailAt=null,flip=false){
+  const B=BUB,im=PIC['ui/bubble.webp'].im,k=h/B.body,end=B.end*k,M=B.mid,top=y-B.top*k,cut=B.split*k;
+  const free=w-(B.left+B.end)*k-(tailAt==null?0:B.tail*k);
+  let a=0;if(tailAt!=null){const at=flip?x+w-tailAt:tailAt-x;a=Math.max(0,Math.min(free,at-(B.left+B.tail/2)*k));}
+  g.save();g.translate(flip?x+w:x,0);if(flip)g.scale(-1,1);
+  strips(im,B.split,B.h-B.split,top+cut,(B.h-B.split)*k,tailAt==null
+    ?[[0,B.left,B.left*k],[M[0],M[1],free],[B.w-B.end,B.w,end]]
+    :[[0,B.left,B.left*k],[M[0],M[1],a],[B.left,B.left+B.tail,B.tail*k],[M[0],M[1],free-a],[B.w-B.end,B.w,end]]);
+  strips(im,0,B.split,top,cut+.5,[[0,B.holly,B.holly*k],[M[0],M[1],w-(B.holly+B.end)*k],[B.w-B.end,B.w,end]]);
+  g.restore();
 }
 function bubble(fig,u){
   if(!fig||!scene.bubble||scene.bubble>2.6)return;
-  const t=scene.bubble,pop=reduce?1:t<.12?ease(t/.12)*1.15:t<.2?1.15-.15*(t-.12)/.08:1,a=t>2.2?1-(t-2.2)/.4:1;
-  g.save();g.globalAlpha=a;g.font=`800 ${Math.round(u*.22)}px system-ui`;
-  const tw=g.measureText(scene.bubbleText).width,bw=tw+u*.4,bh=u*.48;
-  // anchored on the edge side, above the customer's head
-  let bx=fig.side<0?Math.max(6,fig.x-u*.3):Math.min(W-6-bw,fig.x+u*.3-bw);bx=Math.max(6,Math.min(W-6-bw,bx));
-  const by=fig.headY-bh-u*.2;
-  scene.rects.bubble=[bx,by,bw,bh];
+  // it leaves by shrinking into the head: fading would show the joins of the strips
+  const t=scene.bubble,pop=reduce?1:t<.12?ease(t/.12)*1.15:t<.2?1.15-.15*(t-.12)/.08:t>2.2?Math.max(.01,1-ease((t-2.2)/.4)):1;
+  // one line when it fits between the screen edge and the tower; otherwise two lines, and
+  // smaller letters only when a half is still too long
+  const room=W/2-u*.8-6;let fs=fpx(u*.22),lines=[scene.bubbleText];const pad=fs*1.6;
+  if(measure(lines[0],800,fs)>room-pad){
+    const t0=lines[0],sp=[];for(let i=t0.indexOf(' ');i>0;i=t0.indexOf(' ',i+1))sp.push(i);
+    if(sp.length){const i=sp.reduce((p,c)=>Math.abs(c-t0.length/2)<Math.abs(p-t0.length/2)?c:p);lines=[t0.slice(0,i),t0.slice(i+1)];}
+    const wide=Math.max(...lines.map(l=>measure(l,800,fs)));
+    if(wide>room-pad)fs=fpx(Math.floor(fs*(room-pad)/wide));
+  }
+  g.font=`800 ${fs}px system-ui`;
+  const tw=Math.max(...lines.map(l=>g.measureText(l).width)),lh=fs*1.25,bh=lines.length>1?lh*lines.length/.6:fs*2.4,k=bh/BUB.body;
+  const bw=Math.max(tw+pad,(BUB.left+BUB.tail+BUB.end)*k);
+  // anchored on the edge side, above the customer's head; the tail points down at the head
+  let bx=fig.side<0?fig.x-u*.3:fig.x+u*.3-bw;bx=Math.max(6,Math.min(W-6-bw,bx));
+  const by=fig.headY-bh-(BUB.h-BUB.top-BUB.body)*k-u*.06;
+  scene.rects.bubble=[bx,by-BUB.top*k,bw,BUB.h*k];
+  g.save();
   g.translate(fig.x,by+bh);g.scale(pop,pop);g.translate(-fig.x,-(by+bh));
-  g.fillStyle='#fff';rr(bx,by,bw,bh,bh*.4);g.fill();
-  g.beginPath();g.moveTo(fig.x-u*.08,by+bh-1);g.lineTo(fig.x,by+bh+u*.16);g.lineTo(fig.x+u*.08,by+bh-1);g.fill();
-  g.fillStyle='#4a2b18';g.textAlign='center';g.fillText(scene.bubbleText,bx+bw/2,by+bh*.66);
-  g.restore();
+  paper(bx,by,bw,bh,fig.x,fig.side<0);
+  g.fillStyle=INK;g.textAlign='center';g.textBaseline='middle';g.font=`800 ${fs}px system-ui`;
+  if(lines.length>1)lines.forEach((l,i)=>g.fillText(l,bx+bw/2,by+bh*.32+lh*(i+.5)));
+  else g.fillText(lines[0],bx+bw/2,by+bh*.56);
+  g.textBaseline='alphabetic';g.restore();
 }
 // 2026-12-20 (냥펭): no target strip and no bar. Only the bread to stick
 // slides left and right, right above the tower top; a tap drops it. The spot
@@ -562,9 +600,10 @@ function breadSwing(u){
   const tx=T.targetX(s),bx=swingAt(T.swingX(s));
   scene.rects.swing=[swingAt(-.45)-bw/2,by-bh,swingAt(.45)-swingAt(-.45)+bw,bh];
   if(tx!==0)bread(kind,swingAt(tx),by,bw,bh,.42*show);                  // where it goes, when that is not the tower top
-  bread(kind,bx,by,bw,bh,show);
   // first bread of the day: a wider window, and the bread glows gold while it lines up
-  if(T.isFirstBread(s)&&Math.abs(T.swingX(s)-tx)<=T.perfectWindow(s)){g.strokeStyle='#ffd23c';g.lineWidth=4;rr(bx-bw*.56,by-bh*1.12,bw*1.12,bh*1.2,bh*.4);g.stroke();}
+  // (its own outline in gold, a little larger, behind it)
+  if(T.isFirstBread(s)&&Math.abs(T.swingX(s)-tx)<=T.perfectWindow(s))bread(kind,bx,by+bh*.095,bw*1.18,bh*1.18,show,'#ffd23c');
+  bread(kind,bx,by,bw,bh,show);
 }
 // lure timer: no bar. A customer kept waiting (patience under 30 %) shows a
 // blinking "!" over the head; the tip still follows the patience.
@@ -574,194 +613,189 @@ function impatientMark(fig,u){
   outlined('!',fig.x,fig.headY-u*.08,u*.5,'#ff5a5a','#fff');g.restore();
 }
 // warnings (final delta 1/2/3)
-function envFx(u,dt){
+// ice: a sheet of ice (assets/props/ice.png) ahead flashes while warned, then lies under the cat while it acts
+function icePatch(u){
+  const e=s.env;if(!(e&&e.type==='ice'))return;
+  const warn=e.t<T.RULES.warnSeconds,feetY=H*L.feet;
+  const px=warn?W*.5+W*.35*(1-e.t/T.RULES.warnSeconds):W*.5,fl=warn&&!reduce?.5+.5*Math.sin(e.t*30):1;
+  g.globalAlpha=fl;put('props/ice.png',px,feetY+u*.05,u*2.2,u*.44);g.globalAlpha=1;
+}
+// gust: snow pictures only — a whirl at the edge the wind comes from, two arrows, flowing flakes
+function windFx(u,dt){
   const w=scene.warn,e=s.env;
   if(w)w.t+=dt;
-  // ice: the plate ahead flashes blue + frost fog while warned; under the cat while it acts
-  if(e&&e.type==='ice'){
-    const warn=e.t<T.RULES.warnSeconds,feetY=H*L.feet;
-    const px=warn?W*.5+W*.35*(1-e.t/T.RULES.warnSeconds):W*.5,fl=warn&&!reduce?.5+.5*Math.sin(e.t*30):1;
-    g.save();g.globalAlpha=fl;g.fillStyle='#8fd3ff';g.beginPath();g.ellipse(px,feetY+u*.05,u*1.1,u*.16,0,0,7);g.fill();
-    g.strokeStyle='#ffffff';g.lineWidth=2;g.stroke();g.restore();
-    if(warn&&e.t<.3){g.fillStyle=`rgba(120,190,255,${.25*(1-e.t/.3)})`;g.fillRect(0,0,W,H);}      // blue flash
-    const fog=g.createLinearGradient(0,feetY-u*2,0,feetY+u*.6);fog.addColorStop(0,'rgba(220,240,255,0)');fog.addColorStop(1,`rgba(220,240,255,${warn?.55:.35})`);
-    g.fillStyle=fog;g.fillRect(0,feetY-u*2,W,u*2.6);
-  }
   if(e&&e.type==='gust'&&e.t<T.RULES.warnSeconds){
     const side=e.side,ex=side>0?W:0;
-    if(e.t<.3){g.save();g.strokeStyle=`rgba(255,255,255,${.9*(1-e.t/.3)})`;g.lineWidth=3;
-      for(let r=0;r<3;r++){g.beginPath();for(let a=0;a<Math.PI*3;a+=.2){const rad=u*(.15+a*.12+r*.1);g.lineTo(ex-side*u*.6+Math.cos(a+e.t*12)*rad,H*.42+Math.sin(a+e.t*12)*rad*.6);}g.stroke();}
-      g.restore();}
-    // 2 blinking white arrows pointing the way the wind will push
+    // a whirl of snow for 0.3 s
+    if(e.t<.3){g.globalAlpha=.9*(1-e.t/.3);
+      for(let r=0;r<10;r++){const a=e.t*12+r*.9,rad=u*(.18+r*.1);put('props/snow.png',ex-side*u*.6+Math.cos(a)*rad,H*.42+Math.sin(a)*rad*.6,u*(.22-.012*r));}
+      g.globalAlpha=1;}
+    // 2 blinking arrows pointing the way the wind will push, beside the tower on the side it blows to
     const on=reduce||Math.floor(e.t*8)%2===0;
-    if(on){g.fillStyle='#fff';for(const k of [0,1]){const ax=W/2-side*u*(.6+k*.7),ay=H*.3;
-      g.beginPath();g.moveTo(ax-side*u*.3,ay);g.lineTo(ax+side*u*.05,ay-u*.2);g.lineTo(ax+side*u*.05,ay+u*.2);g.fill();}}
+    if(on)for(const k of [0,1])put('props/arrow.png',W/2-side*u*(1.27+k*.57),H*.3,u*.44,null,0,.5,.5,side>0);
   }
-  // flowing snowflakes and leaves (gust warning and gust)
-  for(const p of scene.particles){p.t+=dt;const dir=s.env?.side??1;p.x-=dir*p.v*dt;p.y+=Math.sin(p.t*6+p.ph)*.6;
-    g.fillStyle=p.leaf?'#c94a3a':'#fff';g.beginPath();if(p.leaf)g.ellipse(p.x,p.y,5,2.5,p.t*5,0,7);else g.arc(p.x,p.y,2.5,0,7);g.fill();}
+  // flowing snow, small flakes and large (gust warning and gust)
+  for(const p of scene.particles){p.t+=dt;const dir=s.env?.side??1;p.x-=dir*p.v*dt;p.y+=Math.sin(p.t*6+p.ph)*.6;put('props/snow.png',p.x,p.y,p.leaf?9:5.5);}
   scene.particles=scene.particles.filter(p=>p.t<1.6);
+}
+// the washes of the warnings, each over the whole canvas
+function envWash(u){
+  const e=s.env;
+  if(e&&e.type==='ice'){
+    const warn=e.t<T.RULES.warnSeconds,feetY=H*L.feet;
+    if(warn&&e.t<.3){g.fillStyle=`rgba(120,190,255,${.25*(1-e.t/.3)})`;g.fillRect(0,0,W,H);}      // blue flash
+    // frost fog: a soft band around the feet with no edge
+    const fog=g.createLinearGradient(0,feetY-u*2,0,feetY+u*1.6),fa=warn?.55:.35;
+    fog.addColorStop(0,'rgba(220,240,255,0)');fog.addColorStop(.62,`rgba(220,240,255,${fa})`);fog.addColorStop(1,'rgba(220,240,255,0)');
+    g.fillStyle=fog;g.fillRect(0,0,W,H);
+  }
   // grace: screen edges brighten for 0.3 s
-  if(s.grace){const gr=g.createLinearGradient(0,0,W*.12,0);gr.addColorStop(0,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,W*.12,H);
-    const gr2=g.createLinearGradient(W,0,W*.88,0);gr2.addColorStop(0,'rgba(255,255,255,.5)');gr2.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr2;g.fillRect(W*.88,0,W*.12,H);}
+  if(s.grace){const gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,'rgba(255,255,255,.5)');gr.addColorStop(.12,'rgba(255,255,255,0)');gr.addColorStop(.88,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(255,255,255,.5)');
+    g.fillStyle=gr;g.fillRect(0,0,W,H);}
 }
 // HUD (final delta 9): no bands. Top-left: layers (big, black outline) and
-// best M층 (small, grey). Top-right: 5 round combo cells that light gold.
+// best M층 (small, grey). Top-right: 5 combo stars (assets/props/star.webp) that light gold.
 function hud(u){
-  const pad=12,top=SAT+pad;
+  const pad=12,top=SAT+pad,mid=u*.51+8;   // mid: half of the tilt gauge between the corners, and a gap
   const n=s.layers.length,big=u*.56;
   outlined(String(n),pad+2,top+big*.85,big,'#fff','#111',900,'left');
-  g.font=`900 ${Math.round(big)}px system-ui`;const nw=g.measureText(String(n)).width;
-  outlined(TX.layerUnit,pad+6+nw,top+big*.85,big*.42,'#fff','#111',900,'left');
-  g.font=`700 ${Math.round(u*.2)}px system-ui`;g.textAlign='left';g.fillStyle='#c9cfdc';
+  g.font=`900 ${fpx(big)}px system-ui`;const nw=g.measureText(String(n)).width;
+  outlined(TX.layerUnit,pad+6+nw,top+big*.85,big*.42,'#fff','#111',900,'left',W/2-mid-pad-6-nw);
+  g.font=`700 ${fpx(u*.2)}px system-ui`;g.textAlign='left';g.fillStyle='#c9cfdc';
   g.fillText(TX.best(Math.max(bestLayers,s.best)),pad+2,top+big*.85+u*.26);
   scene.rects.hudLeft=[pad,top,nw+big*.6,big*.85+u*.32];
-  const r=u*.13,gap=u*.08,n5=T.RULES.feverAfter,lit=s.fever>0?n5:s.streak%n5;
+  const n5=T.RULES.feverAfter,r=Math.min(u*.13,(W/2-mid-pad)/(n5*2+(n5-1)*.62)),gap=r*.62,lit=s.fever>0?n5:s.streak%n5;
   const x0=W-pad-r-(n5-1)*(r*2+gap),cy=top+r+4;
   scene.rects.combo=[x0-r,cy-r,(n5-1)*(r*2+gap)+r*2,r*2];
   for(let i=0;i<n5;i++){const x=x0+i*(r*2+gap),on=i<lit,pop=comboPop[i]&&!reduce?1+.5*Math.max(0,1-comboPop[i]/.2):1;
-    g.beginPath();g.arc(x,cy,r*pop,0,7);g.fillStyle=on?(s.fever>0&&!reduce?`hsl(45,100%,${55+10*Math.sin(s.time*10+i)}%)`:'#ffd23c'):'#0b123088';g.fill();
-    g.lineWidth=2;g.strokeStyle=on?'#fff6c2':'#ffffff66';g.stroke();}
+    if(on)put(STAR,x,cy,r*2.3*pop*(s.fever>0&&!reduce?1+.08*Math.sin(s.time*10+i):1));
+    else{g.globalAlpha=.32;put(tinted(STAR,'#ffffff'),x,cy,r*2.3);g.globalAlpha=1;}}
   if(s.fever>0)outlined('FEVER '+s.fever.toFixed(1),W-pad,cy+r+u*.32,u*.22,'#ffd23c','#4a2b18',900,'right');
 }
-// tilt gauge: top centre, between the two HUD corners
-function gauge(u){
-  const r=u*.32,x=W/2,y=SAT+8+r;
-  scene.rects.gauge=[x-r,y-r,r*2,r*.75+r];
-  g.save();g.translate(x,y);
-  g.lineWidth=r*.18;g.lineCap='round';
-  g.strokeStyle='#ffffff33';g.beginPath();g.arc(0,0,r,Math.PI*1.1,Math.PI*1.9);g.stroke();
-  const lim=T.RULES.collapseAngle;
-  g.strokeStyle='#e0383e';for(const side of [-1,1]){g.beginPath();g.arc(0,0,r,-Math.PI/2+side*lim*1.25,-Math.PI/2+side*Math.PI*.4,side<0);g.stroke();}
-  const a=-Math.PI/2+Math.max(-1,Math.min(1,s.theta/(.4*Math.PI/1.25)))*Math.PI*.4;
-  g.strokeStyle=Math.abs(s.theta)>lim?'#ff5a5a':Math.abs(s.theta)>lim*.65?'#ffc44d':'#7ef0a8';
-  g.lineWidth=4;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*r,Math.sin(a)*r);g.stroke();
-  if(s.over>0){g.strokeStyle='#ff5a5a';g.lineWidth=r*.12;g.beginPath();g.arc(0,0,r*.55,-Math.PI/2,-Math.PI/2+Math.PI*2*s.over/T.RULES.collapseHold);g.stroke();}
-  g.fillStyle='#fff';g.font=`700 ${Math.round(r*.42)}px system-ui`;g.textAlign='center';g.fillText(Math.round(Math.abs(s.theta)/DEG)+'°',0,r*.6);
-  g.restore();
+// tilt gauge: top centre, between the two HUD corners. Two pictures: the dial (green up to
+// 65 % of the limit, amber up to the limit, red past it) and the needle, which turns 1.25°
+// for each degree of tilt. [picture size, where its pivot is, pixels per model unit]
+const DIAL={w:320,h:154,px:.5,py:1.0513,unit:320/2.028},NEEDLE={w:64,h:228,px:.5,py:.8596,unit:228};
+function dialAt(x,y,r,theta,over=0){   // (x,y): the pivot · r: the dial's outer radius · over: 0..1 of the fall countdown
+  const dw=r*DIAL.w/DIAL.unit,dh=dw*DIAL.h/DIAL.w;
+  put('props/dial.png',x,y,dw,dh,0,DIAL.px,DIAL.py);
+  if(over>0){g.globalAlpha=Math.min(1,over)*.8;put(tinted('props/dial.png','#d8312b'),x,y,dw,dh,0,DIAL.px,DIAL.py);g.globalAlpha=1;}   // fills red while the fall counts down
+  const a=Math.max(-1,Math.min(1,theta/(.4*Math.PI/1.25)))*Math.PI*.4,nh=r*NEEDLE.h/NEEDLE.unit;
+  put('props/needle.png',x,y,nh*NEEDLE.w/NEEDLE.h,nh,a,NEEDLE.px,NEEDLE.py);
 }
+function gauge(u){
+  const r=u*.5,x=W/2,y=SAT+8+r*1.03,lim=T.RULES.collapseAngle,fs=fpx(u*.24);
+  scene.rects.gauge=[x-r*1.02,y-r*1.03,r*2.04,r*1.03+r*.16+fs];
+  dialAt(x,y,r,s.theta,s.over>0?s.over/T.RULES.collapseHold:0);
+  outlined(Math.round(Math.abs(s.theta)/DEG)+'°',x,y+r*.16+fs*.86,u*.24,Math.abs(s.theta)>lim?'#ffb3b3':Math.abs(s.theta)>lim*.65?'#ffd66b':'#fff','#111',900);
+}
+// where the thumb went down: a ring (assets/props/ring.png, its middle line 56 px out) and a snow knob that follows the drag
 function ring(dt){
   const rg=scene.ring;if(!rg)return;rg.t+=dt;
   if(rg.t>L.ringSeconds||!ptr){if(rg.t>L.ringSeconds)scene.ring=null;return;}
-  const a=1-rg.t/L.ringSeconds;g.save();g.globalAlpha=a;g.strokeStyle='#fff';g.lineWidth=3;
-  g.beginPath();g.arc(rg.x,rg.y,L.ring,0,7);g.stroke();
-  g.fillStyle='#ffffff55';g.beginPath();g.arc(rg.x+Math.max(-L.ring,Math.min(L.ring,ptr.dx)),rg.y,L.ring*.28,0,7);g.fill();g.restore();
+  const a=1-rg.t/L.ringSeconds;
+  g.globalAlpha=a;put('props/ring.png',rg.x,rg.y,L.ring*2.15);
+  g.globalAlpha=a*.7;put('props/snow.png',rg.x+Math.max(-L.ring,Math.min(L.ring,ptr.dx)),rg.y,L.ring*.56);g.globalAlpha=1;
 }
-function ruler(x,y,w,u,ticks,value,mark,col,unit){
-  g.fillStyle='#ead9c2';rr(x,y,w,u*.16,u*.08);g.fill();
-  g.fillStyle=col;rr(x,y,Math.max(u*.16,w*value),u*.16,u*.08);g.fill();
-  g.font=`600 ${Math.round(u*.17)}px system-ui`;g.textAlign='center';
-  for(const k of ticks){
-    const tx=x+w*k.at;
-    g.fillStyle=k.danger?'#d8312b':k.reached?'#4a2b18':'#b59a80';
-    g.fillRect(tx-1,y-u*.08,2,u*.32);
-    g.fillText(k.label+unit,tx,y+u*.48);
+// The two scales of the result card, in pictures.
+// progress: one star per leg, gold when reached; a small arrow and "70%" mark the checkpoint.
+// tilt: the dial and needle of the play screen stopped at the final tilt, and the number against the limit.
+const INK='#4a2b18',INK2='#6b4c38',RED='#a61e19',GREEN='#1f6a45',AMBER='#7d5210';
+function ruler(kind,label,x,y,w,h,tk,r,cw){
+  const fs=fpx(cw*.032),ms=fpx(cw*.03),cy=y+h*.56;
+  g.textAlign='left';g.textBaseline='middle';g.fillStyle=INK2;g.font=`800 ${fs}px system-ui`;
+  const lw=g.measureText(label).width;g.fillText(label,x,cy);
+  const x0=x+lw+fs*.7,ww=w-lw-fs*.7;
+  if(kind==='progress'){
+    const n=tk.legs.length-1,band=ms*1.2,pitch=Math.min(ww/n,h-band),d=pitch*.9,sx=x0+(ww-pitch*n)/2,sy=y+band+(h-band)/2;
+    for(let i=0;i<n;i++){const cx=sx+pitch*(i+.5);
+      if(tk.legs[i+1].reached)put(STAR,cx,sy,d);else{g.globalAlpha=.38;put(tinted(STAR,'#8a6f58'),cx,sy,d);g.globalAlpha=1;}}
+    const mx=sx+pitch*n*tk.resume;
+    put('props/arrow.png',mx,y+band*.5,band*1.05,null,Math.PI/2);                // points down at the checkpoint
+    g.fillStyle=GREEN;g.font=`800 ${ms}px system-ui`;g.fillText('70%',mx+band*.62,y+band*.5);
+  }else{
+    const rad=Math.min(h*.86,ww*.26),dx=x0+rad*1.03;
+    dialAt(dx,y+h*.5+rad*.5,rad,r.tilt*DEG);
+    const tx=dx+rad*1.03+fs*.6,t1=Math.round(r.tilt)+'°',t2='/ '+Math.round(T.RULES.collapseAngle/DEG)+'°';
+    g.fillStyle=tk.tiltValue>=.75?RED:INK;g.font=`900 ${fpx(cw*.04)}px system-ui`;g.fillText(t1,tx,cy);
+    const w1=g.measureText(t1).width;g.font=`700 ${fs}px system-ui`;
+    if(tx+w1+fs*.35+g.measureText(t2).width<=x+w){g.fillStyle=INK2;g.fillText(t2,tx+w1+fs*.35,cy);}
   }
-  if(mark!=null){const mx=x+w*mark;g.fillStyle='#2f7a55';g.beginPath();g.moveTo(mx,y-u*.1);g.lineTo(mx-u*.09,y-u*.24);g.lineTo(mx+u*.09,y-u*.24);g.fill();
-    g.font=`800 ${Math.round(u*.16)}px system-ui`;g.fillText('70%',mx,y-u*.28);}
-  const vx=x+w*value;g.fillStyle='#4a2b18';g.beginPath();g.arc(vx,y+u*.08,u*.11,0,7);g.fill();
+  g.textBaseline='alphabetic';
 }
-// result card on the original game's card frames (assets/ui/U03 delivered, U04 new best, U06 collapse).
-// Slots are fractions of the frame: title, seal (layer count), plate (score · breads · tip/best),
-// ruler fields, button. A paper band is stretched in at `band` for the stats and the next-step line.
+// result card on the main game's card frames (assets/ui/U03 delivered, U04 new best, U06 collapse).
+// Slots are fractions of the frame: title [x, y, width], seal (layer count), plate [x, width] with
+// its rows [score, bonus, breads, tip/best], the two scales, the button label [x, y, width].
+// The card grows for the stats and the next-step line: at `band` the paper drawn between `paper` and `band` —
+// plain paper with its hand-drawn borders — is laid once upside down and once again, so every join is continuous.
+// In U03 and U04 that lengthens the scales' own box. `text`: where the lines start.
+// cover: U03 and U04 are drawn with two buttons and the card has one, so the frame's own button
+// picture is laid over them as one wide button — its left end moved to `to`, then its plain middle
+// twice (the second one mirrored, so every join is continuous). U06 has one button of its own.
 const CARD_FR={
-  U03:{title:[.44,.165,.52],seal:[.833,.183,.088],plate:[.167,.275,.80,.575],rulers:[[.1,.608,.9,.703],[.1,.72,.9,.797]],btn:[.13,.817,.87,.925],band:.811},
-  U04:{title:[.46,.16,.55],seal:[.81,.208,.09],plate:[.14,.285,.85,.6],rulers:[[.09,.663,.91,.731],[.09,.731,.91,.80]],btn:[.05,.82,.93,.936],band:.814},
-  U06:{title:[.52,.13,.42],seal:[.845,.125,.08],plate:[.18,.36,.80,.63],rulers:[[.05,.71,.95,.78],[.05,.78,.95,.85]],btn:[.2,.858,.76,.968],band:.856}};
-for(const k in CARD_FR)img('ui/'+k);
-function fitFont(t,weight,size,max){g.font=`${weight} ${Math.round(size)}px system-ui`;const w=g.measureText(t).width;if(w>max)g.font=`${weight} ${Math.floor(size*max/w)}px system-ui`;}
-function cardFramed(){
-  const r=s.result,key=!r.delivered?'U06':best.isNew?'U04':'U03',F=CARD_FR[key],im=img('ui/'+key);if(!im)return false;
+  U03:{title:[.44,.165,.52],seal:[.833,.183,.088],plate:[.49,.6],rows:[.355,.402,.478,.515],tipX:.49,tipW:.52,
+    rulers:[[.125,.618,.875,.694],[.125,.728,.875,.785]],paper:.735,band:.785,text:.785,btn:[.4915,.8675,.6],ink:'#2a1508',cover:{from:[.49,.6],to:.133,y:[.812,.928]}},
+  U04:{title:[.46,.16,.55],seal:[.81,.208,.09],plate:[.48,.62],rows:[.352,.397,.47,.497],tipX:.44,tipW:.44,
+    rulers:[[.105,.672,.875,.733],[.105,.733,.875,.793]],paper:.684,band:.793,text:.793,btn:[.494,.8775,.74],ink:INK,cover:{from:[.495,.6],to:.052,y:[.816,.94]}},
+  U06:{title:[.505,.13,.42],seal:[.845,.125,.08],plate:[.5,.5],rows:[.424,.476,.546,.585],tipX:.5,tipW:.46,
+    rulers:[[.08,.716,.52,.79],[.54,.716,.93,.79]],paper:.74,band:.842,text:.8,btn:[.48,.914,.45],ink:INK}};
+function card(){
+  const r=s.result,key=!r.delivered?'U06':best.isNew?'U04':'U03',F=CARD_FR[key],im=PIC['ui/'+key+'.webp'].im;
   const k=reduce?1:ease(scene.card/.38);
   const c=T.customer(s),nc=T.CUSTOMERS[s.customer+1];
-  const ahead=TX.ahead(r,c,nc);
-  const lines=[TX.stat1(r),TX.stat2(r)];
-  if(r.combos.length)lines.push(TX.combos+r.combos.map(comboName).join(' · '));
-  lines.push(ahead);
-  const b=lines.length*.056+.03,cw=Math.min(W*.95,420,H*.95/(1.25+b)),fh=cw*1.25,bh=cw*b,ch=fh+bh;
+  // the stats and the next-step line go on the stretched band; one too long for the card breaks at a " · "
+  let cw=Math.min(W*.95,560),lines=[],b=0;
+  for(let pass=0;pass<2;pass++){
+    lines=[];
+    for(const t of [TX.stat1(r),TX.stat2(r),...(r.combos.length?[TX.combos+r.combos.map(comboName).join(' · ')]:[])])for(const l of wrap(t,600,cw*.033,cw*.8))lines.push([l,false]);
+    for(const l of wrap(TX.ahead(r,c,nc),800,cw*.033,cw*.8))lines.push([l,true]);
+    b=lines.length*.056+.03;
+    const room=H*.95/(1.25+b);if(room>=cw)break;cw=room;
+  }
+  const fh=cw*1.25,bh=cw*b,ch=fh+bh;
   const x=(W-cw)/2,y=H*.5-ch/2+(1-k)*H*.6;
   const X=f=>x+f*cw,Y=f=>y+f*fh+(f>F.band?bh:0);
+  scene.rects.card=[x,y,cw,ch];
   g.fillStyle=`rgba(0,0,0,${.53*k})`;g.fillRect(0,0,W,H);
   const iw=im.naturalWidth,ih=im.naturalHeight,sy=Math.round(F.band*ih);
   g.drawImage(im,0,0,iw,sy,x,y,cw,fh*sy/ih);
-  g.drawImage(im,0,sy,iw,1,x,y+fh*sy/ih-.5,cw,bh+1);
+  const sl=Math.min(bh/2/cw*iw,sy-Math.round(F.paper*ih)),my=y+fh*sy/ih+bh/2;
+  g.save();g.translate(0,my);g.scale(1,-1);g.drawImage(im,0,sy-sl,iw,sl,x,-.5,cw,bh/2+1);g.restore();
+  g.drawImage(im,0,sy-sl,iw,sl,x,my-.5,cw,bh/2+1);
   g.drawImage(im,0,sy,iw,ih-sy,x,y+fh*sy/ih+bh,cw,fh*(ih-sy)/ih);
+  if(F.cover){const C=F.cover,[s0,s1]=C.from,[v0,v1]=C.y,cap=s1-s0,tw=(s1-C.to-cap)/2,dy=Y(v0),dh=Y(v1)-Y(v0),sv=v0*ih,sh=(v1-v0)*ih;
+    g.drawImage(im,s0*iw,sv,cap*iw,sh,X(C.to),dy,cap*cw+.4,dh);
+    g.drawImage(im,s1*iw,sv,tw*iw,sh,X(C.to+cap),dy,tw*cw+.4,dh);
+    g.save();g.translate(X(s1),0);g.scale(-1,1);g.drawImage(im,s1*iw,sv,tw*iw,sh,0,dy,tw*cw+.4,dh);g.restore();}
   g.textAlign='center';g.textBaseline='middle';
   // title in the banner, layer count in the seal
   const ttl=TX.ttl(r);
-  g.fillStyle='#4a2b18';fitFont(ttl,900,cw*.066,cw*F.title[2]);g.fillText(ttl,X(F.title[0]),Y(F.title[1]));
+  g.fillStyle=INK;fit(ttl,900,cw*.066,cw*F.title[2]);g.fillText(ttl,X(F.title[0]),Y(F.title[1]));
   const n=r.height||s.layers.length,shownN=reduce?n:Math.min(n,Math.floor(scene.card/.07));
-  g.fillStyle=r.delivered?'#2f7a55':'#d8312b';g.font=`900 ${Math.round(cw*F.seal[2]*.62)}px system-ui`;
+  g.fillStyle=r.delivered?GREEN:RED;fit(TX.seal(n),900,cw*F.seal[2]*.62,cw*F.seal[2]*1.25);
   g.fillText(TX.seal(shownN),X(F.seal[0]),Y(F.seal[1]));
-  // plate: score, the stack rebuilt layer by layer (0.07 s each), then tip and best
-  const [p0,q0,p1,q1]=F.plate,pw=(p1-p0)*cw,PY=t=>Y(q0+(q1-q0)*t);
+  // plate: score, bonus, the stack rebuilt loaf by loaf (0.07 s each), then tip and best
+  const [pc,pwf]=F.plate,[y1,y2,y3,y4]=F.rows,px=X(pc),pw=pwf*cw;
   const shown=r.delivered&&tally>0&&!reduce?Math.round(r.score*Math.min(1,tally/.8)):r.score;
-  g.fillStyle='#4a2b18';g.font=`900 ${Math.round(cw*.062)}px system-ui`;g.fillText(TX.score(shown),W/2,PY(.27));
-  if(r.bonus){g.font=`800 ${Math.round(cw*.032)}px system-ui`;g.fillStyle='#c9862a';g.fillText(TX.bonus(r.bonus),W/2,PY(.41));}
-  const bw=Math.min(cw*.075,pw*.72/Math.max(1,n)),bx0=W/2-bw*1.05*n/2;
+  g.fillStyle=INK;g.font=`900 ${fpx(cw*.062)}px system-ui`;g.fillText(TX.score(shown),px,Y(y1));
+  if(r.bonus){g.font=`800 ${fpx(cw*.032)}px system-ui`;g.fillStyle=AMBER;g.fillText(TX.bonus(r.bonus),px,Y(y2));}
+  const bw=Math.min(cw*.075,pw*.9/Math.max(1,n)),bx0=px-bw*1.05*n/2;
   for(let i=0;i<shownN;i++){const kind=s.layers[i]?.kind||'milk',pop=reduce?1:1+.4*Math.max(0,1-(scene.card-i*.07)/.15);
-    bread(kind,bx0+i*bw*1.05+bw/2,PY(.66),bw*.95*pop,cw*.05*pop);}
-  if(shownN>=n){const tb=(r.delivered?TX.tip(r):'')+(best.isNew?TX.newBest:TX.bestScore(best.score));
-    fitFont(tb,700,cw*.031,pw*.8);g.fillStyle=best.isNew?'#d8312b':'#7a5a44';g.fillText(tb,W/2,PY(.81));}
-  // rulers in the fields: progress (legs + 70 %) and tilt
+    bread(kind,bx0+i*bw*1.05+bw/2,Y(y3),bw*.95*pop,cw*.05*pop);}
+  if(shownN>=n){const tb=(r.delivered?TX.tip(r):'')+(best.isNew?TX.newBest:TX.bestScore(best.score)),tl=wrap(tb,700,cw*.031,F.tipW*cw);
+    g.fillStyle=best.isNew?RED:INK2;g.font=`700 ${fpx(cw*.031)}px system-ui`;
+    tl.forEach((t,i)=>g.fillText(t,X(F.tipX),Y(y4)+i*cw*.037));}
+  // the scales in the fields: progress (legs + 70 %) and tilt
   const tk=T.resultTicks(r);
-  [[TX.progress,tk.legs,tk.progress,tk.resume,r.delivered?'#2f7a55':'#e0a020',''],[TX.tilt,tk.tilt,tk.tiltValue,null,tk.tiltValue>=.75?'#d8312b':'#e0a020','°']].forEach(([label,ticks,v,mark,col,unit],i)=>{
-    const [a0,b0,a1,b1]=F.rulers[i],fy=(Y(b0)+Y(b1))/2,ru=Math.min(cw*.13,(Y(b1)-Y(b0))*1.15);
-    g.textAlign='left';g.textBaseline='middle';g.fillStyle='#7a5a44';fitFont(label,800,cw*.032,cw*.12);g.fillText(label,X(a0)+cw*.04,fy);
-    g.textBaseline='alphabetic';ruler(X(a0)+cw*.17,fy-ru*.16,X(a1)-X(a0)-cw*.22,ru,ticks,v,mark,col,unit);});
+  F.rulers.forEach(([a0,b0,a1,b1],i)=>ruler(i?'tilt':'progress',i?TX.tilt:TX.progress,X(a0),Y(b0),X(a1)-X(a0),Y(b1)-Y(b0),tk,r,cw));
   // the stretched band: stats and what the tap does next
   g.textAlign='center';g.textBaseline='middle';
-  lines.forEach((t,i)=>{const last=i===lines.length-1;g.fillStyle=last?'#4a2b18':'#7a5a44';fitFont(t,last?800:600,cw*.033,cw*.86);
-    g.fillText(t,W/2,y+F.band*fh+cw*(.03+.056*i+.028));});
+  lines.forEach(([t,last],i)=>{g.fillStyle=last?INK:INK2;g.font=`${last?800:600} ${fpx(cw*.033)}px system-ui`;
+    g.fillText(t,W/2,y+F.text*fh+cw*(.03+.056*i+.028));});
+  // the button: the frame's own picture, and on it what the tap does
   const next=TX.next(r);
-  const [c0,d0,c1,d1]=F.btn;g.fillStyle=r.delivered?'#2f7a55':'#d8312b';rr(X(c0),Y(d0),X(c1)-X(c0),Y(d1)-Y(d0),(Y(d1)-Y(d0))/2);g.fill();
-  g.lineWidth=2;g.strokeStyle='#ffffffaa';g.stroke();
-  g.fillStyle='#fff';fitFont(next,800,cw*.045,(X(c1)-X(c0))*.86);g.fillText(next,W/2,(Y(d0)+Y(d1))/2);
+  g.fillStyle=F.ink;fit(next,800,cw*.045,cw*F.btn[2]);g.fillText(next,X(F.btn[0]),Y(F.btn[1]));
   g.textBaseline='alphabetic';
-  return true;
-}
-function card(u){
-  if(s.result&&cardFramed())return;
-  cardPlain(u);
-}
-function cardPlain(u){
-  const r=s.result;if(!r)return;
-  const k=reduce?1:ease(scene.card/.38);
-  const w=Math.min(W*.92,400),h=u*8.05,x=(W-w)/2,y=H*.5-h/2+(1-k)*H*.6;
-  g.fillStyle=`rgba(0,0,0,${.53*k})`;g.fillRect(0,0,W,H);
-  g.fillStyle='#fff8ec';rr(x,y,w,h,22);g.fill();g.lineWidth=6;g.strokeStyle=r.delivered?'#2f7a55':'#d8312b';g.stroke();
-  g.textAlign='center';g.fillStyle='#4a2b18';
-  g.font=`900 ${Math.round(u*.46)}px system-ui`;g.fillText(TX.ttl(r),W/2,y+u*.8);
-  const shown=r.delivered&&tally>0&&!reduce?Math.round(r.score*Math.min(1,tally/.8)):r.score;
-  g.font=`800 ${Math.round(u*.36)}px system-ui`;g.fillText(TX.score(shown)+(r.bonus?TX.bonusIn(r.bonus):''),W/2,y+u*1.45);
-  g.font=`500 ${Math.round(u*.24)}px system-ui`;g.fillStyle='#7a5a44';
-  g.fillText(TX.stat1(r),W/2,y+u*2.0);
-  g.fillText(TX.stat2(r),W/2,y+u*2.4);
-  if(r.combos.length)g.fillText(TX.combos+r.combos.map(comboName).join(' · '),W/2,y+u*2.8);
-  // growth: the stack rebuilds layer by layer (0.07 s each), then height, tip and best
-  const n=r.height||s.layers.length,shownN=reduce?n:Math.min(n,Math.floor(scene.card/.07));
-  const iw=Math.min(u*.42,w*.6/Math.max(1,n)),ix=x+w*.1,iy=y+u*3.45;
-  for(let i=0;i<shownN;i++){const kind=s.layers[i]?.kind||'milk',pop=reduce?1:1+.4*Math.max(0,1-(scene.card-i*.07)/.15);
-    bread(kind,ix+i*iw*1.05+iw/2,iy,iw*.95*pop,u*.26*pop);}
-  g.textAlign='right';g.fillStyle='#4a2b18';g.font=`900 ${Math.round(u*.3)}px system-ui`;
-  g.fillText(TX.height(shownN),x+w*.9,iy-u*.02);
-  g.font=`700 ${Math.round(u*.19)}px system-ui`;g.fillStyle=best.isNew?'#d8312b':'#7a5a44';
-  const tipTxt=r.delivered?TX.tip(r):'';
-  const bestTxt=best.isNew?TX.newBest:TX.bestScore(best.score);
-  if(shownN>=n){g.textAlign='center';g.fillText(tipTxt+bestTxt,W/2,iy+u*.42);}
-  const yo=u*.85;
-  const tk=T.resultTicks(r),rx=x+w*.1,rw=w*.8;
-  g.textAlign='left';g.fillStyle='#7a5a44';g.font=`700 ${Math.round(u*.18)}px system-ui`;
-  g.fillText(TX.progress,rx,y+yo+u*3.3);g.fillText(TX.tilt,rx,y+yo+u*4.4);
-  ruler(rx,y+yo+u*3.55,rw,u,tk.legs,tk.progress,tk.resume,r.delivered?'#2f7a55':'#e0a020','');
-  ruler(rx,y+yo+u*4.65,rw,u,tk.tilt,tk.tiltValue,null,tk.tiltValue>=.75?'#d8312b':'#e0a020','°');
-  g.textAlign='center';
-  const c=T.customer(s),nc=T.CUSTOMERS[s.customer+1];
-  const ahead=TX.ahead(r,c,nc);
-  g.fillStyle='#4a2b18';fitFont(ahead,700,u*.21,w*.9);g.fillText(ahead,W/2,y+yo+u*5.55);
-  const next=TX.next(r);
-  g.fillStyle=r.delivered?'#2f7a55':'#d8312b';rr(x+w*.12,y+h-u*1.35,w*.76,u*.8,u*.4);g.fill();
-  g.fillStyle='#fff';fitFont(next,800,u*.3,w*.7);g.fillText(next,W/2,y+h-u*.85);
 }
 function danger(){
   const lim=T.RULES.collapseAngle,k=(Math.abs(s.theta)/lim-.65)/.35;
@@ -771,10 +805,10 @@ function danger(){
   gr.addColorStop(0,'rgba(216,49,43,0)');gr.addColorStop(1,`rgba(216,49,43,${Math.min(.6,k*.55)*pulse})`);
   g.fillStyle=gr;g.fillRect(0,0,W,H);
 }
+// a restart opens from dark: one wash that clears in half a second
 function iris(){
   const t=scene.iris;if(!t||t>.5)return;
-  const r=Math.hypot(W,H)*.6*ease(t/.5);
-  g.save();g.fillStyle='#0b1230';g.beginPath();g.rect(0,0,W,H);g.moveTo(W/2+Math.max(1,r),H*L.feet);g.arc(W/2,H*L.feet,Math.max(1,r),0,Math.PI*2,true);g.fill('evenodd');g.restore();
+  g.fillStyle=`rgba(11,18,48,${1-ease(t/.5)})`;g.fillRect(0,0,W,H);
 }
 function arriveBanner(u){
   const t=scene.arrive;if(!t||s.phase!=='arrive')return;
@@ -782,24 +816,25 @@ function arriveBanner(u){
 }
 function title(u){
   const a=s.customer===0&&s.leg===0&&!s.resumed?Math.max(0,1-Math.max(0,s.time-1.2)/.4):0;
-  g.textAlign='right';g.font=`800 ${Math.round(u*.18)}px system-ui`;g.fillStyle='#4a2b1866';
+  // the name stays in the bottom corner in solid ink
+  const wm=fpx(u*.18);g.textAlign='right';g.font=`800 ${wm}px system-ui`;g.fillStyle='#5a3a26';
   g.fillText(TITLE,W-12,H-10-SAB);
+  scene.rects.mark=[W-12-g.measureText(TITLE).width,H-10-SAB-wm,g.measureText(TITLE).width,wm];
   if(!a)return;
   g.save();g.globalAlpha=a;
   outlined(TITLE,W/2,H*.3,u*(EN?.56:.7),'#ffd45a','#4a2b18');
   g.restore();
 }
 // First seconds, no words: a leaning 3-layer tower that waits for the first
-// touch. The arrow on the leaning side pulses and a finger swipes toward it
+// touch. The arrow on the leaning side pulses and a paw swipes toward it
 // (drag toward the lean to bring the tower back); the hint stays until the
 // first touch. (The "tap" finger over the target cell went away with the
 // target strip, 2026-12-20; the first play's coach says it in words.)
-function hand(x,y,size,down){
-  g.save();g.translate(x,y);if(down)g.rotate(Math.PI);
-  g.fillStyle='#fff';g.strokeStyle='#4a2b18';g.lineWidth=Math.max(2,size*.07);
-  rr(-size*.13,-size*.62,size*.26,size*.62,size*.13);g.fill();g.stroke();          // index finger
-  rr(-size*.32,-size*.12,size*.64,size*.5,size*.18);g.fill();g.stroke();            // palm
-  g.restore();
+// hand: the santa cat's paw (assets/props/paw.png — the paw and its cuff; the sleeve stays out), toes up
+function hand(x,y,size){
+  const im=PIC['props/paw.png'].im,sh=im.naturalHeight*.56,h=size*sh/im.naturalWidth;
+  g.drawImage(im,0,0,im.naturalWidth,sh,x-size/2,y,size,h);
+  scene.rects.paw=[x-size/2,y,size,h];
 }
 function tutorial(u){
   if(s.customer!==0||s.resumed||s.leg!==0||s.judgments.length||s.phase!=='catch')return null;
@@ -808,57 +843,57 @@ function tutorial(u){
     scene.tutorial='drag';
     const a=reduce?1:Math.min(1,s.time/.15,s.tutorial===1||s.startHold>0?1:(1-s.time)/.15),bw=u*LAYER_W*scene.zoom;
     const lean=Math.sign(s.theta)||1,ph=reduce?.6:(s.time*1.1)%1,pulse=reduce?1:1+.18*Math.sin(s.time*10);
-    g.save();g.fillStyle='#fff';g.strokeStyle='#4a2b18';g.lineWidth=3;
+    // an arrow picture on each side of the tower; the one on the leaning side is clear and pulses
     for(const d of [-1,1]){const k=d===lean?pulse:.8,ax=W/2+d*(bw*.5+u*.55);g.globalAlpha=a*(d===lean?1:.3);
-      g.beginPath();g.moveTo(ax+d*u*.32*k,midY);g.lineTo(ax-d*u*.06,midY-u*.26*k);g.lineTo(ax-d*u*.06,midY+u*.26*k);g.closePath();g.fill();g.stroke();}
+      put('props/arrow.png',ax+d*u*.13,midY,u*.5*k,null,0,.5,.5,d<0);}
     g.globalAlpha=a*Math.min(1,ph/.12,(1-ph)/.2);
-    hand(W/2+lean*ease(ph/.7)*u*1.1,feetY+u*.75,u*.9,false);   // swipes toward the lean
-    g.restore();return 'drag';
+    hand(W/2+lean*ease(ph/.7)*u*1.1,feetY+u*.3,u*.55);   // swipes toward the lean
+    g.globalAlpha=1;return 'drag';
   }
   return null;
 }
 
 // Tutorial coach (first play): one or two lines of words in the empty bottom
 // band, for the step the rules are on (T: s.tutorial 1 drag · 2 tap · 3 walk),
-// and a closing line for 4 s once it is done.
+// and a closing line for 4 s once it is done. The words sit on the crayon bubble
+// paper (no tail), below its holly: the top 30 % of the paper stays clear.
 function coach(u){
-  let lines=null,a=1;
+  let lines=null,away=0;   // away: 0..1, the closing line slides off the bottom
   if(s.phase==='result')return;
   if(s.tutorial===1)lines=TX.coach.drag;
   else if(s.tutorial===2)lines=T.ready(s)&&s.cells>=T.RULES.cellsSweep?TX.coach.tap:TX.coach.come;
   else if(s.tutorial===3)lines=TX.coach.walk;
-  else if(scene.coachDone>0&&scene.coachDone<4){lines=TX.coach.done;a=Math.min(1,(4-scene.coachDone)/.4);}
+  else if(scene.coachDone>0&&scene.coachDone<4){lines=TX.coach.done;away=reduce?0:1-ease((4-scene.coachDone)/.4);}
   if(!lines)return;
-  const fs=u*.27,lh=fs*1.32,ph=lh*lines.length+fs*.9,pw=Math.min(W*.94,u*6.2),px=(W-pw)/2,py=H-SAB-u*.34-ph;
-  g.save();g.globalAlpha=a;
-  g.fillStyle='rgba(11,18,48,.82)';rr(px,py,pw,ph,fs*.7);g.fill();g.lineWidth=2;g.strokeStyle='#ffd45a';g.stroke();
-  g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';
-  lines.forEach((t,i)=>{fitFont(t,800,fs,pw-fs*1.2);g.fillText(t,W/2,py+fs*.45+lh*(i+.5));});
+  const pw=Math.min(W*.94,u*6.2);let fs=fpx(u*.25);
+  for(const t of lines){const w=measure(t,800,fs);if(w>pw-fs*2.2)fs=fpx(Math.floor(fs*(pw-fs*2.2)/w));}
+  const lh=fs*1.32,ph=lh*lines.length/.6,px=(W-pw)/2,k=ph/BUB.body,py=H-SAB-10-fpx(u*.18)-u*.14-ph+away*H*.3;
+  g.save();
+  paper(px,py,pw,ph);
+  g.fillStyle=INK;g.textAlign='center';g.textBaseline='middle';g.font=`800 ${fs}px system-ui`;
+  lines.forEach((t,i)=>g.fillText(t,W/2,py+ph*.31+lh*(i+.5)));
   g.textBaseline='alphabetic';g.restore();
-  scene.rects.coach=[px,py,pw,ph];
+  scene.rects.coach=[px,py-BUB.top*k,pw,ph+BUB.top*k];
 }
 
-// first load (e.g. GitHub Pages): wait at most 3 s for the sprites, so the drawn
-// stand-ins never flash. Only the title and a thin bar; the rules don't start until then.
-let loading=true;const loadT0=performance.now();
-function spritesLoaded(){
-  const all=[...Object.values(BREAD_IMG),...Object.values(CAT_IMG),...Object.entries(IMG).filter(([k])=>!k.startsWith('ui/')).map(e=>e[1])];
-  return all.filter(im=>im.complete).length/all.length;
-}
+// first load (e.g. GitHub Pages): the rules don't start until every picture is in — there
+// are no drawn stand-ins. Meanwhile only the sky wash, the title and a line of words;
+// a picture that fails is asked for again (4 tries each), and after that a touch asks once more.
+let loading=true;
 function loadingFrame(now){
-  const p=spritesLoaded();
-  if(p>=1||now-loadT0>3000){loading=false;last=now;return false;}
-  const u=unit();snowBack();
+  const p=picsIn();
+  if(p>=1){loading=false;last=now;return false;}
+  const u=unit();sky();
   outlined(TITLE,W/2,H*.3,u*(EN?.56:.7),'#ffd45a','#4a2b18');
-  const bw=W*.36,bx=(W-bw)/2,by=H*.3+u*.5;
-  g.fillStyle='#0b123066';rr(bx,by,bw,5,2.5);g.fill();g.fillStyle='#ffd45a';rr(bx,by,Math.max(5,bw*p),5,2.5);g.fill();
+  const words=picsFailed()?wrap(TX.retry,900,u*.24,W*.9):[TX.loading(Math.round(p*100))];
+  words.forEach((t,i)=>outlined(t,W/2,H*.3+u*.62+i*u*.34,u*.24,'#fff','#111'));
   return true;
 }
 let last=performance.now();
 function frame(now){
   if(loading&&loadingFrame(now)){requestAnimationFrame(frame);return;}
   const dt=Math.min(.05,(now-last)/1000);last=now;
-  const u=unit(),uc=Math.min(W/7.5,H/11);
+  const u=unit();
   scene.rects={};
   const stick=stickNow();
   T.step(s,dt,stick,dragOn()||keyStick!==0);
@@ -872,20 +907,24 @@ function frame(now){
   if(s.over>0&&!wasOver)ui('heartbeat',62,.22,'sine',.8,.7);
   wasOver=s.over;
   updateCamera(u,dt);
+  sky();
   g.save();
   if(shake&&!reduce)g.translate((Math.random()-.5)*10*shake,0);
   snowBack();
   if(s.phase==='arrive'||s.result?.delivered)treeHouse(W*.8,H*L.feet,u*.6);
+  icePatch(u);
   const fig=customerFigure(u);
   towerDraw(u,scene.zoom);
-  envFx(u,dt);
+  windFx(u,dt);
   breadSwing(u);
+  // sparks: gold stars and snow (perfect pop, the last bulb)
   for(const p of sparks){p.t+=dt;if(!p.ox){const [ox,oy]=p.star?starAt:topAt;p.ox=ox;p.oy=oy;}
-    const x=p.ox+p.vx*p.t,y=p.oy+p.vy*p.t+300*p.t*p.t;g.globalAlpha=Math.max(0,1-p.t/.7);g.fillStyle=p.c;g.beginPath();g.arc(x,y,reduce?2:3.5,0,7);g.fill();g.globalAlpha=1;}
+    const x=p.ox+p.vx*p.t,y=p.oy+p.vy*p.t+300*p.t*p.t;g.globalAlpha=Math.max(0,1-p.t/.7);put(p.gold?STAR:'props/snow.png',x,y,reduce?6:p.gold?12:8);g.globalAlpha=1;}
   sparks=sparks.filter(p=>p.t<.7);
+  g.restore();
+  envWash(u);
   if(s.fever>0&&!reduce){g.fillStyle=`rgba(255,210,60,${.08+.05*Math.sin(s.time*8)})`;g.fillRect(0,0,W,H);}
   if(flash){g.fillStyle=`rgba(255,255,255,${flash*.6})`;g.fillRect(0,0,W,H);}
-  g.restore();
   for(const p of popups){p.t+=dt;if(p.t<0)continue;g.globalAlpha=Math.max(0,1-p.t/.9);
     if(p.slot==null){const used=popups.filter(q=>q!==p&&q.slot!=null&&q.t>=0&&q.t<.6).map(q=>q.slot);let k=0;while(used.includes(k))k++;p.slot=k;}   // stack over a popup still rising
     const col=p.kind==='combo'?'#ffb3d1':p.kind==='perfect'?'#ffd23c':p.kind==='good'?'#7ef0a8':p.kind==='fever'?'#ff8a3c':p.kind==='check'?'#bfe3ff':p.kind==='save'?'#ffb15c':'#ff8a8a';
@@ -895,7 +934,7 @@ function frame(now){
   scene.tutorial=null;tutorial(u);coach(u);
   danger();hud(u);gauge(u);arriveBanner(u);title(u);
   ring(dt);
-  if(s.phase==='result')card(uc);
+  if(s.phase==='result')card();
   iris();
   requestAnimationFrame(frame);
 }

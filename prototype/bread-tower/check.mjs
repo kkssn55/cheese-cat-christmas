@@ -240,7 +240,7 @@ ok(T.CUSTOMERS.every(c => c.side === 1 || c.side === -1), '손님은 화면 가�
 {
   ok(!/function intro\(|ZONE|orderSlots|T\.preview|controlRow|dragMeter|previewBox/.test(html), '띠 없음: 손님 소개 띠·주문서·엄지 구역(B안) 코드 제거');
   ok(/outlined\(String\(n\)/.test(html) && /g\.fillText\(TX\.best\(Math\.max\(bestLayers,s\.best\)\),/.test(html) && /best:n=>`최고 \$\{n\}층`/.test(html) && /#c9cfdc/.test(html), 'HUD 왼쪽 위: 현재 층수(큰 숫자·검은 외곽선) + 최고 M층(작게·회색)');
-  ok(/n5=T\.RULES\.feverAfter/.test(html) && /g\.arc\(x,cy,r\*pop/.test(html), 'HUD 오른쪽 위: 원형 콤보 칸 5개 금색 점등');
+  ok(/n5=T\.RULES\.feverAfter/.test(html) && /for\(let i=0;i<n5;i\+\+\)\{const x=x0\+i\*\(r\*2\+gap\),on=i<lit/.test(html) && /if\(on\)put\(STAR,x,cy,/.test(html) && /else\{g\.globalAlpha=\.32;put\(tinted\(STAR,'#ffffff'\),x,cy,/.test(html), 'HUD 오른쪽 위: 별 그림 콤보 칸 5개 금색 점등(꺼진 칸은 흐린 별)');
   ok(LAYOUT.top === .12 && LAYOUT.feet === .72 && LAYOUT.safeBottom === .28 && near(LAYOUT.feet + LAYOUT.safeBottom, 1), '배치: 탑·고양이 12%~72%, 하단 28% 안전 여백');
   ok(LAYOUT.ring === 56 && LAYOUT.ring === INPUT.fullPx && LAYOUT.ringSeconds === .3 && /T\.stickFromDrag\(ptr\.dx\)/.test(html) && !/inZone/.test(html), '화면 어디서나 드래그 · 시작점 56px 링 0.3초(끝까지 끄는 거리)');
   ok(/ptr\.x0=T\.followOrigin\(ptr\.x0,e\.clientX\);ptr\.dx=e\.clientX-ptr\.x0;/.test(html), '화면 코드가 끄는 기준점을 손가락 따라 옮김(T.followOrigin)');
@@ -256,10 +256,11 @@ ok(T.CUSTOMERS.every(c => c.side === 1 || c.side === -1), '손님은 화면 가�
   ok(!/cellsStrip/.test(html) && !/rects\.cells/.test(html) && !/T\.CELLS/.test(html) && !/pbw/.test(html) && !/const sx=/.test(html), '게이지 없음: 표적 3칸·Perfect 막대·인내심 줄을 그리지 않음');
   ok(/if\(tx!==0\)bread\(kind,swingAt\(tx\),by,bw,bh,\.42\*show\)/.test(html), '놓을 자리가 탑 한가운데가 아닌 손님(지그재그·움직이는 표적)만 흐린 빵으로 자리 표시');
   ok(/function impatientMark\(fig,u\)/.test(html) && /if\(!fig\|\|s\.phase!=='catch'\|\|!s\.impatient\)return;/.test(html) && /bubble\(fig,u\);impatientMark\(fig,u\);/.test(html), '인내심 30% 아래: 줄 대신 손님 머리 위 느낌표');
-  ok(/blue flash/.test(html) && /frost fog|const fog=/.test(html) && /#8fd3ff/.test(html), '얼음판 예고 화면: 판 파랗게 깜빡임 + 서리 안개');
-  ok(/e\.t<\.3\)\{g\.save\(\);g\.strokeStyle=`rgba\(255,255,255/.test(html) && /2 blinking white arrows/.test(html) && /p\.leaf/.test(html), '돌풍 예고 화면: 바람 쪽 0.3초 흰 소용돌이 + 눈송이·나뭇잎 + 흰 화살표 2개 깜빡임');
+  ok(/blue flash/.test(html) && /if\(warn&&e\.t<\.3\)\{g\.fillStyle=`rgba\(120,190,255,/.test(html) && /const fog=/.test(html) && /fl=warn&&!reduce\?\.5\+\.5\*Math\.sin\(e\.t\*30\):1;/.test(html) && /put\('props\/ice\.png',px,feetY/.test(html), '얼음판 예고 화면: 화면 파랗게 번쩍 + 깜빡이는 얼음판 그림 + 서리 안개');
+  ok(/if\(e\.t<\.3\)\{g\.globalAlpha=\.9\*\(1-e\.t\/\.3\);\s*for\(let r=0;r<10;r\+\+\)[^\n]*put\('props\/snow\.png'/.test(html) && /if\(on\)for\(const k of \[0,1\]\)put\('props\/arrow\.png'/.test(html) && /on=reduce\|\|Math\.floor\(e\.t\*8\)%2===0/.test(html)
+    && /for\(const p of scene\.particles\)[^\n]*put\('props\/snow\.png',p\.x,p\.y,p\.leaf\?9:5\.5\)/.test(html), '돌풍 예고 화면: 바람 쪽 0.3초 눈 소용돌이 + 크고 작은 눈송이 + 화살표 그림 2개 깜빡임');
   ok(/if\(s\.grace\)\{const gr=/.test(html) && /if\(s\.grace&&!fall\)/.test(html), '회복 유예 0.3초: 가장자리 밝아짐');
-  ok(/s\.approach>0\?'#1a2246'/.test(html) && /a small arrow at the edge/.test(html), '접근: 가장자리 실루엣 + 작은 화살표');
+  ok(/put\(s\.approach>0\?tinted\(key,'#1a2246'\):key,x,feetY,pw,ph/.test(html) && /a small arrow at the edge/.test(html) && /if\(s\.approach>0\)\{const ay=[^\n]*\n[^\n]*put\('props\/arrow\.png'/.test(html), '접근: 가장자리 실루엣(손님 그림 윤곽 그대로) + 작은 화살표 그림');
   ok(/fig\.headY-bh/.test(html) && /fig\.side<0/.test(html), '말풍선은 손님 머리 위(가장자리 쪽)에만');
 }
 
@@ -303,7 +304,7 @@ ok(T.CUSTOMERS.every(c => c.side === 1 || c.side === -1), '손님은 화면 가�
     '설명 글귀는 첫 판 튜토리얼(coach) 때만, 그 밖에는 없음');
   ok(/function tutorial\(u\)/.test(html) && /for\(const d of \[-1,1\]\)/.test(html) && /const lean=Math\.sign\(s\.theta\)\|\|1/.test(html) && /hand\(W\/2\+lean\*ease\(ph\/\.7\)\*u\*1\.1/.test(html), '튜토리얼: 기운 3층 + 좌우 화살표(기운 쪽이 또렷) + 기운 쪽으로 쓸어 주는 손가락');
   ok(!/scene\.tutorial='tap'/.test(html) && /s\.customer!==0\|\|s\.resumed\|\|s\.leg!==0\|\|s\.judgments\.length/.test(html)
-    && /if\(T\.isFirstBread\(s\)&&Math\.abs\(T\.swingX\(s\)-tx\)<=T\.perfectWindow\(s\)\)\{g\.strokeStyle='#ffd23c'/.test(html), '톡 손가락 아이콘 없음(게이지와 함께 뺌) · 첫 빵은 맞는 순간 빵 테두리가 금색');
+    && /if\(T\.isFirstBread\(s\)&&Math\.abs\(T\.swingX\(s\)-tx\)<=T\.perfectWindow\(s\)\)bread\(kind,bx,by\+bh\*\.095,bw\*1\.18,bh\*1\.18,show,'#ffd23c'\);/.test(html), '톡 손가락 아이콘 없음(게이지와 함께 뺌) · 첫 빵은 맞는 순간 빵 테두리가 금색');
   const s = T.create(); run(s, 5, pd, T.ready);
   ok(T.ready(s) && s.time < 5 && T.customer(s).name === '포슬', '첫 빵이 나오는 때는 5초 안(포슬)', s.time.toFixed(2) + '초');
 }
@@ -427,25 +428,46 @@ ok(T.TITLE === '한 층만 더' && /<title>한 층만 더<\/title>/.test(html), 
   const head = (u, n) => readFileSync(u).subarray(0, n);
   ok(kinds.length === 5 && png.every(u => existsSync(u) && head(u, 4).toString('hex') === '89504e47' && statSync(u).size < 100000), '빵 그림 5장(PNG, 각 100KB 미만)', kinds.join(','));
   ok(glb.every(u => existsSync(u) && head(u, 4).toString() === 'glTF' && statSync(u).size < 300000), '로우폴리 모델 5개(GLB, 각 300KB 미만)');
-  ok(/im\.complete&&im\.naturalWidth\)\{g\.drawImage\(im,/.test(html) && /rr\(-w\/2,-h,w,h,h\*\.35\)/.test(html), '빵 그리기: 그림을 같은 칸에 그리고, 못 불러오면 기존 그림으로 그림');
+  ok(/g\.drawImage\(tint\?tinted\(path,tint\):PIC\[path\]\.im,x-w\*\.53,y-h\*1\.1,w\*1\.06,h\*1\.14\)/.test(html), '빵 그리기: 늘 그림으로, 같은 칸에');
   const cats = ['idle', 'cheer', 'ouch', ...Array.from({length: 12}, (_, i) => 'run' + String(i).padStart(2, '0'))].map(k => new URL('assets/cat/' + k + '.webp', here));
   ok(cats.every(u => existsSync(u) && head(u, 4).toString() === 'RIFF' && head(u, 12).subarray(8).toString() === 'WEBP' && statSync(u).size < 30000), '산타복 치즈캣 그림 15장(WEBP, 각 30KB 미만)');
-  ok(/if\(catSprite\(x,y,u,walk,T\.face\(s\)\)\)return;/.test(html) && /santa coat/.test(html) && /f==='happy'\?'cheer':f==='cry'\?'ouch':'idle'/.test(html), '고양이: 표정별 산타 치즈캣 그림, 못 불러오면 기존 그림');
+  ok(/f==='happy'\?'cheer':f==='cry'\?'ouch':'idle'/.test(html) && /put\(key,x,y\+bob,d,d,0,\.5,feet\/size,run\);/.test(html) && /if\(f==='tense'\)put\('props\/drop\.png'/.test(html), '고양이: 표정별 산타 치즈캣 그림(땀·눈물도 그림)');
   ok(/const BREAD_SCALE=\.65,LAYER_W=1\.45\*BREAD_SCALE,LAYER_H=\.62\*BREAD_SCALE;/.test(html) && /h\+=u\*LAYER_H\*T\.MATERIALS/.test(html) && /bw=u\*LAYER_W;/.test(html), '빵 크기 65%: 그리기와 탑 높이(카메라)가 같은 값을 씀');
   const webp = u => existsSync(u) && head(u, 4).toString() === 'RIFF' && head(u, 12).subarray(8).toString() === 'WEBP' && statSync(u).size < 30000;
   const scene = ['house', 'lamp', 'kiosk', 'tree'].map(k => new URL('assets/scene/' + k + '.webp', here));
   const custs = ['posul', 'kakao', 'yuki', 'pureum', 'meri', 'chorong'].map(k => new URL('assets/customers/' + k + '.webp', here));
   ok(scene.every(webp) && custs.every(webp) && T.CUSTOMERS.length === 6, '배경 소품 4장 + 손님 6장(WEBP, 각 30KB 미만)');
-  ok(/if\(ti\)\{const th=u\*4\.5/.test(html) && /if\(im\)\{const ph=uu\*1\.7/.test(html) && /tinted\(key,'#1a2246'\)/.test(html) && /function props\(ly\)/.test(html)
-    && /g\.moveTo\(x,y-u\*4\.1\)/.test(html) && /g\.ellipse\(x,feetY-uu\*\.55/.test(html), '트리하우스·손님·마을 소품 그림, 못 불러오면 기존 그림');
+  ok(/const path='scene\/tree\.webp',th=u\*4\.5/.test(html) && /const ph=uu\*1\.7/.test(html) && /function props\(ly\)/.test(html) && /put\('props\/pine\.png'|tinted\('props\/pine\.png'/.test(html), '트리하우스·손님·마을 소품·전나무 그림');
+  const F_RULERS = [...html.matchAll(/rulers:(\[\[[^\n]*?\]\])/g)].map(m => JSON.parse(m[1].replace(/([[,])\./g, '$10.')).length);
   const ui = ['U03', 'U04', 'U06'].map(k => new URL('assets/ui/' + k + '.webp', here));
   ok(ui.every(u => existsSync(u) && head(u, 4).toString() === 'RIFF' && statSync(u).size < 120000), '결과 카드 틀 3장(WEBP, 각 120KB 미만)');
-  ok(/key=!r\.delivered\?'U06':best\.isNew\?'U04':'U03'/.test(html) && /if\(s\.result&&cardFramed\(\)\)return;\s*cardPlain\(u\);/.test(html)
-    && (html.match(/ruler\(/g) || []).length >= 4 && (html.match(/const next=TX\.next\(r\);/g) || []).length === 2 && /next:r=>'탭 · '\+\(/.test(html), '결과 카드: 성공 U03·최고 기록 U04·무너짐 U06 틀, 같은 내용(점수·빵·눈금·다음 단계), 못 불러오면 기존 카드');
-  ok(/now-loadT0>3000/.test(html) && /if\(loading&&loadingFrame\(now\)\)\{requestAnimationFrame\(frame\);return;\}/.test(html)
-    && (html.match(/if\(loading\)return;/g) || []).length === 2 && !/ui\//.test(html.slice(html.indexOf('function spritesLoaded'), html.indexOf('function loadingFrame')).replace("!k.startsWith('ui/')", '')), '처음 불러올 때: 그림을 최대 3초 기다리고(카드 틀 제외), 그동안 입력은 무시');
+  ok(/key=!r\.delivered\?'U06':best\.isNew\?'U04':'U03'/.test(html) && !/cardPlain|cardFramed/.test(html) && /if\(s\.phase==='result'\)card\(\);/.test(html)
+    && /F\.rulers\.forEach/.test(html) && F_RULERS.length === 3 && F_RULERS.every(n => n === 2) && /const next=TX\.next\(r\);/.test(html) && /next:r=>'탭 · '\+\(/.test(html), '결과 카드: 늘 성공 U03·최고 기록 U04·무너짐 U06 틀로, 점수·빵·눈금 2개·다음 단계');
+  ok(/if\(p>=1\)\{loading=false;/.test(html) && !/loadT0/.test(html) && /if\(loading&&loadingFrame\(now\)\)\{requestAnimationFrame\(frame\);return;\}/.test(html)
+    && (html.match(/if\(loading\)\{retryPics\(\);return;\}/g) || []).length === 2, '처음 불러올 때: 그림이 모두 들어온 뒤에만 판이 시작됨, 그동안의 입력은 못 받은 그림을 다시 받기만 함');
   ok(/H\*\.4-p\.t\*u\*\.5-p\.slot\*u\*\.66/.test(html) && /while\(used\.includes\(k\)\)k\+\+;p\.slot=k;/.test(html), '같이 뜬 판정 글자는 겹치지 않게 위로 쌓임');
-  ok((html.match(/rgba\(40,60,120,\.16\)/g) || []).length === 3, '고양이·손님·트리하우스 발밑 그림자');
+  ok(/const SHADE='#283c78';/.test(html) && /g\.globalAlpha=a\*\.16;put\(tinted\(path,SHADE\)/.test(html) && (html.match(/^\s*(?:if\(s\.approach<=0\))?shadow\((?:key|path),x/gm) || []).length === 3, '고양이·손님·트리하우스 발밑 그림자(각 그림의 윤곽)');
+
+  // ── 2026-12-26 · 코드로 그린 도형·시스템 이모지·얼굴 있는 빵 금지 ──
+  // The page draws pictures, words and whole-canvas washes, nothing else. No stand-in is left to fall back to.
+  const code = html.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/[^\n]*/g, '$1');
+  const shapes = code.match(/\b(?:g|x)\.(?:arc|arcTo|ellipse|rect|roundRect|lineTo|moveTo|quadraticCurveTo|bezierCurveTo|beginPath|closePath|clip|strokeRect|clearRect|fill|stroke|setLineDash)\(|new Path2D/g) || [];
+  ok(shapes.length === 0, '화면에 코드로 그린 도형이 하나도 없음(원·선·사각형·곡선)', shapes.join(' '));
+  const washes = [...code.matchAll(/\.fillRect\(([^)]*)\)/g)].map(m => m[1]);
+  ok(washes.length > 0 && washes.every(w => w === '0,0,W,H' || w === '0,0,c.width,c.height'), '색 채우기는 화면 전체(하늘·번쩍임·어둡게)와 그림 물들이기에만', washes.length + '곳');
+  const emoji = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/u;
+  ok([html, towerSrc, src('stats.js')].every(t => !emoji.test(t)), '시스템 이모지 없음(화면·규칙·통계 코드)');
+  const sizes = [...code.matchAll(/\$\{([^}]*)\}px system-ui/g)].map(m => m[1]);
+  ok(sizes.length >= 12 && sizes.every(z => /^fpx\(/.test(z) || /^(?:fz|fs|ms|wm)$/.test(z)) && ['fz=fpx(', 'fs=fpx(', 'ms=fpx(', 'wm=fpx('].every(d => code.includes(d))
+    && [...code.matchAll(/\bfs=([^;,]*)/g)].every(m => m[1].startsWith('fpx(')) && /const fpx=v=>Math\.max\(Math\.ceil\(W\*30\/1080\),Math\.round\(v\)\);/.test(code), '글자 크기: 모두 1080 폭 기준 30px 아래로 내려가지 않음', sizes.length + '곳');
+  // every picture the page asks for is listed, exists and is what its name says
+  const PICS = new Function('T', html.slice(html.indexOf('const PICS=['), html.indexOf('const PIC={}')) + 'return PICS;')(T);
+  const kind = u => { const h = head(u, 12); return h.toString('hex', 0, 4) === '89504e47' ? 'png' : h.toString('latin1', 0, 4) === 'RIFF' && h.toString('latin1', 8, 12) === 'WEBP' ? 'webp' : ''; };
+  const files = PICS.map(k => new URL('assets/' + k, here));
+  ok(PICS.length === 48 && new Set(PICS).size === PICS.length && files.every((u, i) => existsSync(u) && kind(u) === PICS[i].split('.').pop() && statSync(u).size < 120000), '쓰는 그림이 모두 파일로 있고 형식이 맞음', PICS.length + '장 · ' + Math.round(files.reduce((n, u) => n + statSync(u).size, 0) / 1000) + 'KB');
+  const used = [...code.matchAll(/'((?:props|scene|ui|cat|customers)\/[\w-]+\.(?:png|webp))'/g)].map(m => m[1]);
+  ok(used.length >= 15 && used.every(k => PICS.includes(k)), '코드가 부르는 그림은 모두 먼저 불러오는 목록에 있음', [...new Set(used)].length + '종');
+  ok(/if\(document\.hidden\)\{heldSound=ac\.state==='running';if\(heldSound\)ac\.suspend\(\);\}\s*else if\(heldSound\)\{heldSound=false;ac\.resume\(\);\}/.test(html), '다른 앱·탭으로 가면 소리가 멈추고 돌아오면 이어짐');
 }
 
 // ── 2026-12-20 · tutorial (first play, in words) ──

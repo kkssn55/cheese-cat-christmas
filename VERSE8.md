@@ -1,6 +1,6 @@
 # 한 층만 더 · Verse8 출품 준비물 최종 점검
 
-2026-12-19에 `main`(`7a8cffa`)의 `prototype/bread-tower/`를 기준으로 점검했습니다. 게임 코드·규칙·수치·소리는 바꾸지 않았습니다. 마감은 **2026-12-29 17:00 KST**입니다.
+2026-12-19에 처음 점검했고, 2026-12-27에 지금 `main`의 `prototype/bread-tower/`로 ZIP을 다시 만들어 처음부터 끝까지 확인했습니다. 규칙·수치·소리는 바꾸지 않았고 그림과 글자 크기, 겹침을 고쳤습니다([고친 것](prototype/bread-tower/README.md#2026-12-27-제출-후보-전수-확인)). 마감은 **2026-12-29 17:00 KST**입니다.
 
 ## 하지 않은 것, 하지 않는 것
 
@@ -16,10 +16,10 @@
 
 | 항목 | 결과 |
 | --- | --- |
-| ZIP으로 묶어 빈 폴더에서 실행 | 통과. 요청 37개 모두 성공, 오류 0, 폴더 밖 요청 0 |
-| Verse8 방식 빌드(`bun run build --base ./`) | 통과. 결과물 37개, `index.html`이 원본과 같은 바이트 |
+| ZIP으로 묶어 빈 폴더에서 실행 | 통과. 받는 파일 52개 모두 성공, 오류 0, 폴더 밖 요청 0 |
+| Verse8 방식 빌드(`bun run build --base ./`) | 통과. 결과물 52개, `index.html`과 JS 3개가 원본과 같은 바이트 |
 | 설명문(제목·한 줄 소개·조작) | 실제 빌드와 일치 |
-| 대표 캡처 4장 | **불일치였음.** 그림 교체 전 화면이라 현재 빌드로 다시 찍어 교체 |
+| 대표 캡처 6장 | 2026-12-27 빌드에서 다시 찍어 교체 |
 | 12/22 뒤 루트 교체 | 임시 복사본에서 리허설 통과. 절차는 아래 |
 | Verse8 웹 화면의 ZIP 임포트 요구 형식 | **미확인.** 공식 문서에 임포트 설명이 없음 |
 
@@ -82,7 +82,7 @@ OUT=/tmp/hancheung-jam && rm -rf $OUT && mkdir -p $OUT/public/assets
 ```
 
 ```bash
-(cd prototype/bread-tower && cp index.html $OUT/ && cp tower.js stats.js sounds.js $OUT/public/ && cp -r assets/bread-*.png assets/cat assets/scene assets/customers assets/ui $OUT/public/assets/)
+(cd prototype/bread-tower && cp index.html $OUT/ && cp tower.js stats.js sounds.js $OUT/public/ && cp -r assets/bread-*.png assets/cat assets/scene assets/customers assets/ui assets/props $OUT/public/assets/)
 ```
 
 ```bash
@@ -101,9 +101,9 @@ EOF
 printf 'node_modules\ndist\n' > $OUT/.gitignore && (cd $OUT && zip -qr ../hancheung-jam.zip .)
 ```
 
-- 들어가는 파일: `index.html`, `package.json`, `.gitignore`, `public/` 아래 JS 3개와 그림 33장
+- 들어가는 파일: `index.html`, `package.json`, `.gitignore`, `public/` 아래 JS 3개와 그림 48장(모두 54개)
 - 빠지는 파일: `assets/models/`의 GLB 5개(게임이 읽지 않는 원본 모델), `README.md`, `check.mjs`, `make-sounds.mjs`, `asset-tools/`, `shots/`
-- 크기: ZIP 2.4 MB, 풀면 2.9 MB. 95 MB 한도의 3%입니다.
+- 크기: ZIP 2.7 MB, 풀면 3.2 MB. 95 MB 한도의 3%입니다.
 - VARCO 소리는 들어가지 않습니다. 소리는 ElevenLabs 8개와 합성음입니다.
 
 ### 올리기 전에 내 컴퓨터에서 미리 보기
@@ -116,17 +116,15 @@ cd /tmp/hancheung-jam && bun install && bun run build --base ./
 cd /tmp/hancheung-jam && bun run dev
 ```
 
-12/19에 확인한 값입니다(bun 1.4.4, Vite 5.4.21, Chromium 폰 세로 360×640).
+2026-12-27에 확인한 값입니다(bun 1.4.4, Vite 5.4.21, Chromium).
 
-- `dist/`에 파일 37개가 나옵니다. `index.html`과 JS 3개는 원본과 SHA-256이 같습니다.
+- `dist/`에 파일 52개가 나옵니다. `index.html`과 JS 3개는 원본과 SHA-256이 같습니다.
 - 빌드할 때 「`<script src="sounds.js">` can't be bundled without type="module"」 경고가 3번 나옵니다. 정상입니다. 세 파일은 `public/`에서 그대로 복사됩니다.
-- `dist/`를 열어 자동 플레이한 결과는 아래와 같습니다. 조작은 실제 키 입력과 터치로 했습니다.
-  - 요청 37개 모두 200, 콘솔·페이지 오류 0
-  - 소리 8개 로드(S03, S11~S15, S50, BGM_main)
-  - 첫 손님 배달 성공 10층 2198점
-  - 결과 카드 1탭 재시작 → 다음 손님 3층. 카운터는 1/1/0에서 2/1/1로 올랐습니다.
-  - 일부러 기울인 판은 3층에서 무너지고 무너짐 카드가 나왔습니다.
-- 껍데기 없이 원본 파일만 묶은 ZIP도 빈 폴더에서 같은 결과였습니다.
+- `dist/`를 열어 실제 터치로 플레이한 결과는 아래와 같습니다. 기기 8가지(360×640, iPhone 13, 320×568 한·영, 긴 폰, 가로, 태블릿, 데스크톱)에서 처음 실행부터 했습니다.
+  - 받는 파일 모두 성공, 콘솔·페이지 오류 0, 소리 8개 로드(S03, S11~S15, S50, BGM_main)
+  - 첫 배달까지 약 24~30초, 8~10층. 한 손가락만 써도 배달됩니다.
+  - 결과 카드 1탭 재시작, 일부러 무너뜨리기, 새로고침 뒤 최고 층수 유지
+  - 느린 망에서는 그림이 다 올 때까지 판이 시작되지 않고, 그림 하나를 못 받으면 다시 받습니다. 저장소가 막힌 창에서도 시작합니다.
 
 ### Verse8에 올려 미리보기 (12/21 리셋 뒤, 냥펭 승인 뒤)
 
@@ -137,7 +135,7 @@ cd /tmp/hancheung-jam && bun run dev
 3. 프로젝트 이름은 잼 전용임을 알 수 있게 짓습니다. 기존 Verse8 프로젝트에 덮어쓰지 않습니다.
 4. 미리보기를 켭니다(웹 에디터의 「Run Preview」 또는 `verse8_preview`). 채팅 입력과 「Launch」는 쓰지 않습니다.
 5. 미리보기에서 아래를 확인합니다.
-   - [ ] 3초 안에 그림이 뜨고 12° 3층으로 시작해 첫 터치를 기다린다
+   - [ ] 그림을 다 받은 뒤 12° 3층으로 시작해 첫 터치를 기다린다(받는 동안 제목과 진행률이 보임)
    - [ ] 드래그 균형, 톡으로 빵 꽂기, 키보드(←/→, A/D, Space/Enter)
    - [ ] 첫 터치 뒤 배경음과 발소리가 난다
    - [ ] 결과 카드 1탭 재시작
@@ -167,18 +165,18 @@ cd /tmp/hancheung-jam && bun run dev
 
 ### 대표 캡처: 교체함
 
-`shots/`의 4장은 12/18 17:47 UTC에 찍었습니다. 그 뒤 12/18 23:21~12/19 01:43 UTC에 빵·고양이·배경·손님·결과 카드가 모두 그림으로 바뀌었습니다. 그래서 캡처가 지금 게임과 달랐습니다. 위 ZIP을 푼 빌드에서 같은 크기(720×1280, 폰 세로 9:16)로 다시 찍어 같은 파일명으로 바꿨습니다.
+2026-12-27에 위 ZIP을 푼 빌드에서 720×1280(폰 세로 9:16)으로 다시 찍어 같은 파일명으로 바꿨습니다.
 
-| 파일 | 장면 | 비고 |
-| --- | --- | --- |
-| `phone916-tutorial.png` | 20° 시작, 드래그 안내 화살표와 제목 | 교체 |
-| `phone916-lure.png` | 첫 손님 말풍선, 표적 3칸, 톡 안내 손가락 | 교체. 12/20에 표적 3칸과 손가락을 빼서 지금 화면과 다름. 다시 찍어야 함 |
-| `phone916-play.png` | 7층, PERFECT ×1.3 | 교체. 전에는 6층이었음 |
-| `phone916-card.png` | 배달 성공 카드, 10층 2198점 | 교체 |
-| `phone916-card-collapse.png` | 무너짐 카드, 3층 | 새로 추가한 후보 |
-| `phone916-stats.png` | `?stats=1` 카운터 예시 | 그대로. 옛 그림이고 대표 캡처가 아님 |
+| 파일 | 장면 |
+| --- | --- |
+| `phone916-tutorial.png` | 12° 시작, 끌기 안내와 제목 |
+| `phone916-lure.png` | 첫 손님 말풍선과 균형 안내 |
+| `phone916-play.png` | 7층, PERFECT ×1.3 |
+| `phone916-card.png` | 배달 성공 카드, 10층 2114점 |
+| `phone916-card-collapse.png` | 무너짐 카드, 3층 |
+| `phone916-stats.png` | `?stats=1` 카운터 예시. 대표 캡처가 아님 |
 
-- 모두 4 MB 이하라 Verse8 커버로 쓸 수 있습니다. 가장 큰 파일이 0.85 MB입니다.
+- 모두 4 MB 이하라 Verse8 커버로 쓸 수 있습니다. 가장 큰 파일이 0.97 MB입니다.
 - 커버로 어느 장을 쓸지는 냥펭이 정합니다.
 - 미리보기 영상(mp4)은 준비하지 않았습니다. 필수 항목이 아닙니다.
 
@@ -203,7 +201,7 @@ cd /tmp/hancheung-jam && bun run dev
    ```
 2. 「한 층만 더」 실행 파일을 루트로 복사합니다. `assets/ui/`에는 옛 게임 PNG 6장이 있지만 파일명이 겹치지 않습니다.
    ```bash
-   P=prototype/bread-tower && cp $P/index.html $P/tower.js $P/stats.js $P/sounds.js . && cp $P/assets/bread-*.png assets/ && cp -r $P/assets/cat $P/assets/scene $P/assets/customers assets/ && cp $P/assets/ui/*.webp assets/ui/
+   P=prototype/bread-tower && cp $P/index.html $P/tower.js $P/stats.js $P/sounds.js . && cp $P/assets/bread-*.png assets/ && cp -r $P/assets/cat $P/assets/scene $P/assets/customers $P/assets/props assets/ && cp $P/assets/ui/*.webp assets/ui/
    ```
 3. 옛 게임을 읽는 검사 6개의 경로를 고칩니다.
    - `tools/check-orders.mjs`, `check-rush.mjs`, `check-wrap.mjs`: `'../index.html'` → `'../classic/index.html'`
