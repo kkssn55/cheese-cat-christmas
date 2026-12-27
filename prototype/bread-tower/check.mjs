@@ -67,9 +67,13 @@ console.log('── 1 · 규칙');
 {
   const s = T.create({customer: 0}); run(s, {aim: .03, until: s => s.phase === 'offer'});
   const th = s.theta, p1 = T.potNext(s); run(s, {secs: 5, until: () => false, more: 0});
-  ok(p1 === 200 && s.result.pot === 0 && Math.abs(th) < 32 * DEG, '7개 뒤 선택: 바로 배달하면 보너스 없이 안전하게 끝');
+  ok(p1 === 200 * 15 && T.nextGoal({layers: Array(10)}) === 15 && s.result.pot === 0 && Math.abs(th) < 32 * DEG, '7개 뒤 선택: 바로 배달하면 보너스 없이 안전하게 끝');
   const q = T.create({customer: 0}); const evs = run(q, {aim: .03, more: 3});
-  ok(q.result.delivered && q.result.extra === 3 && q.result.height === 13 && q.result.pot === has(evs, 'pot').reduce((a, e) => a + e.add, 0) && q.result.pot >= 1200, '한 층만 더 세 번: 200·400·600(퍼펙트면 1.5배)이 쌓이고 배달하면 받음', `보너스 ${q.result.pot}`);
+  ok(q.result.delivered && q.result.extra === 5 && q.result.height === 15 && has(evs, 'offer').length === 2 && q.result.pot === has(evs, 'pot').reduce((a, e) => a + e.add, 0) && q.result.pot >= 3000, '한 층만 더: 10층에서 고르면 15층까지 끊기지 않고, 200·400·600·800·1000(퍼펙트면 1.5배)이 쌓임', `보너스 ${q.result.pot}`);
+  { const w = T.create({customer: 0, seed: 7}); const at = []; for (const goal of [10, 15, 20, 25, 30]) { run(w, {aim: .03, until: s => s.phase === 'offer', secs: 200}); at.push(w.layers.length); w.guard = 0; T.choose(w, 'more'); while (w.phase !== 'offer' && w.phase !== 'result') { w.theta *= .5; w.omega *= .5; T.step(w, 1 / 120); if (T.ready(w) && Math.abs(T.swingX(w)) < .05) T.tap(w); } }
+    ok(at.join() === '10,15,20,25,30', '선택은 10층과 그 뒤 5층마다만 나옴', at.join('·')); }
+  { const w = T.create({customer: 0, seed: 3}); run(w, {aim: .03, until: s => s.phase === 'offer'}); T.choose(w, 'more'); let missed = 0; while (w.phase !== 'offer' && w.phase !== 'result') { w.theta *= .5; w.omega *= .5; T.step(w, 1 / 120); const x = Math.abs(T.swingX(w)); if (T.ready(w) && (missed ? x < .05 : x > .455 || x > T.JUDGE.lost - .012)) { const n = w.layers.length; T.tap(w); if (!missed) missed = n === w.layers.length ? 1 : 2; } }
+    ok(w.phase === 'offer' && w.layers.length === 15, '중간에 빵을 놓쳐도 목표 층은 그대로'); }
   const z = T.create({customer: 0}); run(z, {aim: .03, more: 9, until: s => s.extra === 3 && T.ready(s)}); const pot = z.pot; z.guard = 0; z.theta = 40 * DEG; run(z, {stick: 0, secs: 2});
   ok(z.result.toppled && z.result.delivered && z.result.pot === 0 && z.result.potLost === pot && pot > 0 && z.result.restartFrom === 'next', '욕심내다 무너지면 보너스만 잃고 빵 7개 배달은 인정', `놓친 보너스 ${pot}`);
 }
@@ -136,8 +140,8 @@ function screen({lang = 'en-US', search = '', desktop = false, store = {}, view 
   const inspect = () => { const b = G.buttons; b.forEach((p, i) => { if (Math.min(p.w, p.h) < 43.99) look.touch.add(`${p.id} ${p.w.toFixed(0)}x${p.h.toFixed(0)}`); if (p.x < -1 || p.y < -1 || p.x + p.w > view[0] + 1 || (p.y + p.h > view[1] + 1 && !(G.state.phase === 'result' && G.cardT < .7) && G.state.phase !== 'offer')) look.out.add(p.id); for (const q of b.slice(i + 1)) if (Math.min(p.x + p.w, q.x + q.w) - Math.max(p.x, q.x) > 1 && Math.min(p.y + p.h, q.y + q.h) - Math.max(p.y, q.y) > 1) look.over.add(`${p.id}/${q.id}`); }); };
   const fire = (t, id, x, y, type = 'touch') => { for (const f of on.cv[t] || []) f({pointerId: id, clientX: x, clientY: y, pointerType: type, cancelable: true, preventDefault: noop}); };
   const key = (t, code) => { for (const f of on.win[t] || []) f({code, repeat: false, preventDefault: noop}); };
-  const click = id => { const b = G.buttons.find(b => b.id === id); if (!b) throw new Error(`no button ${id} in ${G.buttons.map(b => b.id)}`); fire('pointerdown', 77, b.x + b.w / 2, b.y + b.h / 2); frames(.05); fire('pointerup', 77, b.x + b.w / 2, b.y + b.h / 2); };
   let down = false, held = 0;
+  const click = id => { if (down) { fire('pointerup', 1, 195, 640); down = false; } const b = G.buttons.find(b => b.id === id); if (!b) throw new Error(`no button ${id} in ${G.buttons.map(b => b.id)}`); fire('pointerdown', 77, b.x + b.w / 2, b.y + b.h / 2); frames(.05); fire('pointerup', 77, b.x + b.w / 2, b.y + b.h / 2); };
   const steer = () => { const s = G.state, w = Math.max(-1, Math.min(1, 3 * s.theta + .8 * s.omega)), live = G.mode === 'play' && s.phase !== 'offer' && s.phase !== 'result';
     if (desktop) { const k = !live || Math.abs(w) < .12 ? 0 : Math.sign(w); if (k !== held) { if (held) key('keyup', held < 0 ? 'ArrowLeft' : 'ArrowRight'); if (k) key('keydown', k < 0 ? 'ArrowLeft' : 'ArrowRight'); held = k; } return; }
     if (!live) { if (down) fire('pointerup', 1, 195, 640); down = false; return; } if (!down) { fire('pointerdown', 1, 195, 640); down = true; } fire('pointermove', 1, 195 + Math.sign(w) * (5 + Math.abs(w) * 51), 640); };
@@ -150,7 +154,7 @@ for (const [name, opt] of Object.entries({'폰 터치 · 영어': {}, '폰 터�
   const r = screen(opt), {G} = r; r.frames(1.2); if (G.mode !== 'title') return false;
   if (opt.desktop) r.key('keydown', 'Enter'); else r.click('play'); r.frames(.5); if (G.state.tutorial !== 1) return false;
   r.play(s => s.tutorial === 0); r.play(s => s.phase === 'offer'); r.frames(.8); if (G.state.layers.length !== 10) return false;
-  for (let i = 1; i <= 2; i++) { if (opt.desktop) r.key('keydown', 'Space'); else r.click('more'); r.play(s => s.phase === 'offer' && s.extra === i || s.phase === 'result'); r.frames(.8); }
+  for (let i = 1; i <= 2; i++) { if (opt.desktop) r.key('keydown', 'Space'); else r.click('more'); r.play(s => s.phase === 'offer' && s.layers.length === 10 + i * 5 || s.phase === 'result'); r.frames(.8); }
   if (opt.desktop) r.key('keydown', 'Enter'); else r.click('deliver'); r.play(s => s.phase === 'result'); r.frames(2.5); const res = G.state.result;
   if (opt.desktop) r.key('keydown', 'Enter'); else r.click('main'); r.frames(1);
   return G.state.customer === 1 && G.state.phase === 'catch' && r.store['oneMoreLayer.tutorialDone'] === '1' && JSON.parse(r.store['oneMoreLayer.save.v3']).customer === 1 && `${res.height}층 ${res.score}점`; });

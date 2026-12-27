@@ -28,15 +28,15 @@ const WORDS = {
     perfect: 'PERFECT', good: 'GOOD', miss: 'OFF CENTER', lost: 'MISSED!', fever: 'FEVER!',
     combo: (n, b) => `${n} +${b}`, save: b => `What a save! +${b}`, slip: 'Oops! Top loaf lost', lastHeart: 'Last heart!',
     ice: 'Ice ahead!', gust: 'Gust!', arrive: 'Delivered!',
-    offer: '7 loaves! The tree house is here', offerMore: n => `${n} extra. Still standing!`, risk: 'If the tower falls, the bonus is gone', riskPot: p => `At stake: +${p}`,
-    deliver: 'Deliver now', deliverPot: p => `Bonus +${p}`, deliverNo: 'Safe and warm', more: 'One more layer!', morePot: p => `Bonus +${p}`,
+    offer: '7 loaves! The tree house is here', offerMore: n => `${n} layers! Still standing!`, risk: 'If the tower falls, the bonus is gone', riskPot: p => `At stake: +${p}`,
+    deliver: 'Deliver now', deliverPot: p => `Bonus +${p}`, deliverNo: 'Safe and warm', more: 'One more layer!', morePot: (p, n) => `Up to ${n} layers  ·  Bonus +${p}`,
     pot: 'BONUS',
     cardOk: 'Delivered!', cardBest: 'New record!', cardTopple: 'One too many!', cardFail: 'The tower fell', cardDay: 'Merry Christmas!',
     pts: n => `${n}`, points: 'points', stats: r => `Perfect ${r.perfects}  ·  Best streak ${r.bestStreak}  ·  Hearts ${Math.max(0, R.hearts - r.heartsLost)}`,
     bStraight: 'Upright', bHearts: 'Hearts', bTip: 'Tip', bPot: 'One more', potLost: p => `Bonus lost: ${p}`, toppleNote: 'The 7 loaves still made it',
     nextUp: 'Next', next: 'Next customer', retry: 'Try this loaf again', retryNote: 'You keep every loaf', again: 'Again', dayNext: 'Next day', home: 'Home',
     daySum: (s, m) => `${s} / ${m} stars`, total: 'Total', rank: ['Apprentice baker', 'Snow village baker', 'Master of balance', 'Legend of Christmas'],
-    howTitle: 'How to play', how: [['Balance', 'Drag toward the lean', 'Arrow keys toward the lean'], ['Drop', 'Tap when the loaf is above the tower', 'Space when the loaf is above the tower'], ['Hearts', 'Past the red line, the top loaf falls', 'Past the red line, the top loaf falls'], ['One more?', 'After 7 loaves, deliver or push your luck', 'After 7 loaves, deliver or push your luck']],
+    howTitle: 'How to play', how: [['Balance', 'Drag toward the lean', 'Arrow keys toward the lean'], ['Drop', 'Tap when the loaf is above the tower', 'Space when the loaf is above the tower'], ['Hearts', 'Past the red line, the top loaf falls', 'Past the red line, the top loaf falls'], ['One more?', 'Every 5 layers, deliver or push your luck', 'Every 5 layers, deliver or push your luck']],
     practice: 'Practice', gotIt: 'Got it', pause: 'Paused', resume: 'Resume', help: 'How to play', soundOn: 'Sound on', soundOff: 'Sound off', other: '한국어',
     newRec: n => `${n} layers, your tallest yet`,
   },
@@ -55,15 +55,15 @@ const WORDS = {
     perfect: 'PERFECT', good: 'GOOD', miss: '빗나갔어요', lost: '떨어졌어요', fever: 'FEVER!',
     combo: (n, b) => `${n} +${b}`, save: b => `아슬아슬! +${b}`, slip: '앗! 맨 위 빵을 놓쳤어요', lastHeart: '마지막 하트!',
     ice: '빙판이에요!', gust: '돌풍이에요!', arrive: '배달 완료!',
-    offer: '빵 7개! 트리 집에 도착했어요', offerMore: n => `${n}층 더! 아직 버티고 있어요`, risk: '탑이 무너지면 보너스는 사라져요', riskPot: p => `걸려 있는 보너스 +${p}`,
-    deliver: '배달하기', deliverPot: p => `보너스 +${p}`, deliverNo: '안전하게 마무리', more: '한 층만 더!', morePot: p => `보너스 +${p}`,
+    offer: '빵 7개! 트리 집에 도착했어요', offerMore: n => `${n}층! 아직 버티고 있어요`, risk: '탑이 무너지면 보너스는 사라져요', riskPot: p => `걸려 있는 보너스 +${p}`,
+    deliver: '배달하기', deliverPot: p => `보너스 +${p}`, deliverNo: '안전하게 마무리', more: '한 층만 더!', morePot: (p, n) => `${n}층까지  ·  보너스 +${p}`,
     pot: '보너스',
     cardOk: '배달 성공!', cardBest: '최고 기록!', cardTopple: '한 층이 과했어요', cardFail: '탑이 무너졌어요', cardDay: '메리 크리스마스!',
     pts: n => `${n}`, points: '점', stats: r => `Perfect ${r.perfects}  ·  최고 ${r.bestStreak}연속  ·  하트 ${Math.max(0, R.hearts - r.heartsLost)}`,
     bStraight: '반듯함', bHearts: '하트', bTip: '팁', bPot: '한 층 더', potLost: p => `놓친 보너스 ${p}`, toppleNote: '빵 7개는 무사히 배달했어요',
     nextUp: '다음 손님', next: '다음 손님', retry: '이 빵부터 다시', retryNote: '쌓은 빵은 그대로예요', again: '다시', dayNext: '다음 날', home: '처음으로',
     daySum: (s, m) => `별 ${s} / ${m}`, total: '합계', rank: ['견습 제빵사', '눈꽃 마을 제빵사', '균형의 달인', '크리스마스의 전설'],
-    howTitle: '게임 방법', how: [['균형', '탑이 기운 쪽으로 끌어요', '탑이 기운 쪽 방향키를 눌러요'], ['쌓기', '빵이 탑 바로 위에 오면 톡', '빵이 탑 바로 위에 오면 스페이스'], ['하트', '빨간 선을 넘으면 맨 위 빵을 잃어요', '빨간 선을 넘으면 맨 위 빵을 잃어요'], ['한 층만 더?', '7개를 쌓으면 배달할지 더 쌓을지 골라요', '7개를 쌓으면 배달할지 더 쌓을지 골라요']],
+    howTitle: '게임 방법', how: [['균형', '탑이 기운 쪽으로 끌어요', '탑이 기운 쪽 방향키를 눌러요'], ['쌓기', '빵이 탑 바로 위에 오면 톡', '빵이 탑 바로 위에 오면 스페이스'], ['하트', '빨간 선을 넘으면 맨 위 빵을 잃어요', '빨간 선을 넘으면 맨 위 빵을 잃어요'], ['한 층만 더?', '5층마다 배달할지 더 쌓을지 골라요', '5층마다 배달할지 더 쌓을지 골라요']],
     practice: '연습하기', gotIt: '알겠어요', pause: '잠깐 멈춤', resume: '계속하기', help: '게임 방법', soundOn: '소리 켜짐', soundOff: '소리 꺼짐', other: 'English',
     newRec: n => `${n}층, 지금까지 가장 높아요`,
   },
@@ -337,7 +337,7 @@ function handle() {
     if (ev.type === 'save') { pop(TX.save(ev.bonus), 'save'); sfx('S33', 'ui', {name: 'save'}); }
     if (ev.type === 'slip') { const p = topPoint(), sg = Math.sign(ev.theta); if (ev.kind) debris.push(chunk(ev.kind, p[0], p[1], sg * u * 3, -u * 2, sg * 5)); heartPop = .0001; shake = .3; jellyV -= sg * .5; pop(s.hearts === 1 ? TX.lastHeart : TX.slip, 'miss'); sfx(FAIL[ev.kind] || 'S40', 'land', {name: 'slip'}); sfx('S17', 'lure', {st: -7, when: .1, name: 'ouch'}); }
     if (ev.type === 'impatient') sfx(MEOW[c.id][0], 'ui', {st: MEOW[c.id][1] - 2, vol: .6, name: 'impatient'});
-    if (ev.type === 'offer') { offerT = 0; letGo(); sfx('S06', 'ui', {name: 'offer'}); if (ev.first) { sfx('S46', 'ui', {when: .1}); burst(W / 2, H * .4, 24, ['#ffd23c', '#fff', '#ff9a8a'], 240, true); } }
+    if (ev.type === 'offer') { offerT = 0; letGo(); sfx('S06', 'ui', {name: 'offer'}); { sfx('S46', 'ui', {when: .1, st: ev.first ? 0 : 2}); burst(W / 2, H * .4, 24, ['#ffd23c', '#fff', '#ff9a8a'], 240, true); } }
     if (ev.type === 'arrive') { sfx('S46', 'land', {name: 'arrive'}); pop(TX.arrive, 'arrive', .2, 1.3); }
     if (ev.type === 'bulb') { sfx('S47', 'ui', {st: ev.index * .6, vol: .7, name: 'bulb'}); if (ev.index === R.bulbs - 1) { const [x, y] = treeStar(); burst(x, y, 30, ['#ffd23c', '#fff'], 260, true); sfx('S16', 'lure', {name: 'cheer'}); } }
     if (ev.type === 'delivered' || ev.type === 'topple' || ev.type === 'collapse') {
@@ -395,7 +395,7 @@ function moon(a) {      // a wheel of cheese: small over the village, huge when 
 }
 function clouds(a, front) {
   if (a < 9 || a > 27) return;
-  for (let i = 0; i < 11; i++) { if ((i % 3 === 0) !== front) continue; const l = 12.5 + i * .85, y = H * .42 - (l - a) * u * (front ? 1.25 : .8), w = u * (2.4 + hash(i) * 2) * (front ? 1.35 : 1), x = ((hash(i + 3) * (W + w * 2) + clock * (front ? 14 : 6) * (i % 2 ? 1 : -1)) % (W + w * 2) + W + w * 2) % (W + w * 2) - w; if (y < -w || y > H + w) continue; pic('sky/cloud.webp', x + w / 2, y + w * .25, w, w * .5, {a: front ? .5 : .9, flip: i % 2 === 1}); }
+  for (let i = 0; i < 11; i++) { if ((i % 3 === 0) !== front) continue; const l = 12.5 + i * .85, y = H * .42 - (l - a) * u * (front ? 1.25 : .8), w = u * (2.4 + hash(i) * 2) * (front ? 1.35 : 1), x = ((hash(i + 3) * (W + w * 2) + clock * (front ? 14 : 6) * (i % 2 ? 1 : -1)) % (W + w * 2) + W + w * 2) % (W + w * 2) - w; if (y < -w || y > H + w) continue; pic('sky/cloud.webp', x + w / 2, y + w * .25, w, w * .5, {a: front ? .34 : .9, flip: i % 2 === 1}); }
 }
 function skyThings(a) {
   const place = (l, k = .95) => H * .36 - (l - a) * u * k, side = i => W / 2 + (i % 2 ? -1 : 1) * CW * (.33 + .05 * hash(i));
@@ -552,9 +552,10 @@ function hud(dt) {
   if (s.phase === 'result') return; const top = SAT + 10, x = L0 + 12, n = s.layers.length, big = u * .78 * (land > 0 && land < .25 ? 1 + .25 * Math.sin(land / .25 * Math.PI) : 1);
   text(String(n), x, top + u * .4, big, '#fff', {align: 'left', stroke: '#1a2050', sw: .1}); g.font = font(big); const nw = g.measureText(String(n)).width; text(TX.layers, x + nw + u * .1, top + u * .53, u * .28, '#fff', {align: 'left', stroke: '#1a2050', sw: .12});
   if (!T.overtime(s) || s.phase === 'offer' && !s.extra) for (let i = 0; i < R.hearts; i++) { const on = i < s.hearts, k = heartPop > 0 && heartPop < .5 && i === s.hearts ? 1 + Math.sin(heartPop / .5 * Math.PI) * .9 : 1, hx = x + u * .17 + i * u * .4, hy = top + u * 1.02; heart(hx, hy, u * .165 * k, on || k > 1); }
-  else if (s.pot) text(`${TX.pot} +${s.pot}`, x, top + u * 1.02, u * .34, '#ffd23c', {align: 'left', stroke: '#5a2a10', sw: .13});
+  else if (s.pot) text(`${TX.pot} +${s.pot}`, x, top + u * 1.02, u * .34, '#ffd23c', {align: 'left', stroke: '#5a2a10', sw: .13, max: CW - 12 - u * (.75 + (s.goal - s.from) * .32 + .28) - 24});
   // the order: customer and 7 loaves
   if (!T.overtime(s)) { const c = T.customer(s), pw = u * 2.62, ph = u * .5, px = L0 + CW - 10 - pw, py = top + Math.max(54, u * .78); panel(px, py, pw, ph, ph / 190); for (let i = 0; i < R.legs; i++) { const on = i < s.leg + (s.phase === 'walk' ? 1 : 0), k = breadKey(c.order[i % c.order.length]), w = u * .29, cx = px + ph * 1.06 + i * (pw - ph * 1.5) / (R.legs - 1); pic(k, cx, py + ph * .5, w, w * .68, on ? {} : {a: .34, tint: 'rgba(120,84,52,.85)'}); } face(c, px + u * .08, py + ph / 2, u * .34); }
+  else if (s.goal) { const N = s.goal - s.from, ph = u * .5, pw = ph * 1.5 + N * u * .32, px = L0 + CW - 10 - pw, py = top + Math.max(54, u * .78), got = s.layers.length - s.from; panel(px, py, pw, ph, ph / 190); for (let i = 0; i < N; i++) { const l = s.layers[s.from + i], k = breadKey(l ? l.kind : T.TREATS[(s.extra - 1 + (T.ready(s) || s.phase === 'catch' ? 0 : 1) + i - got + T.TREATS.length) % T.TREATS.length]), im = img(k), z = im ? u * .33 / Math.max(im.naturalWidth, im.naturalHeight) : 0; if (im) pic(k, px + ph * 1.2 + i * u * .32, py + ph * .5, im.naturalWidth * z, im.naturalHeight * z, i < got ? {} : {a: .36, tint: 'rgba(120,84,52,.85)'}); } pic('ui/seal.webp', px + u * .1, py + ph / 2, u * .72, u * .69); text(String(s.goal), px + u * .1, py + ph / 2 + u * .01, u * .32, '#fff'); }      // the climb to the next choice
   // streak stars
   const lit = s.fever > 0 ? R.feverAfter : s.streak % R.feverAfter; if (lit > 0) for (let i = 0; i < R.feverAfter; i++) { const sx = L0 + CW - 14 - u * .14 - (R.feverAfter - 1 - i) * u * .3 - (s.tutorial ? Math.max(u * 1.15, 74) + 6 : 0), sy = top + Math.max(54, u * .78) + u * .5 + (s.tutorial ? 30 : u * .24); starPic(sx, sy, u * .15 * (s.fever > 0 && !reduce ? 1 + .12 * Math.sin(clock * 12 + i) : 1), i < lit, i < lit ? 1 : .55); }
   const bs = Math.max(44, u * .62); icon('pause', 'pause', L0 + CW - bs - 8, top - 2, bs, () => { mode = 'pause'; letGo(); sfx('S04', 'ui'); }); icon('mute', muted ? 'sound-off' : 'sound-on', L0 + CW - bs * 2 - 12, top - 2, bs, () => { setMuted(!muted); sfx('S02', 'ui'); });
@@ -571,10 +572,10 @@ function coinDraw(dt) { for (const c of coins) { if (!paused()) c.t += dt; if (c
 // ---------------------------------------------------------------- the choice
 function offer(dt) {
   if (s.phase !== 'offer') return; offerT += dt; const k = back((offerT - .1) / .3); g.fillStyle = `rgba(10,14,50,${.42 * clamp(offerT / .3, 0, 1)})`; g.fillRect(0, 0, W, H); const w = Math.min(CW * .94, Math.max(u * 5.2, 300)), x = W / 2 - w / 2, bh = Math.max(48, u * 1.12), y = H - SAB - u * .4 - bh * 2 - u * .26 + (1 - k) * u * 3;
-  text(s.extra ? TX.offerMore(s.extra) : TX.offer, W / 2, y - u * 1.0, u * .4, '#fff', {stroke: '#1a2050', max: CW * .94}); text(s.pot ? TX.riskPot(s.pot) : TX.risk, W / 2, y - u * .45, u * .28, '#ffd9a0', {stroke: '#1a2050', max: CW * .92});
+  text(s.extra ? TX.offerMore(s.layers.length) : TX.offer, W / 2, y - u * 1.0, u * .4, '#fff', {stroke: '#1a2050', max: CW * .94}); text(s.pot ? TX.riskPot(s.pot) : TX.risk, W / 2, y - u * .45, u * .28, '#ffd9a0', {stroke: '#1a2050', max: CW * .92});
   const go = what => () => { if (offerT > .35) pick(what); }, kb = keyboardUser;
   const next = T.TREATS[s.extra % T.TREATS.length], wob = reduce ? 0 : Math.sin(clock * 5) * u * .03;
-  pill('more', TX.more, x, y + wob, w, bh * 1.12, 'red', go('more'), {sub: `${TX.morePot(T.potNext(s))}  ·  ${mName(next)}`, key: kb ? 'Space' : null, pad: bh * 1.0}); if (!kb) loaf(next, x + bh * .66, y + wob + bh * .95, bh * .86, Math.sin(clock * 3) * .1);
+  pill('more', TX.more, x, y + wob, w, bh * 1.12, 'red', go('more'), {sub: TX.morePot(T.potNext(s), T.nextGoal(s)), key: kb ? 'Space' : null, pad: bh * 1.0}); if (!kb) loaf(next, x + bh * .66, y + wob + bh * .95, bh * .86, Math.sin(clock * 3) * .1);
   pill('deliver', TX.deliver, x, y + bh * 1.12 + u * .24, w, bh * .92, 'green', go('deliver'), {sub: s.pot ? TX.deliverPot(s.pot) : TX.deliverNo, key: kb ? 'Enter' : null});
 }
 
