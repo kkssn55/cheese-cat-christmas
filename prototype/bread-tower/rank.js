@@ -56,6 +56,8 @@
     // From height h: how many more layers to a new record of one's own, or else to pass the next player up.
     r.chase = h => { const b = r.best().layers; if (h <= b) return {self: true, more: b + 1 - h, layers: b};
       const up = others().filter(e => e.layers >= h).sort((a, c) => a.layers - c.layers)[0]; if (!up) return others().length ? {first: true} : null; return {more: up.layers + 1 - h, layers: up.layers, name: up.name, rank: r.rankAt(up.layers + 1)}; };
+    // From one's own best: the fewest layers that earn a better place. A tie broken by points can make that a single layer.
+    r.next = () => { const b = r.best().layers, one = r.rankAt(b + 1); if (!r.me || r.state !== 'on') return null; if (one && one < r.me.rank) return {more: 1, rank: one}; const c = r.chase(b + 1); return c && c.rank ? {...c, more: c.more + 1} : c; };
     return r;
   }
   const api = {create, nameOf, faceOf, value, NAMES, NAME_COUNT, MAX_LAYERS, MAX_SCORE};
