@@ -12,7 +12,7 @@
 
 It is Christmas Eve in Snow Village, and six cats are waiting for their bread.
 
-Drop each loaf on the tower, then keep it upright while you walk through the snow. Seven loaves make a delivery. That is when the real question comes: deliver now, or stack one more layer? The bonus grows with every extra layer, and it is gone if the tower falls.
+Drop each loaf on the tower, then keep it upright while you walk through the snow. Seven loaves make a delivery. That is when the real question comes: deliver now, or stack one more layer? Say yes and you climb to the next fifth layer without a stop. The bonus grows with every layer, and it is gone if the tower falls.
 
 - Learn by playing: a three-step tutorial that you cannot fail
 - Six customers, each with a new twist: ice, gusts, a moving target
@@ -34,7 +34,7 @@ Drop each loaf on the tower, then keep it upright while you walk through the sno
 
 **한 줄 소개** 산타 고양이 머리 위에 따끈한 빵을 쌓아요. 지금 배달할까요, 한 층만 더 쌓을까요?
 
-**설명** 크리스마스이브의 눈꽃 마을에서 여섯 손님이 빵을 기다려요. 빵을 놓고, 눈길을 걸으며 균형을 잡으세요. 일곱 개를 쌓으면 배달할 수 있지만, 한 층 더 쌓을수록 보너스가 커져요. 무너지면 보너스는 사라져요.
+**설명** 크리스마스이브의 눈꽃 마을에서 여섯 손님이 빵을 기다려요. 빵을 놓고, 눈길을 걸으며 균형을 잡으세요. 일곱 개를 쌓으면 배달할 수 있지만, 한 층 더 쌓을수록 보너스가 커져요. 선택은 5층마다 돌아와요. 무너지면 보너스는 사라져요.
 
 ## 그림
 - 표지(1:1) `shots/cover-square-1080.webp`, 가로 `shots/cover-wide-1920.webp`
