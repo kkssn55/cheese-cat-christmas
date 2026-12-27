@@ -89,106 +89,14 @@ B.apple=()=>{const g=new THREE.Group();
   for(const x of [-.15,0,.15]) add(g,shade(new THREE.CapsuleGeometry(.026,.12,4,10),'#b8302e','#d9485a',0,1),M(.6),x,.41,.0,1,1,1,0,0,Math.PI/2);
   specks(g,14,'#fff4dc',.32,(x,z)=>.42,3,.014);
   return g;};
-// ── Props (2026-12-26) ── everything the game shows besides the breads, the cat, the
-// customers and the card frames is modelled and photographed here like the breads, so the
-// page draws pictures only and nothing on screen is a shape drawn by code.
-const mix=(a,b,t)=>new THREE.Color(a).lerp(new THREE.Color(b),Math.min(1,Math.max(0,t)));
-const clamp01=t=>Math.min(1,Math.max(0,t));
-// colour every vertex with f(position, normal)
-function paint(geo,f){if(!geo.attributes.normal)geo.computeVertexNormals();
-  const P=geo.attributes.position,N=geo.attributes.normal,C=new Float32Array(P.count*3),v=new THREE.Vector3(),n=new THREE.Vector3();
-  for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);n.fromBufferAttribute(N,i);const c=f(v,n);C.set([c.r,c.g,c.b],i*3);}
-  geo.setAttribute('color',new THREE.BufferAttribute(C,3));return geo;}
-// weld the vertices and push them in and out along the normal by noise (snow, needles)
-function lump(geo0,bump,freq){let geo=geo0;geo.deleteAttribute('uv');geo.deleteAttribute('normal');geo=mergeVertices(geo,1e-4);geo.computeVertexNormals();
-  const P=geo.attributes.position,N=geo.attributes.normal,v=new THREE.Vector3();
-  for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);const d=(fbm(v.x*freq+11,v.y*freq+3,v.z*freq+7)-.5)*2*bump;P.setXYZ(i,v.x+N.getX(i)*d,v.y+N.getY(i)*d,v.z+N.getZ(i)*d);}
-  geo.computeVertexNormals();return geo;}
-// 쟁반: a wooden serving board with a raised rim; the grain runs along its length
-B.tray=()=>{const g=new THREE.Group();
-  const grain=(a,b)=>(v)=>{const n=fbm(v.x*1.3+5,v.y*9+2,v.z*11+1),ring=.5+.5*Math.sin(v.z*46+n*9);return mix(a,b,.55*n+.45*ring);};
-  add(g,paint(new RoundedBoxGeometry(1.66,.1,.66,8,.05),grain('#8f5a2c','#b47a44')),M(.25),0,.05,0);
-  add(g,paint(new RoundedBoxGeometry(1.5,.05,.5,8,.025),grain('#c99a5e','#e6bd84')),M(.35),0,.09,0);
-  for(const x of [-.77,.77]) add(g,paint(new THREE.CapsuleGeometry(.045,.24,6,14),grain('#7d4c22','#a06a38')),M(.3),x,.075,0,1,1,1,0,0,Math.PI/2);
-  return g;};
-// 화살표: a chunky sign arrow pointing right, cream face with a berry-red rim
-B.arrow=()=>{const g=new THREE.Group();
-  const s=new THREE.Shape();s.moveTo(-.5,.15);s.lineTo(.04,.15);s.lineTo(.04,.36);s.lineTo(.5,0);s.lineTo(.04,-.36);s.lineTo(.04,-.15);s.lineTo(-.5,-.15);s.closePath();
-  const ge=new THREE.ExtrudeGeometry(s,{depth:.08,bevelEnabled:true,bevelThickness:.08,bevelSize:.075,bevelSegments:8,curveSegments:8,steps:1});
-  ge.computeVertexNormals();
-  add(g,paint(ge,(v,n)=>mix('#d8312b','#fff6e6',sm(clamp01((n.z-.45)/.45)))),M(.6),0,0,-.04);
-  return g;};
-// 고양이 발: the santa cat's paw, toes up — red sleeve, fluffy cuff, white mitten, pink pads
-B.paw=()=>{const g=new THREE.Group();
-  add(g,shade(new THREE.CapsuleGeometry(.2,.34,8,24),'#b81f26','#e8423c',-.37,.37),M(.08),0,-.5,0);
-  const cuff=new THREE.TorusGeometry(.2,.105,16,36);cuff.rotateX(Math.PI/2);
-  add(g,bake(cuff,{pal:'pale',y0:-.2,y1:.2,bump:.022,freq:16,brown:0,speck:0,lift:-1}),M(0),0,-.2,0);
-  const white=(geo,tfm)=>bake(geo,{pal:'pale',y0:-1,y1:1,bump:.006,freq:14,brown:0,speck:0,lift:-1,tf:tfm});
-  add(g,white(sph(40,26),tf(0,.06,0,.56,.5,.4)),M(.05),0,.06,0,.56,.5,.4);
-  for(const [x,y,r] of [[-.2,.27,.19],[-.07,.35,.2],[.07,.35,.2],[.2,.27,.19]]) add(g,white(sph(26,18),tf(x,y,.02,r,r*1.05,r*.9)),M(.05),x,y,.02,r,r*1.05,r*.9);
-  const pink=geo=>shade(geo,'#f27f98','#ffb1c1',-.5,.5);
-  add(g,pink(sph(28,18)),M(.45),0,.03,.165,.27,.21,.1);
-  for(const [x,y] of [[-.2,.28],[-.07,.365],[.07,.365],[.2,.28]]) add(g,pink(sph(18,12)),M(.45),x,y,.1,.085,.1,.06);
-  return g;};
-// 물방울: one glossy drop (sweat on a tense cat, tears on a fallen tower)
-B.drop=()=>{const g=new THREE.Group(),pts=[];
-  for(let i=0;i<=40;i++){const t=Math.PI*(1-i/40);pts.push(new THREE.Vector2(Math.max(0,.44*Math.sin(t)*Math.pow(Math.sin(t/2),1.25)),.62*Math.cos(t)));}   // round at the bottom, a point on top
-  add(g,shade(new THREE.LatheGeometry(pts,36),'#5fb6f2','#d4f0ff',-.6,.6),M(1),0,0,0);
-  return g;};
-// 눈송이: one soft puff of snow (falling snow, the wind, the knob under the thumb)
-B.snow=()=>{const g=new THREE.Group();
-  add(g,paint(lump(new THREE.IcosahedronGeometry(.5,5),.045,4.5),v=>mix('#b7cdf0','#ffffff',sm(clamp01(v.y+.62)))),M(0));
-  return g;};
-// 눈 둔덕: a low drift of snow on the ground
-B.mound=()=>{const g=new THREE.Group();
-  const geo=lump(new THREE.SphereGeometry(.5,48,16,0,Math.PI*2,0,Math.PI/2),.035,3.2);
-  add(g,paint(geo,v=>mix('#b3c9ee','#ffffff',sm(clamp01(v.y/.42)))),M(0),0,0,0,2.4,.52,1.15);
-  return g;};
-// 얼음판: a thin, glossy sheet of ice with a wavy edge and pale streaks
-B.ice=()=>{const g=new THREE.Group(),pts=[[1,0],[.97,.016],[.86,.028],[.6,.034],[.3,.035],[0,.035]].map(([x,y])=>new THREE.Vector2(x,y));   // from the rim up to the middle
-  const geo=new THREE.LatheGeometry(pts,72),P=geo.attributes.position;
-  for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i),a=Math.atan2(z,x),k=1+.08*Math.sin(a*3+.6)+.04*Math.sin(a*7+2);P.setX(i,x*k);P.setZ(i,z*k*.6);}
-  geo.computeVertexNormals();
-  add(g,paint(geo,v=>{const streak=sm(clamp01(.5+.5*Math.sin(v.x*6+v.z*17+3*fbm(v.x*2,1,v.z*2))));return mix('#7cc6f5','#eaf8ff',.15+.7*streak*fbm(v.x*3+7,2,v.z*5));}),M(1));
-  return g;};
-// 전나무: a snowy fir for the horizon — four tiers of needles, snow on the upper half of each
-B.pine=()=>{const g=new THREE.Group();
-  add(g,flat(new THREE.CylinderGeometry(.09,.11,.34,10),'#7a4a2a'),M(0),0,.17,0);
-  for(const [r,h,y] of [[.62,.62,.3],[.5,.56,.66],[.38,.5,.98],[.25,.44,1.28]]){
-    add(g,paint(lump(new THREE.ConeGeometry(r,h,16,7),.022,6),v=>{const t=(v.y+h/2)/h,
-      snow=sm(clamp01((t-.4+.3*(fbm(v.x*7+1,v.y*3,v.z*7+4)-.5))/.1));return mix(mix('#2a6f4f','#3f9a6c',t),'#ffffff',snow);}),M(0),0,y+h/2,0);}
-  return g;};
-// an arc plate in the XY plane; angles are measured from straight up, clockwise positive
-const sector=(r0,r1,a0,a1,depth,bevel)=>{const s=new THREE.Shape(),n=28,pt=(r,a)=>[r*Math.sin(a),r*Math.cos(a)];
-  for(let i=0;i<=n;i++){const [x,y]=pt(r1,a0+(a1-a0)*i/n);i?s.lineTo(x,y):s.moveTo(x,y);}
-  for(let i=n;i>=0;i--){const [x,y]=pt(r0,a0+(a1-a0)*i/n);s.lineTo(x,y);}
-  s.closePath();
-  return new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelThickness:bevel,bevelSize:bevel,bevelSegments:4,curveSegments:8,steps:1});};
-// 기울기 눈금판: the needle turns 1.25° for each degree of tilt, so the red starts at 40° on the
-// plate (the 32° limit) and the amber at 26° (65 % of the limit). Its pivot is the origin.
-B.dial=()=>{const g=new THREE.Group(),D=Math.PI/180;
-  add(g,flat(sector(.5,1,-80*D,80*D,.06,.03),'#fff3dc'),M(.2));
-  for(const [a0,a1,c] of [[-72,-40,'#d8312b'],[-40,-26,'#f2b632'],[-26,26,'#3fae6a'],[26,40,'#f2b632'],[40,72,'#d8312b']])
-    add(g,flat(sector(.63,.9,a0*D+.014,a1*D-.014,.03,.015),c),M(.5),0,0,.075);
-  return g;};
-// 바늘: the needle of the dial, pointing straight up from its hub at the origin
-B.needle=()=>{const g=new THREE.Group(),s=new THREE.Shape();
-  s.moveTo(-.075,0);s.lineTo(-.022,.84);s.lineTo(.022,.84);s.lineTo(.075,0);s.closePath();
-  add(g,flat(new THREE.ExtrudeGeometry(s,{depth:.03,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:3,steps:1}),'#4a2b18'),M(.4));
-  add(g,shade(new THREE.SphereGeometry(.14,28,18),'#a8201a','#ee4a40',-.14,.14),M(.8),0,0,.04,1,1,.6);
-  return g;};
-// 고리: the ring that shows where the thumb went down
-B.ring=()=>{const g=new THREE.Group();
-  add(g,paint(new THREE.TorusGeometry(1,.075,14,72),(v,n)=>mix('#d9e6fb','#ffffff',clamp01(.5+.5*n.z))),M(.3));
-  return g;};
 const R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setSize(768,768);R.setClearColor(0,0);
 R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=1.0;document.body.appendChild(R.domElement);
 const ENV=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;
-window.make=async(kind,elev,yawAt)=>{
+window.make=async(kind,elev)=>{
   const sc=new THREE.Scene();sc.environment=ENV;
   sc.add(new THREE.HemisphereLight(0xfff6ea,0xb08060,.5));
   const d=new THREE.DirectionalLight(0xfff0d8,1.3);d.position.set(-1.2,2.6,2.4);sc.add(d);
-  const o=B[kind]();o.name='bread_'+kind;const yaw=yawAt??window.YAW??-.42;const piv=new THREE.Group();piv.add(o);piv.rotation.y=yaw;sc.add(piv);
+  const o=B[kind]();o.name='bread_'+kind;const yaw=window.YAW??-.42;const piv=new THREE.Group();piv.add(o);piv.rotation.y=yaw;sc.add(piv);
   piv.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(piv),c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3());
   const r=Math.max(s.x,s.y,s.z)*.62;const cam=new THREE.OrthographicCamera(-r,r,r,-r,.01,100);
   const e=elev*Math.PI/180;cam.position.set(c.x,c.y+Math.sin(e)*10,c.z+Math.cos(e)*10);cam.lookAt(c);
@@ -196,7 +104,7 @@ window.make=async(kind,elev,yawAt)=>{
   let tris=0;o.traverse(m=>{if(m.isMesh)tris+=(m.geometry.index?m.geometry.index.count:m.geometry.attributes.position.count)/3;});
   const glb=await new GLTFExporter().parseAsync(o,{binary:true});
   const bytes=new Uint8Array(glb);let bin='';for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
-  return {png,glb:btoa(bin),tris,frame:{cx:c.x,cy:c.y,cz:c.z,r,elev,size:768}};
+  return {png,glb:btoa(bin),tris};
 };
 window.ready=true;
 </script></body></html>
