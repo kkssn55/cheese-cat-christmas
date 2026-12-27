@@ -123,8 +123,8 @@ console.log('── 2 · 모의 플레이어: 다섯 층을 넘어 배달을 끝
 
 console.log('── 3 · 실제 game.js를 가짜 화면에서 끝까지 플레이');
 function screen({lang = 'en-US', search = '', desktop = false, store = {}, view = [390, 760], missingArt = false} = {}) {
-  let now = 0; const rafs = [], on = {win: {}, cv: {}, doc: {}}, L = k => (t, f) => (on[k][t] = on[k][t] || []).push(f), noop = () => {}, seen = [], said = new Set();
-  const ctx = new Proxy({}, {get: (o, k) => k in o ? o[k] : k === 'measureText' ? t => ({width: String(t).length * 9}) : /^create.*Gradient$/.test(k) ? () => ({addColorStop: noop}) : (k === 'fillText' || k === 'strokeText') ? t => said.add(String(t)) : k === 'drawImage' ? (im, ...a) => { if (!im) throw new Error('drawImage without an image'); if (a.some(v => !Number.isFinite(v))) throw new Error('drawImage NaN'); } : (...a) => { if (a.some(v => typeof v === 'number' && !Number.isFinite(v))) throw new Error(`${String(k)} got ${a}`); }, set: (o, k, v) => { o[k] = v; return true; }});
+  let now = 0; const rafs = [], on = {win: {}, cv: {}, doc: {}}, L = k => (t, f) => (on[k][t] = on[k][t] || []).push(f), noop = () => {}, seen = [], said = new Set(), look = {small: new Set(), out: new Set(), touch: new Set(), over: new Set()}, cw = Math.min(view[0], Math.max(view[1] * .62, 360)), px = () => parseFloat(ctx.font) || 10;
+  const ctx = new Proxy({}, {get: (o, k) => k in o ? o[k] : k === 'measureText' ? t => ({width: [...String(t)].reduce((a, c) => a + (/[가-힣]/.test(c) ? .92 : c === ' ' ? .28 : .56), 0) * px()}) : /^create.*Gradient$/.test(k) ? () => ({addColorStop: noop}) : (k === 'fillText' || k === 'strokeText') ? t => { said.add(String(t)); if (px() < Math.max(11, cw * 30 / 1080)) look.small.add(`${t} ${px()}px`); } : k === 'drawImage' ? (im, ...a) => { if (!im) throw new Error('drawImage without an image'); if (a.some(v => !Number.isFinite(v))) throw new Error('drawImage NaN'); } : (...a) => { if (a.some(v => typeof v === 'number' && !Number.isFinite(v))) throw new Error(`${String(k)} got ${a}`); }, set: (o, k, v) => { o[k] = v; return true; }});
   const canvas = () => ({width: 1, height: 1, getContext: () => ctx, style: {}});
   const cv = {...canvas(), getBoundingClientRect: () => ({width: view[0], height: view[1], top: 0, left: 0}), addEventListener: L('cv'), setPointerCapture: noop, setAttribute: noop, focus: noop};
   class Image { set src(v) { seen.push(v); this.ok = !missingArt; } get complete() { return true; } get naturalWidth() { return this.ok ? 200 : 0; } get naturalHeight() { return this.ok ? 160 : 0; } get width() { return this.naturalWidth; } get height() { return this.naturalHeight; } addEventListener() {} }
@@ -132,7 +132,8 @@ function screen({lang = 'en-US', search = '', desktop = false, store = {}, view 
     matchMedia: q => ({matches: /pointer: fine/.test(q) && desktop}), getComputedStyle: () => ({getPropertyValue: () => '0'}), localStorage: {getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; }},
     document: {hidden: false, getElementById: () => cv, documentElement: {}, fonts: {load: () => ({then: f => f()})}, addEventListener: L('doc'), createElement: () => ({...canvas(), append: noop}), body: {append: noop}}};
   box.window = box; vm.createContext(box); for (const f of ['tower.js', 'stats.js', 'game.js']) vm.runInContext(src(f), box, {filename: f});
-  const G = box.__game, frames = secs => { for (let i = 0; i < Math.max(1, Math.round(secs * 60)); i++) { now += 1000 / 60; for (const f of rafs.splice(0)) f(now); } };
+  const G = box.__game, frames = secs => { for (let i = 0; i < Math.max(1, Math.round(secs * 60)); i++) { now += 1000 / 60; for (const f of rafs.splice(0)) f(now); if (G.mode) inspect(); } };
+  const inspect = () => { const b = G.buttons; b.forEach((p, i) => { if (Math.min(p.w, p.h) < 43.99) look.touch.add(`${p.id} ${p.w.toFixed(0)}x${p.h.toFixed(0)}`); if (p.x < -1 || p.y < -1 || p.x + p.w > view[0] + 1 || (p.y + p.h > view[1] + 1 && !(G.state.phase === 'result' && G.cardT < .7) && G.state.phase !== 'offer')) look.out.add(p.id); for (const q of b.slice(i + 1)) if (Math.min(p.x + p.w, q.x + q.w) - Math.max(p.x, q.x) > 1 && Math.min(p.y + p.h, q.y + q.h) - Math.max(p.y, q.y) > 1) look.over.add(`${p.id}/${q.id}`); }); };
   const fire = (t, id, x, y, type = 'touch') => { for (const f of on.cv[t] || []) f({pointerId: id, clientX: x, clientY: y, pointerType: type, cancelable: true, preventDefault: noop}); };
   const key = (t, code) => { for (const f of on.win[t] || []) f({code, repeat: false, preventDefault: noop}); };
   const click = id => { const b = G.buttons.find(b => b.id === id); if (!b) throw new Error(`no button ${id} in ${G.buttons.map(b => b.id)}`); fire('pointerdown', 77, b.x + b.w / 2, b.y + b.h / 2); frames(.05); fire('pointerup', 77, b.x + b.w / 2, b.y + b.h / 2); };
@@ -142,7 +143,7 @@ function screen({lang = 'en-US', search = '', desktop = false, store = {}, view 
     if (!live) { if (down) fire('pointerup', 1, 195, 640); down = false; return; } if (!down) { fire('pointerdown', 1, 195, 640); down = true; } fire('pointermove', 1, 195 + Math.sign(w) * (5 + Math.abs(w) * 51), 640); };
   const drop = () => { if (desktop) key('keydown', 'Space'); else { fire('pointerdown', 2, 300, 600); fire('pointerup', 2, 300, 600); } };
   const play = (until, secs = 90, tol = .05) => { for (let i = 0; i < secs * 60 && !until(G.state); i++) { steer(); frames(1 / 60); const s = G.state; if (tol && T.ready(s) && s.cells > .2 && Math.abs(T.swingX(s) - T.targetX(s)) < tol) drop(); } if (!until(G.state)) throw new Error('stuck in ' + G.state.phase + ' leg ' + G.state.leg); };
-  return {G, frames, fire, key, click, play, store, seen, said, box};
+  return {G, frames, fire, key, click, play, store, seen, said, look, box};
 }
 const tryIt = (label, fn) => { try { const extra = fn(); ok(extra !== false, label, extra === true || extra === undefined || extra === false ? '' : extra); } catch (e) { ok(false, label, e.stack.split('\n').slice(0, 3).join(' ')); } };
 for (const [name, opt] of Object.entries({'폰 터치 · 영어': {}, '폰 터치 · 한국어': {lang: 'ko-KR'}, '컴퓨터 키보드 · 영어': {desktop: true, view: [1280, 720]}})) tryIt(`${name}: 제목 → 튜토리얼 → 7개 → 한 층 더 2번 → 배달 → 다음 손님`, () => {
@@ -160,10 +161,23 @@ tryIt('일부러 쓰러뜨리기: 하트 0 → 이어하기 단추 → 같은 �
 tryIt('화면을 벗어나면 멈추고, 그림이 안 와도 오류가 없음', () => { const r = screen({missingArt: true, store: {'oneMoreLayer.tutorialDone': '1'}}); r.frames(12); return !!r.G; });
 tryIt('넓은 화면·아주 작은 화면에서도 그려짐', () => { for (const view of [[320, 480], [844, 390], [768, 1024], [1920, 1080]]) { const r = screen({view}); r.frames(1.2); r.click('play'); r.frames(1); r.play(s => s.tutorial === 0); for (const b of r.G.buttons) if (b.x < -1 || b.y < -1 || b.x + b.w > view[0] + 1 || b.y + b.h > view[1] + 1) throw new Error(view + ' ' + b.id); } });
 
-console.log('── 4 · 파일, 소리, 문구');
+console.log('── 4 · 화면 기준: 글자 30px@1080, 누르는 곳 44pt, 겹침과 잘림 0');
+for (const view of [[320, 568], [360, 640], [390, 760], [430, 932], [768, 1024], [844, 390], [1280, 720]]) for (const lang of ['en-US', 'ko-KR']) tryIt(`${view.join('×')} ${lang.slice(0, 2)}: 제목, 게임 방법, 일시정지, 튜토리얼, 선택, 결과 화면`, () => {
+  const r = screen({view, lang, desktop: view[0] > 1000}), {G, look} = r; r.frames(1.2); r.click('help'); r.frames(.3); r.click('ok'); r.frames(.2); r.click('play'); r.frames(.6); r.click('pause'); r.frames(.3); r.click('resume'); r.frames(.1);
+  r.play(s => s.tutorial === 0); r.play(s => s.phase === 'offer'); r.frames(.9); r.click('more'); r.play(s => s.phase === 'offer' || s.phase === 'result'); r.frames(.9); if (G.state.phase === 'offer') { r.click('deliver'); r.play(s => s.phase === 'result'); } r.frames(2.5);
+  r.click('again'); r.frames(1); G.state.customer = 5; G.state.phase = 'offer'; G.state.leg = 7; r.frames(1); r.click('deliver'); r.play(s => s.phase === 'result'); r.frames(2.6); r.click('main'); r.frames(1.5); r.click('homeB'); r.frames(1);
+  const bad = Object.entries({...look, tight: G.tight}).filter(([, v]) => v.size).map(([k, v]) => `${k}: ${[...v].slice(0, 6).join(', ')}`); if (bad.length) throw new Error(bad.join(' | ')); });
+
+console.log('── 5 · 파일, 소리, 문구');
 {
   const html = src('index.html'), game = src('game.js'), root = src('../../index.html');
   const r = screen(); r.frames(.2); const art = [...new Set(r.seen)]; ok(art.length > 40 && art.every(f => existsSync(new URL(f, here))), '게임이 부르는 그림이 모두 있음', `${art.length}장`);
+  // every shape on screen is a picture: no path drawing, no emoji, nothing filled but the whole screen (or a tint over a loaded picture)
+  const paths = game.match(/\.(arc|arcTo|ellipse|lineTo|moveTo|quadraticCurveTo|bezierCurveTo|rect|roundRect|stroke|fill|clip|beginPath|closePath|setLineDash|strokeRect)\(/g) || [], fills = [...game.matchAll(/\.fillRect\(([^)]*)\)/g)].map(m => m[1]).filter(a => !['0, 0, W, H', '0, 0, c.width, c.height', '0, H * .55, W, H * .45'].includes(a));
+  ok(!paths.length && !fills.length && !/Path2D|<svg/i.test(game + html), '코드로 그린 도형이 하나도 없음: 모두 그림 파일', [...paths, ...fills].slice(0, 4).join(' '));
+  ok(!/\p{Extended_Pictographic}/u.test(game + html + src('tower.js')), '시스템 이모지가 없음');
+  const FACELESS = ['berrytart', 'cookie', 'snowcake', 'treeloaf', 'wreath', 'yulelog'];      // looked at one by one: none has a face
+  ok(readdirSync(new URL('assets/treats', here)).every(f => FACELESS.includes(f.replace('.webp', ''))) && T.TREATS.every(k => FACELESS.includes(k)), '얼굴 있는 빵이 없음', `특별 빵 ${T.TREATS.length}종`);
   const size = d => readdirSync(new URL(d, here), {withFileTypes: true}).reduce((a, f) => a + (f.isDirectory() ? size(`${d}/${f.name}`) : statSync(new URL(`${d}/${f.name}`, here)).size), 0);
   ok(size('assets') - size('assets/models') < 2.5e6 && statSync(new URL('sounds.js', here)).size < 4.5e6, '첫 로딩이 가벼움', `그림·글꼴 ${((size('assets') - size('assets/models')) / 1e6).toFixed(1)} MB, 소리 ${(statSync(new URL('sounds.js', here)).size / 1e6).toFixed(1)} MB(나중에 읽음)`);
   ok([...html.matchAll(/src="([^"?]+)/g)].every(m => existsSync(new URL(m[1], here))) && !/https?:\/\//.test(html + game), '바깥 주소를 부르지 않음');

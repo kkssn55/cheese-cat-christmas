@@ -41,8 +41,8 @@ for name, path, h in [('tree', 'scene/tree', 520), ('kiosk', 'scene/kiosk', 440)
                       ('flat_strawhouse', 'scene/berryhouse', 270), ('flat_pines', 'scene/pines', 227),
                       ('snowcat', 'scene/snowcat', 300)]:
     save(trimmed(name), path + '.webp', h)
-# extra layers: the six Christmas treats, and the hidden cat bread
-for name, path in [('H01', 'cookie'), ('H02', 'snowcake'), ('H03', 'treeloaf'), ('H04', 'santacake'), ('H05', 'yulelog'), ('H06', 'wreath'), ('B02', 'catbread')]:
+# extra layers: the six Christmas treats
+for name, path in [('H01', 'cookie'), ('H02', 'snowcake'), ('H03', 'treeloaf'), ('B27', 'berrytart'), ('H05', 'yulelog'), ('H06', 'wreath')]:
     save(trimmed(name), f'treats/{path}.webp', 250)
 for name in ['star', 'gift', 'cheese', 'B11', 'B15']:
     save(trimmed(name), f'sky/{name.lower()}.webp', 260)
