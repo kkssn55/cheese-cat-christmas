@@ -318,7 +318,7 @@ function handle() {
     if (ev.type === 'tutorial') { tutStep = ev.step; if (ev.step === 0) { coachDone = .0001; store.set(TUT_KEY, '1'); } if (ev.step !== 1) { sfx('S45', 'ui', {name: 'step done'}); burst(W / 2, H * .87, 14, ['#ffd45a', '#fff'], 150, true); } }
     if (ev.type === 'warn') { pop(ev.env === 'ice' ? TX.ice : TX.gust, ev.env); if (ev.env === 'ice') { sfx('S24', 'warn', {st: 3, name: 'ice'}); } else { sfx('S50G', 'warn', {name: 'gust'}); for (let i = 0; i < 34; i++) puffs.push({x: ev.side > 0 ? W + hash(i) * W * .4 : -hash(i) * W * .4, y: H * (.08 + hash(i + 9) * .66), v: -ev.side * W * (.8 + hash(i + 5) * .8), t: 0, leaf: i % 4 === 0, ph: i}); } }
     if (ev.type === 'tick') { sfx('S23', 'perfect', {st: ev.semitone, name: 'perfect'}); }
-    if (ev.type === 'fever') { pop(TX.fever, 'fever', 0, 1.25); sfx('S32', 'perfect', {name: 'fever'}); if (bgm) bgm.rate(FEVER_RATE); }
+    if (ev.type === 'fever') { pop(TX.fever, 'fever', 0, 1.15); sfx('S32', 'perfect', {name: 'fever'}); if (bgm) bgm.rate(FEVER_RATE); }
     if (ev.type === 'feverEnd' && bgm) bgm.rate(1);
     if (ev.type === 'judge') {
       const [tx, ty] = topPoint();
@@ -424,7 +424,7 @@ function village() {
   g.save(); const drift = (1 - .45) * cam.y * u * z;      // the far hills sink more slowly than the ground
   const mh = u * 2.7, mw = mh * 1200 / 350, field = Math.max(H * .45, u * 3.4);
   tile(img('scene/mountains.webp'), hz - drift * .55 + u * .3 - mh, mw, mh, ground * u * .12); tile(tiles.c, hz - drift * .25 + u * .12 - tiles.h, tiles.w, tiles.h, ground * u * .32);
-  tile(img('scene/snowfield.webp'), hz - u * .22, field * 1200 / 360, field, ground * u * .55);
+  tile(img('scene/snowfield.webp'), hz - u * .36 - drift * .25, field * 1200 / 360, field, ground * u * .55);
   // houses along the road, with warm windows and lights strung between the lamps
   const span = GAP * PROPS.length, k = u * z * .82, s0 = ground * .55, tops = []; const i0 = Math.floor((s0 - W / k / 2 - 2) / GAP), i1 = Math.ceil((s0 + W / k / 2 + 2) / GAP);
   for (let i = i0; i <= i1; i++) { const key = PROPS[((i % PROPS.length) + PROPS.length) % PROPS.length], ph = PROP_H[key] * k, x = W / 2 + (i * GAP + .9 - s0) * k; prop(key, x, hz + u * .14 * z, ph, true); if (key === 'lamp') tops.push([x, hz + u * .14 * z - ph * .92]); }
@@ -562,9 +562,9 @@ function hud(dt) {
 }
 function face(c, x, y, r) { pic(`ui/face-${c.id}.webp`, x, y, r * 2.2, r * 2.2); }
 const POPC = {perfect: '#ffd23c', good: '#8df0b0', miss: '#ffa59a', fever: '#ff9a3c', combo: '#ffb3d1', treat: '#fff0b8', save: '#ffc37a', sky: '#bfe3ff', ice: '#a8e4ff', gust: '#e6f0ff', arrive: '#ffe27a'};
-function popupDraw(dt) {
-  for (const p of popups) { if (!paused()) p.a += dt; if (p.a < 0) continue; const life = p.kind === 'sky' || p.kind === 'arrive' ? 1.9 : 1.05; if (p.slot == null) { const used = popups.filter(q => q !== p && q.slot != null && q.a >= 0 && q.a < .75).map(q => q.slot); let k = 0; while (used.includes(k)) k++; p.slot = k; } const k = reduce ? 1 : back(p.a / .2), al = clamp((life - p.a) / .3, 0, 1), px = u * (p.px || (p.kind === 'perfect' ? .52 : .42)) * (p.px ? .5 : 1), y = H * (p.kind === 'sky' ? .2 : .29) - p.a * u * .28 - p.slot * u * .58; g.save(); g.globalAlpha = al; g.translate(W / 2, y); g.scale(k, k); text(p.t, 0, 0, px, POPC[p.kind] || '#fff', {stroke: '#4a1f2a', max: CW * .92, sw: .13}); g.restore(); }
-  popups = popups.filter(p => p.a < 2);
+function popupDraw(dt) {      // three lines below the HUD; more words wait their turn, a warning takes the middle line at once
+  for (const p of popups) { if (!paused()) p.a += dt; if (p.a < 0) continue; const life = p.kind === 'sky' || p.kind === 'arrive' ? 1.9 : 1.05; if (p.slot == null) { const used = popups.filter(q => q !== p && q.slot != null && q.a >= 0 && q.a < (q.kind === 'sky' || q.kind === 'arrive' ? 1.8 : 1)).map(q => q.slot); let k = 0; while (used.includes(k)) k++; if (k > 2) { if (!['ice', 'gust', 'miss'].includes(p.kind)) { p.a = 0; continue; } k = 0; for (const q of popups) if (q !== p && q.slot === 0) q.a = 9; } p.slot = k; } const k = reduce ? 1 : back(p.a / .2), al = clamp((life - p.a) / .3, 0, 1), px = u * (p.px || (p.kind === 'perfect' ? .52 : .42)) * (p.px ? .5 : 1), y = Math.max(H * .3, SAT + 14 + u * 2.95) - Math.min(1, p.a) * u * .2 + [0, -1, 1][p.slot] * u * .68; g.save(); g.globalAlpha = al; g.translate(W / 2, y); g.scale(k, k); text(p.t, 0, 0, px, POPC[p.kind] || '#fff', {stroke: '#4a1f2a', max: CW * .92, sw: .13}); g.restore(); }
+  popups = popups.filter(p => p.a < 2).slice(-8);
 }
 function coinDraw(dt) { for (const c of coins) { if (!paused()) c.t += dt; if (c.t < 0) continue; const t = c.t / .55, k = t * t, x = lerp(c.x, L0 + u * .9, k), y = lerp(c.y, SAT + 10 + u, k) - Math.sin(t * Math.PI) * u * .8; const im = img('sky/star.webp'); if (im) g.drawImage(im, x - u * .13, y - u * .13, u * .26, u * .26); if (c.t >= .55 && !c.done) { c.done = true; sfx('S47', 'ui', {st: 4 + coins.indexOf(c), vol: .5, name: 'coin'}); } } coins = coins.filter(c => c.t < .55); }
 
