@@ -5,7 +5,8 @@
 //   catch  a loaf swings above the tower; a tap drops it (timing)
 //   walk   the cat walks 2 s; the player drags to keep the tower upright
 //   ... 7 loaves ...
-//   offer  time stops: deliver now, or stack ONE MORE LAYER for a growing bonus
+//   offer  time stops: deliver now, or ONE MORE LAYER: on to the next 5th layer (15, 20, 25 ...)
+//          for a growing bonus. Nothing interrupts the climb in between.
 //   arrive the tree house lights up
 //   result card, then the next customer
 //
@@ -48,6 +49,7 @@
     patienceGrace: 2.5, patienceDrain: .12, patienceRefill: .15, tipMax: 200,
     streakStep: .1, streakCap: 4,
     heartBonus: 100,
+    offerEvery: 5,               // after the first delivery the choice comes back on every 5th layer
     potStep: 200,                // the n-th extra layer adds n × this to the pot
     potPerfect: 1.5,             // × for a Perfect
     guardGravity: .1,
@@ -82,12 +84,12 @@
     // Christmas treats: only as extra layers (overtime)
     cookie: {name: '버터쿠키', en: 'Butter Cookie', mass: .9, height: 1.15, width: .9, damp: 1.0, slip: .9, stick: .9, color: '#ffd45a', treat: true},
     snowcake: {name: '첫눈 케이크', en: 'First Snow Cake', mass: 1.0, height: 1.35, width: .8, damp: 1.0, slip: .9, stick: .9, color: '#ff9ab8', treat: true},
-    santacake: {name: '산타 케이크', en: 'Santa Cake', mass: 1.2, height: 1.3, width: .95, damp: 1.0, slip: .9, stick: .9, color: '#ff7a6a', treat: true},
+    berrytart: {name: '딸기 타르트', en: 'Strawberry Tart', mass: 1.2, height: 1.3, width: .95, damp: 1.0, slip: .9, stick: .9, color: '#ff7a6a', treat: true},
     yulelog: {name: '부쉬 드 노엘', en: 'Yule Log', mass: 1.2, height: 1.05, width: 1, damp: 1.1, slip: .9, stick: .9, color: '#e9c9a0', treat: true},
     wreath: {name: '성탄 리스', en: 'Fruit Wreath', mass: 1.0, height: 1.0, width: .95, damp: 1.0, slip: 1.0, stick: .9, color: '#ffe08a', treat: true},
     treeloaf: {name: '별빛 트리빵', en: 'Starlit Tree', mass: 1.1, height: 1.5, width: .8, damp: 1.0, slip: 1.0, stick: .9, color: '#8fe0a0', treat: true},
   };
-  const TREATS = ['cookie', 'snowcake', 'santacake', 'yulelog', 'wreath', 'treeloaf'];
+  const TREATS = ['cookie', 'snowcake', 'berrytart', 'yulelog', 'wreath', 'treeloaf'];
 
   // Six customers, one new difficulty each.
   //   steady: gravity while a loaf swings; gravity: while walking; sway: push of the walk;
@@ -158,7 +160,7 @@
   function reset(s, from) {
     Object.assign(s, {
       phase: 'catch', time: 0, phaseTime: 0, theta: RULES.startTilt, omega: 0, over: 0,
-      layers: [], leg: 0, extra: 0, pot: 0, score: 0, streak: 0, bestStreak: 0, fever: 0, feverCount: 0,
+      layers: [], leg: 0, extra: 0, from: 0, goal: 0, pot: 0, score: 0, streak: 0, bestStreak: 0, fever: 0, feverCount: 0,
       perfects: 0, goods: 0, misses: 0, judgments: [], saves: 0, edge: false, patience: 1, impatient: false,
       hearts: RULES.hearts, heartsLost: 0, continues: 0, guard: 0, peak: 0, bias: 0, swayPh: 0,
       swing: 0, lit: 0, result: null, events: [], combos: [], faceUntil: 0, faceHit: '',
@@ -208,8 +210,9 @@
   function perfectWindow(s) { return (overtime(s) ? .06 : customer(s).perfect) * (s.fever > 0 ? 1.6 : 1) * (isFirstBread(s) ? RULES.firstWindow : 1); }
   const streakMult = streak => 1 + RULES.streakStep * Math.min(RULES.streakCap, Math.max(0, streak - 1));
   const ready = s => s.phase === 'catch' && s.hold <= 0 && s.approach <= 0 && s.hitstop <= 0 && s.cells > 0;
-  // what the next extra layer would add to the pot
-  const potNext = s => RULES.potStep * (s.extra + 1);
+  // the layer where the next choice waits, and what the climb there adds to the pot (without Perfects)
+  const nextGoal = s => (Math.floor(s.layers.length / RULES.offerEvery) + 1) * RULES.offerEvery;
+  const potNext = s => { let sum = 0; for (let i = 1; i <= nextGoal(s) - s.layers.length; i++) sum += RULES.potStep * (s.extra + i); return sum; };
 
   // stick: [-1, 1] from stickFromDrag (+ = dragging right); held: a finger is down.
   function step(s, dt, stick = 0, held = stick !== 0) {
@@ -324,7 +327,8 @@
       if (s.phaseTime >= RULES.walkSeconds - 1e-9 && !(overtime(s) && s.env)) {
         if (!overtime(s)) s.leg++;
         s.phaseTime = 0; s.cells = 0; s.envDone = false; s.swing = swingStart(s);
-        if (s.leg >= RULES.legs) {
+        if (overtime(s) && s.layers.length < s.goal) { s.extra++; s.phase = 'catch'; s.env = null; s.swing = swingStart(s); }     // keep climbing
+        else if (s.leg >= RULES.legs) {
           s.phase = 'offer'; s.env = null; s.over = 0;
           s.events.push({type: 'offer', first: s.extra === 0, pot: s.pot, next: potNext(s)});
         } else s.phase = 'catch';
@@ -344,13 +348,13 @@
     s.theta = Math.sign(s.theta) * RULES.slipTilt; s.omega = 0; s.over = 0; s.edge = false; s.guard = RULES.guardSeconds;
   }
 
-  // The choice after the 7th loaf: 'deliver' or 'more'.
+  // The choice after the 7th loaf and on every 5th layer: 'deliver' or 'more'.
   function choose(s, what) {
     if (s.phase !== 'offer') return null;
     s.phaseTime = 0;
     if (what === 'more') {
-      s.extra++; s.phase = 'catch'; s.cells = 0; s.swing = swingStart(s); s.envDone = false;
-      s.events.push({type: 'more', extra: s.extra});
+      s.from = s.layers.length; s.goal = nextGoal(s); s.extra++; s.phase = 'catch'; s.cells = 0; s.swing = swingStart(s); s.envDone = false;
+      s.events.push({type: 'more', extra: s.extra, goal: s.goal});
     } else { s.phase = 'arrive'; s.lit = 0; s.env = null; s.events.push({type: 'arrive', pot: s.pot}); }
     return what;
   }
@@ -461,7 +465,7 @@
 
   const api = {DEG, RULES, INPUT, C, kAt, uMaxAt, kcRow, stickFromDrag, followOrigin, isTap, dragLive, MATERIALS, TREATS, CUSTOMERS, COMBOS, JUDGE, PHYS,
     TITLE, TITLE_EN, COMBO_NOTES, SKY, MIX, create, step, tap, choose, restart, swingX, swingPeriod, targetX, perfectWindow, customer, nextKind, avgDamp,
-    gravityAt, envFor, isFirstBread, streakMult, ready, potNext, overtime, starsFor, face};
+    gravityAt, envFor, isFirstBread, streakMult, ready, potNext, nextGoal, overtime, starsFor, face};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BreadTower = api;
 })(this);
